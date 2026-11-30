@@ -4,6 +4,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.ui.profile.health.HealthWizardScreen
 import org.beem.tastymap.ui.profile.health.OnBoardingScreen
 import org.beem.tastymap.ui.profile.myprofile.MyProfileScreen
@@ -23,7 +24,6 @@ import org.beem.tastymap.ui.profile.subscribers.SubscriberListNavType
 import org.beem.tastymap.ui.profile.subscribers.SubscriberListType
 import org.beem.tastymap.ui.profile.subscribers.SubscribersListScreen
 import org.beem.tastymap.ui.report.ReportScreen
-import org.beem.tastymap.ui.report.ReportTargetType
 import kotlin.reflect.typeOf
 
 fun NavGraphBuilder.profileGraph(navController: NavController) {
@@ -71,10 +71,7 @@ fun NavGraphBuilder.profileGraph(navController: NavController) {
             targetId = route.targetId,
             targetUsername = route.targetUsername,
             targetType = parsedTargetType,
-            navController = navController,
-            onSubmitReport = { reason, description ->
-                println("Şikayet gönderildi -> targetId: ${route.targetId}, reason: $reason, desc: $description")
-            }
+            navController = navController
         )
     }
 

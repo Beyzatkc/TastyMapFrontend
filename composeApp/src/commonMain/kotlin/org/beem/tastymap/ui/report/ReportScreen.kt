@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.data.model.report.ReportReason
 import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.ui.components.TastyButton
@@ -34,6 +35,7 @@ import org.beem.tastymap.ui.components.responsiveContentWidth
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import tastymap.composeapp.generated.resources.Res
 import tastymap.composeapp.generated.resources.*
 
@@ -44,7 +46,7 @@ private fun ReportReason.toDisplayLabel(): StringResource = when (this) {
     ReportReason.HARASSMENT -> Res.string.report_reason_harassment
     ReportReason.SCAM -> Res.string.report_reason_scam
     ReportReason.FALSE_INFO -> Res.string.report_reason_false_info
-    ReportReason.OTHER -> Res.string.report_reason_other
+    ReportReason.OTHER -> Res.string.support_category_other
 }
 
 private fun ReportTargetType.toQuestionLabel(): StringResource = when (this) {
@@ -65,21 +67,33 @@ fun ReportScreen(
     targetId: Long,
     targetUsername: String? = null,
     targetType: ReportTargetType = ReportTargetType.USER,
-    isSubmitting: Boolean = false,
-    isSuccess: Boolean = false,
     navController: NavController,
     onClose: (() -> Unit)? = null,
     onBlockUserClick: (() -> Unit)? = null,
-    onSubmitReport: (reason: ReportReason, description: String) -> Unit
-) {
+    viewModel: ReportViewModel = koinViewModel()
+){
     val customColors = LocalCustomColors.current
+    val state by viewModel.uiState.collectAsState()
     var currentStep by remember { mutableStateOf(ReportStep.SELECT_REASON) }
     var selectedReason by remember { mutableStateOf<ReportReason?>(null) }
     var description by remember { mutableStateOf("") }
 
-    LaunchedEffect(isSuccess) {
-        if (isSuccess) {
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { message ->
+            ToastManager.show(message)
+            viewModel.clearMessageError()
+        }
+    }
+
+    LaunchedEffect(state.isSuccess) {
+        if (state.isSuccess) {
             currentStep = ReportStep.SUBMITTED
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.resetState()
         }
     }
 
@@ -96,7 +110,7 @@ fun ReportScreen(
                         IconButton(onClick = { currentStep = ReportStep.SELECT_REASON }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.report_back_cd),
+                                contentDescription = stringResource(Res.string.support_back_cd),
                                 tint = customColors.textPrimary
                             )
                         }
@@ -112,7 +126,7 @@ fun ReportScreen(
                 },
                 title = {
                     Text(
-                        text = stringResource(Res.string.report_title),
+                        text = stringResource(Res.string.profile_action_report),
                         style = MaterialTheme.typography.titleLarge.copy(
                             color = customColors.textPrimary,
                             fontSize = 19.sp,
@@ -161,11 +175,16 @@ fun ReportScreen(
                         ReportDetailStep(
                             reason = selectedReason ?: ReportReason.OTHER,
                             description = description,
-                            isSubmitting = isSubmitting,
+                            isSubmitting = state.isLoading,
                             onDescriptionChange = { if (it.length <= 300) description = it },
                             onSubmitClick = {
                                 selectedReason?.let { reason ->
-                                    onSubmitReport(reason, description.trim())
+                                    viewModel.createReport(
+                                        targetId = targetId,
+                                        targetType = targetType,
+                                        reason = reason,
+                                        description = description
+                                    )
                                 }
                             }
                         )

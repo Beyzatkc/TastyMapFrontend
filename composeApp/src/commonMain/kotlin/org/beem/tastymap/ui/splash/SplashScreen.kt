@@ -13,7 +13,6 @@ import androidx.navigation.NavController
 import org.beem.tastymap.ui.profile.OnBoardingRoute
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 import tastymap.composeapp.generated.resources.Res
 import tastymap.composeapp.generated.resources.*
 

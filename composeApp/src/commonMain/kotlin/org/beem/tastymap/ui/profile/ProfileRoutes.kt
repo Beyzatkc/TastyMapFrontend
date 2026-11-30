@@ -2,8 +2,9 @@ package org.beem.tastymap.ui.profile
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.ui.profile.subscribers.SubscriberListType
-import org.beem.tastymap.ui.report.ReportTargetType
+
 
 @Serializable
 @SerialName("healthwizard")

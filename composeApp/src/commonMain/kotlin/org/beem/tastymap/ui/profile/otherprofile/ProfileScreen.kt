@@ -50,6 +50,7 @@ import org.beem.tastymap.core.navigation.closePostUrl
 import org.beem.tastymap.core.navigation.openPostUrl
 import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.data.model.post.PostGridResponse
+import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.domain.model.RelationStatus
 import org.beem.tastymap.ui.components.DialogConfig
 import org.beem.tastymap.ui.components.TastyButton
@@ -68,7 +69,6 @@ import org.beem.tastymap.ui.profile.common.ConnectionsDialogState
 import org.beem.tastymap.ui.profile.subscribers.SubscriberListType
 import org.beem.tastymap.ui.profile.subscribers.SubscribersListScreen
 import org.beem.tastymap.ui.report.ReportScreen
-import org.beem.tastymap.ui.report.ReportTargetType
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -970,6 +970,7 @@ fun ProfileScreen(
                 color = customColors.background,
                 shadowElevation = 24.dp
             ) {
+
                 ReportScreen(
                     targetId = currentProfile.userId,
                     targetUsername = currentProfile.username,
@@ -978,12 +979,9 @@ fun ProfileScreen(
                     onClose = { showReportDialog = false },
                     onBlockUserClick = if (currentProfile.blockedByMe != true) {
                         { screenModel.toggleBlockStatus(currentProfile.userId) }
-                    } else null,
-                    onSubmitReport = { reason, description ->
-
-                        println("Şikayet gönderildi -> targetId: ${currentProfile.userId}, reason: $reason, desc: $description")
-                    }
+                    } else null
                 )
+
             }
         }
     }

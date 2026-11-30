@@ -19,11 +19,3 @@ enum class ReportReason {
     FALSE_INFO,
     OTHER
 }
-
-@Serializable
-data class CreateReportRequest(
-    val targetId: Long,
-    val targetType: ReportTargetType,
-    val reason: ReportReason,
-    val description: String? = null
-)
