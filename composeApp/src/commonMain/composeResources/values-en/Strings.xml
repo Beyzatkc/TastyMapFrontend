@@ -646,12 +646,26 @@
     <string name="report_question_post">Why are you reporting this post?</string>
     <string name="report_question_comment">Why are you reporting this comment?</string>
     <string name="report_privacy_note">Your report is anonymous and your identity will never be shared with the reported user.</string>
+
+    <!-- Common -->
     <string name="report_reason_spam">Spam or misleading content</string>
     <string name="report_reason_impersonation">Fake account or impersonation</string>
-    <string name="report_reason_inappropriate">Inappropriate photo or profile details</string>
     <string name="report_reason_harassment">Harassment, bullying, or hate speech</string>
     <string name="report_reason_scam">Scam or fraud</string>
-    <string name="report_reason_false_info">Inaccurate venue or food information</string>
+    <string name="report_reason_false_info">Incorrect place or food information</string>
+
+    <!-- Profile specific -->
+    <string name="report_reason_inappropriate">Inappropriate photo or profile info</string>
+
+    <!-- Post specific -->
+    <string name="report_reason_post_inappropriate">Inappropriate photo or content</string>
+
+    <!-- Comment specific -->
+    <string name="report_reason_comment_spam">Spam or irrelevant comment</string>
+    <string name="report_reason_comment_inappropriate">Inappropriate language or content</string>
+    <string name="report_reason_comment_scam">Scam or suspicious link</string>
+
+
     <string name="report_selected_reason_label">Selected Reason</string>
     <string name="report_details_label">Additional details (Optional)</string>
     <string name="report_details_placeholder">Share any extra context that can help our review...</string>

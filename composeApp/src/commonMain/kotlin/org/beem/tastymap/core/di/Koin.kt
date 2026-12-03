@@ -72,6 +72,7 @@ import org.beem.tastymap.ui.profile.myprofile.settings.support.SupportViewModel
 import org.beem.tastymap.ui.profile.myprofile.visit.VisitViewModel
 import org.beem.tastymap.ui.profile.otherprofile.ProfileViewModel
 import org.beem.tastymap.ui.profile.subscribers.SubscribersListViewModel
+import org.beem.tastymap.ui.report.ReportViewModel
 import org.beem.tastymap.ui.search.SearchViewModel
 import org.beem.tastymap.ui.splash.SplashViewModel
 import org.koin.core.module.dsl.viewModel
@@ -154,6 +155,7 @@ val appModule = module {
     single { SearchDataSource(get()) }
     single { UserDeviceDataSource(get()) }
     single { SupportDataSource(get()) }
+    single { ReportDataSource(get()) }
 
     single { NotificationBadgeManager() }
 
@@ -188,6 +190,7 @@ val appModule = module {
     single { PostCommentRepository(get(), get(), get(), get()) }
     single { UserDeviceRepository(get(),get(),get())}
     single { SupportRepository(get(),get()) }
+    single { ReportRepository(get()) }
 
 
     // ViewModeller
@@ -230,6 +233,7 @@ val appModule = module {
     factory { BlockedViewModel(get(), get()) }
     factory { DeleteAccountViewModel(get(), get()) }
     factory { SupportViewModel(get()) }
+    factory { ReportViewModel(get(),get()) }
 
     single<VerifyNavigator> { MobileVerifyNavigator() }
 }

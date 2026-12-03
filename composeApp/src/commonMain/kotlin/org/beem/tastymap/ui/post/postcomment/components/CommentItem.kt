@@ -75,7 +75,8 @@ fun CommentItem(
     onDeleteClick: (Long) -> Unit,
     onPinClick: (Long) -> Unit,
     onUpdateClick: (Long) -> Unit,
-    onReplyClick: (Long, String) -> Unit
+    onReplyClick: (Long, String) -> Unit,
+    onReportClick: (Long, Long, String) -> Unit
 ) {
     val customColors = LocalCustomColors.current
     val isRepliesExpanded = uiState.expandedComments.contains(comment.id)
@@ -96,16 +97,35 @@ fun CommentItem(
     } else {
         baseModifier = baseModifier.hoverable(interactionSource)
     }
+
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = baseModifier.padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 Box(
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(customColors.surfaceVariant).clickable { onUserClick() },
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(customColors.surfaceVariant)
+                        .clickable { onUserClick() },
                     contentAlignment = Alignment.Center
                 ) {
-                    if (!comment.profilePhotoUrl.isNullOrBlank()) { AsyncImage(model = comment.profilePhotoUrl, contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop) } else { Icon(imageVector = Icons.Default.Person, contentDescription = null, tint = customColors.placeHolderIcon, modifier = Modifier.size(24.dp)) }
+                    if (!comment.profilePhotoUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = comment.profilePhotoUrl,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            tint = customColors.placeHolderIcon,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
@@ -115,9 +135,19 @@ fun CommentItem(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(text = comment.username, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, color = customColors.textPrimary), modifier = Modifier.clickable { onUserClick() })
+                        Text(
+                            text = comment.username,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = customColors.textPrimary
+                            ),
+                            modifier = Modifier.clickable { onUserClick() }
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = formatToShortRelativeTime(comment.date), style = MaterialTheme.typography.labelSmall.copy(color = customColors.textSecondary))
+                        Text(
+                            text = formatToShortRelativeTime(comment.date),
+                            style = MaterialTheme.typography.labelSmall.copy(color = customColors.textSecondary)
+                        )
 
                         if (comment.updateDate != null) {
                             Spacer(modifier = Modifier.width(4.dp))
@@ -127,15 +157,47 @@ fun CommentItem(
                                 maxLines = 1
                             )
                         }
+
                         Spacer(modifier = Modifier.weight(1f))
-                        if (isWeb && isHovered) {
-                            Spacer(modifier = Modifier.weight(1f))
-                            IconButton(
-                                onClick = { showMenu = true },
-                                modifier = Modifier.size(24.dp)
-                            ) {
-                                Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.options), tint = customColors.textSecondary, modifier = Modifier.size(16.dp))
+
+                        Box {
+                            if (isWeb && (isHovered || showMenu)) {
+                                IconButton(
+                                    onClick = { showMenu = true },
+                                    modifier = Modifier.size(24.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Default.MoreVert,
+                                        contentDescription = stringResource(Res.string.options),
+                                        tint = customColors.textSecondary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
+
+                            CommentActionDropdownMenu(
+                                expanded = showMenu,
+                                isOwnComment = isOwnComment,
+                                isOwnPost = isOwnPost,
+                                isPinned = comment.isPinned,
+                                onDismissRequest = { showMenu = false },
+                                onPinClick = {
+                                    showMenu = false
+                                    onPinClick(comment.id)
+                                },
+                                onUpdateClick = {
+                                    showMenu = false
+                                    onUpdateClick(comment.id)
+                                },
+                                onDeleteClick = {
+                                    showMenu = false
+                                    onDeleteClick(comment.id)
+                                },
+                                onReportClick = {
+                                    showMenu = false
+                                    onReportClick(comment.id, comment.userId, comment.username)
+                                }
+                            )
                         }
                     }
 
@@ -218,6 +280,7 @@ fun CommentItem(
                     }
                 }
             }
+
             AnimatedVisibility(visible = isRepliesExpanded) {
                 Column(
                     modifier = Modifier
@@ -246,7 +309,8 @@ fun CommentItem(
                                 onReplyClick = { onReplyClick(comment.id, reply.username) },
                                 onDeleteClick = { onDeleteClick(reply.id) },
                                 onUpdateClick = { onUpdateClick(reply.id) },
-                                onToggleLike = { onToggleLike(reply.id) }
+                                onToggleLike = { onToggleLike(reply.id) },
+                                onReportClick = { onReportClick(reply.id, reply.userId, reply.username) }
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                         }
@@ -328,28 +392,5 @@ fun CommentItem(
                 }
             }
         }
-        CommentActionDropdownMenu(
-            expanded = showMenu,
-            isOwnComment = isOwnComment,
-            isOwnPost = isOwnPost,
-            isPinned = comment.isPinned,
-            onDismissRequest = { showMenu = false },
-            onPinClick = {
-                showMenu = false
-                onPinClick(comment.id)
-            },
-            onUpdateClick = {
-                showMenu = false
-                onUpdateClick(comment.id)
-            },
-            onDeleteClick = {
-                showMenu = false
-                onDeleteClick(comment.id)
-            },
-            onReportClick = {
-                showMenu = false
-                // TODO: Şikayet etme dialogu / API isteği eklenecek
-            }
-        )
     }
 }

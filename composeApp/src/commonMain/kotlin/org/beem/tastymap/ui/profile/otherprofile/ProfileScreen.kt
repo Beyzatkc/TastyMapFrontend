@@ -278,7 +278,10 @@ fun ProfileScreen(
                                                     ReportRoute(
                                                         targetId = currentProfile.userId,
                                                         targetUsername = currentProfile.username,
-                                                        targetType = ReportTargetType.USER.name
+                                                        targetType = ReportTargetType.USER.name,
+                                                        relationStatus = currentProfile.relationStatus.name,
+                                                        isFollower = currentProfile.isFollower,
+                                                        isAlreadyBlocked = currentProfile.blockedByMe
                                                     )
                                                 )
                                             }
@@ -975,11 +978,14 @@ fun ProfileScreen(
                     targetId = currentProfile.userId,
                     targetUsername = currentProfile.username,
                     targetType = ReportTargetType.USER,
+                    relationStatus = currentProfile.relationStatus,
+                    isFollower = currentProfile.isFollower,
+                    isAlreadyBlocked = currentProfile.blockedByMe,
                     navController = navController,
                     onClose = { showReportDialog = false },
-                    onBlockUserClick = if (currentProfile.blockedByMe != true) {
-                        { screenModel.toggleBlockStatus(currentProfile.userId) }
-                    } else null
+                    onBlockUserClick = {
+                        screenModel.toggleBlockStatus(currentProfile.userId)
+                    }
                 )
 
             }

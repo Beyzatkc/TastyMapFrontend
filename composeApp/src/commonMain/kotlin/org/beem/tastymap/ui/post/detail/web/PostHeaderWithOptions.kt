@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -29,6 +30,7 @@ import tastymap.composeapp.generated.resources.delete_post
 import tastymap.composeapp.generated.resources.edit_post
 import tastymap.composeapp.generated.resources.options
 import tastymap.composeapp.generated.resources.pin_post
+import tastymap.composeapp.generated.resources.profile_action_report
 import tastymap.composeapp.generated.resources.unpin_post
 
 
@@ -42,7 +44,8 @@ fun PostHeaderWithOptions(
     onMenuToggle: (Boolean) -> Unit,
     onPinClick: () -> Unit,
     onEditClick: () -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    onReportClick: () -> Unit
 ) {
     Column {
         Row(
@@ -56,7 +59,7 @@ fun PostHeaderWithOptions(
                 )
             }
 
-            if (isOwnPost && !post.username.isNullOrEmpty()) {
+            if (!post.username.isNullOrEmpty()) {
                 Box(modifier = Modifier.padding(end = 8.dp)) {
                     IconButton(onClick = { onMenuToggle(true) }) {
                         Icon(
@@ -70,66 +73,88 @@ fun PostHeaderWithOptions(
                         containerColor = customColors.surface,
                         onDismissRequest = { onMenuToggle(false) }
                     ) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    if (post.isPinned) stringResource(Res.string.unpin_post)
-                                    else stringResource(Res.string.pin_post),
-                                    color = customColors.textPrimary
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.PushPin,
-                                    contentDescription = null,
-                                    tint = customColors.textPrimary
-                                )
-                            },
-                            onClick = {
-                                onMenuToggle(false)
-                                onPinClick()
-                            }
-                        )
+                        if (isOwnPost) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        if (post.isPinned) stringResource(Res.string.unpin_post)
+                                        else stringResource(Res.string.pin_post),
+                                        color = customColors.textPrimary
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.PushPin,
+                                        contentDescription = null,
+                                        tint = customColors.textPrimary
+                                    )
+                                },
+                                onClick = {
+                                    onMenuToggle(false)
+                                    onPinClick()
+                                }
+                            )
 
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(Res.string.edit_post),
-                                    color = customColors.textPrimary
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Edit,
-                                    contentDescription = null,
-                                    tint = customColors.textPrimary
-                                )
-                            },
-                            onClick = {
-                                onMenuToggle(false)
-                                onEditClick()
-                            }
-                        )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(Res.string.edit_post),
+                                        color = customColors.textPrimary
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = null,
+                                        tint = customColors.textPrimary
+                                    )
+                                },
+                                onClick = {
+                                    onMenuToggle(false)
+                                    onEditClick()
+                                }
+                            )
 
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(Res.string.delete_post),
-                                    color = customColors.red
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = null,
-                                    tint = customColors.red
-                                )
-                            },
-                            onClick = {
-                                onMenuToggle(false)
-                                onDeleteClick()
-                            }
-                        )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(Res.string.delete_post),
+                                        color = customColors.red
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Delete,
+                                        contentDescription = null,
+                                        tint = customColors.red
+                                    )
+                                },
+                                onClick = {
+                                    onMenuToggle(false)
+                                    onDeleteClick()
+                                }
+                            )
+                        } else {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(Res.string.profile_action_report),
+                                        color = customColors.red
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Flag,
+                                        contentDescription = null,
+                                        tint = customColors.red
+                                    )
+                                },
+                                onClick = {
+                                    onMenuToggle(false)
+                                    onReportClick()
+                                }
+                            )
+                        }
                     }
                 }
             }

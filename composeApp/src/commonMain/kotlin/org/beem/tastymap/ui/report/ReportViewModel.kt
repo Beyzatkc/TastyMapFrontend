@@ -11,12 +11,44 @@ import org.beem.tastymap.data.model.report.CreateReportRequest
 import org.beem.tastymap.data.model.report.ReportReason
 import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.data.repository.ReportRepository
+import org.beem.tastymap.domain.model.RelationStatus
+import org.beem.tastymap.domain.usecase.ToggleBlockUseCase
 
 class ReportViewModel(
-    private val reportRepository: ReportRepository
+    private val reportRepository: ReportRepository,
+    private val toggleBlockUseCase: ToggleBlockUseCase
 ): ViewModel(){
     private val _uiState = MutableStateFlow(ReportUiState())
     val uiState = _uiState.asStateFlow()
+
+    fun blockUser(
+        targetId: Long,
+        currentRelationStatus: RelationStatus = RelationStatus.NOT_FOLLOWING,
+        isFollower: Boolean = false
+    ) {
+        if (_uiState.value.isBlocking || _uiState.value.isBlocked) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isBlocking = true, errorMessage = null) }
+            when (
+                val result = toggleBlockUseCase(
+                    targetUserId = targetId,
+                    isCurrentlyBlocked = false,
+                    currentRelationStatus = currentRelationStatus,
+                    isFollower = isFollower
+                )
+            ) {
+                is ResultWrapper.Success -> {
+                    _uiState.update { it.copy(isBlocking = false, isBlocked = true) }
+                }
+                is ResultWrapper.Error -> {
+                    _uiState.update {
+                        it.copy(isBlocking = false, errorMessage = result.message)
+                    }
+                }
+            }
+        }
+    }
 
     fun createReport(targetId: Long, targetType: ReportTargetType, reason: ReportReason, description: String){
         if (_uiState.value.isLoading) return

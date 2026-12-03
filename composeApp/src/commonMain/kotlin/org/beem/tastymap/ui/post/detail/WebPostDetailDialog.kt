@@ -56,6 +56,7 @@ import tastymap.composeapp.generated.resources.Res
 import tastymap.composeapp.generated.resources.active_devices_retry
 import tastymap.composeapp.generated.resources.active_devices_retry_cd
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.Alignment
@@ -66,8 +67,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.ui.post.EditPostRoute
 import org.beem.tastymap.ui.profile.ProfileRoute
+import org.beem.tastymap.ui.report.ReportScreen
 
 @Composable
 fun WebPostDetailDialog(
@@ -81,6 +84,7 @@ fun WebPostDetailDialog(
     val uiState by screenModel.uiState.collectAsState()
     val likeUiState by likesScreenModel.uiState.collectAsState()
     val commentUiState by commentViewModel.uiState.collectAsState()
+    var reportTarget by remember { mutableStateOf<WebReportTarget?>(null) }
 
     var showPostLikeSheet by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
@@ -243,10 +247,17 @@ fun WebPostDetailDialog(
                                     onPinClick = { screenModel.togglePin(postId) },
                                     onEditClick = {
                                         onDismiss()
-                                        // YENİ: navigator.push yerine navigate
                                         navController.navigate(EditPostRoute(postId))
                                     },
-                                    onDeleteClick = { showDeleteDialog = true }
+                                    onDeleteClick = { showDeleteDialog = true },
+                                    onReportClick = {
+                                        reportTarget = WebReportTarget(
+                                            targetId = postId,
+                                            targetUserId = post.userId,
+                                            targetUsername = post.username,
+                                            targetType = ReportTargetType.POST
+                                        )
+                                    }
                                 )
 
                                 PostCommentsSection(
@@ -266,7 +277,15 @@ fun WebPostDetailDialog(
                                         replyingToUsername = username
                                     },
                                     onDeleteClick = { commentToDelete = it },
-                                    onUpdateClick = { commentToUpdate = it }
+                                    onUpdateClick = { commentToUpdate = it },
+                                    onReportClick = { commentId, userId, username ->
+                                        reportTarget = WebReportTarget(
+                                            targetId = commentId,
+                                            targetUserId = userId,
+                                            targetUsername = username,
+                                            targetType = ReportTargetType.COMMENT
+                                        )
+                                    }
                                 )
 
                                 PostFooterSection(
@@ -422,4 +441,43 @@ fun WebPostDetailDialog(
         onDismissCommentUpdate = { commentToUpdate = null },
         onNavigateToUser = navigateToProfile
     )
+    reportTarget?.let { target ->
+        Dialog(
+            onDismissRequest = { reportTarget = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(0.5f)
+                    .widthIn(max = 460.dp)
+                    .fillMaxHeight(0.8f)
+                    .heightIn(max = 640.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = customColors.background,
+                shadowElevation = 24.dp
+            ) {
+                ReportScreen(
+                    targetId = target.targetId,
+                    targetUserId = target.targetUserId,
+                    targetUsername = target.targetUsername,
+                    targetType = target.targetType,
+                    navController = navController,
+                    onClose = { reportTarget = null },
+                    onUserBlocked = {
+                        val isPostAuthorBlocked = target.targetUserId == uiState.post?.userId
+                        reportTarget = null
+                        if (target.targetType == ReportTargetType.POST || isPostAuthorBlocked) {
+                            onDismiss()
+                        }
+                    }
+                )
+            }
+        }
+    }
 }
+private data class WebReportTarget(
+    val targetId: Long,
+    val targetUserId: Long?,
+    val targetUsername: String?,
+    val targetType: ReportTargetType
+)

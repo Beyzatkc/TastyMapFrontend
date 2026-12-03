@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import org.beem.tastymap.data.model.report.ReportTargetType
+import org.beem.tastymap.domain.model.RelationStatus
 import org.beem.tastymap.ui.profile.health.HealthWizardScreen
 import org.beem.tastymap.ui.profile.health.OnBoardingScreen
 import org.beem.tastymap.ui.profile.myprofile.MyProfileScreen
@@ -67,10 +68,17 @@ fun NavGraphBuilder.profileGraph(navController: NavController) {
             ReportTargetType.valueOf(route.targetType)
         }.getOrDefault(ReportTargetType.USER)
 
+        val parsedRelationStatus = runCatching {
+            RelationStatus.valueOf(route.relationStatus)
+        }.getOrDefault(RelationStatus.NOT_FOLLOWING)
         ReportScreen(
             targetId = route.targetId,
             targetUsername = route.targetUsername,
+            targetUserId = route.targetUserId,
             targetType = parsedTargetType,
+            relationStatus = parsedRelationStatus,
+            isFollower = route.isFollower,
+            isAlreadyBlocked = route.isAlreadyBlocked,
             navController = navController
         )
     }

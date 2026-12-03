@@ -90,7 +90,8 @@ fun CommentBottomSheet(
     isCommentEnabled: Boolean,
     screenModel: CommentViewModel,
     onDismiss: () -> Unit,
-    onUserClick: (Long,String) -> Unit
+    onUserClick: (Long, String) -> Unit,
+    onReportClick: (commentId: Long, userId: Long, username: String) -> Unit
 ) {
     val uiState by screenModel.uiState.collectAsState()
     val customColors = LocalCustomColors.current
@@ -314,6 +315,9 @@ fun CommentBottomSheet(
                                         },
                                         onUpdateClick = { commentId ->
                                             commentToUpdate = commentId
+                                        },
+                                        onReportClick = { commentId, userId, username ->
+                                            onReportClick(commentId, userId, username)
                                         }
                                     )
                                 }

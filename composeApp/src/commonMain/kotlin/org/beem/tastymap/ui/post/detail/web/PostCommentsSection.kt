@@ -59,7 +59,8 @@ import tastymap.composeapp.generated.resources.comments_disabled_msg_tr
     onUserClick: (Long) -> Unit,
     onReplyClick: (Long, String) -> Unit,
     onDeleteClick: (Long) -> Unit,
-    onUpdateClick: (Long) -> Unit
+    onUpdateClick: (Long) -> Unit,
+    onReportClick: (Long, Long, String) -> Unit
 ) {
     LazyColumn(
         state = listState,
@@ -206,7 +207,8 @@ import tastymap.composeapp.generated.resources.comments_disabled_msg_tr
                         onToggleLike = { id -> commentViewModel.toggleLike(id, postId) },
                         onDeleteClick = onDeleteClick,
                         onPinClick = { id -> commentViewModel.togglePin(id, postId) },
-                        onUpdateClick = onUpdateClick
+                        onUpdateClick = onUpdateClick,
+                        onReportClick = onReportClick
                     )
                 }
             }
