@@ -48,6 +48,8 @@ import coil3.compose.AsyncImage
 import org.beem.tastymap.LocalIsWideScreen
 import org.beem.tastymap.core.navigation.closePostUrl
 import org.beem.tastymap.core.navigation.openPostUrl
+import org.beem.tastymap.core.util.AppConfig
+import org.beem.tastymap.core.util.ShareManager
 import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.data.model.post.PostGridResponse
 import org.beem.tastymap.data.model.report.ReportTargetType
@@ -71,6 +73,7 @@ import org.beem.tastymap.ui.profile.subscribers.SubscribersListScreen
 import org.beem.tastymap.ui.report.ReportScreen
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import tastymap.composeapp.generated.resources.Res
@@ -111,6 +114,8 @@ import tastymap.composeapp.generated.resources.profile_subscribed
 import tastymap.composeapp.generated.resources.profile_tab_posts
 import tastymap.composeapp.generated.resources.profile_tab_taste_map
 import tastymap.composeapp.generated.resources.profile_user_unavailable
+import tastymap.composeapp.generated.resources.share_profile_message
+import tastymap.composeapp.generated.resources.share_profile_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -119,6 +124,7 @@ fun ProfileScreen(
     username: String?,
     navController: NavController
 ) {
+    val shareManager: ShareManager = koinInject()
     val screenModel = koinViewModel<ProfileViewModel> {
         parametersOf(
             if (userId < 0) null else userId,
@@ -556,18 +562,28 @@ fun ProfileScreen(
                                                         }
 
                                                         if (profile?.relationStatus != RelationStatus.SELF) {
+                                                            val shareTitle = stringResource(Res.string.share_profile_title)
+                                                            val targetUsername = profile?.username.orEmpty()
+                                                            val profileUrl = if (targetUsername.isNotBlank()) AppConfig.getProfileShareUrl(targetUsername) else ""
+                                                            val shareMessage = stringResource(Res.string.share_profile_message, targetUsername, profileUrl)
+
                                                             IconButton(
-                                                                onClick = { /* Paylaş */ },
+                                                                onClick = {
+                                                                    if (targetUsername.isNotBlank()) {
+                                                                        shareManager.shareText(
+                                                                            text = shareMessage,
+                                                                            title = shareTitle
+                                                                        )
+                                                                    }
+                                                                },
                                                                 modifier = Modifier
                                                                     .size(48.dp)
-                                                                    .background(
-                                                                        color = Color.White.copy(alpha = 0.15f),
-                                                                        shape = RoundedCornerShape(12.dp)
-                                                                    )
+                                                                    .clip(RoundedCornerShape(12.dp))
+                                                                    .background(Color.White.copy(alpha = 0.15f))
                                                             ) {
                                                                 Icon(
                                                                     imageVector = Icons.Default.Share,
-                                                                    contentDescription = "Profili Paylaş",
+                                                                    contentDescription = shareTitle,
                                                                     tint = Color.White
                                                                 )
                                                             }

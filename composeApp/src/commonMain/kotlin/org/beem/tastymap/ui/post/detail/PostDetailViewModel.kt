@@ -7,11 +7,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.beem.tastymap.core.local.UserManager
 import org.beem.tastymap.core.network.ResultWrapper
 import org.beem.tastymap.data.repository.PostRepository
 
 class PostDetailViewModel(
     private val postRepository: PostRepository,
+    private val userManager: UserManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PostDetailUiState())
@@ -19,8 +21,13 @@ class PostDetailViewModel(
 
     private var observeJob: Job? = null
 
-    fun isMe(userId: Long): Boolean {
-        return postRepository.isMe(userId)
+    fun isMe(userId: Long, username: String? = null): Boolean {
+        val username = postRepository.myUsername
+        val myId = postRepository.myId
+        val matchesId = userId > 0 && myId == userId
+        val matchesUsername = username.isNotBlank() &&
+                username.equals(username, ignoreCase = true)
+        return matchesId || matchesUsername
     }
 
     fun loadPostDetail(postId: Long) {

@@ -23,6 +23,7 @@ import org.beem.tastymap.core.network.MobileHttpClientFactory
 import org.beem.tastymap.core.permission.PermissionManager
 import org.beem.tastymap.core.provider.AuthValidator
 import org.beem.tastymap.core.provider.HttpClientFactory
+import org.beem.tastymap.core.util.ShareManager
 import org.beem.tastymap.database.TastyDatabase
 import org.koin.android.ext.koin.androidContext
 
@@ -64,5 +65,6 @@ val androidModule = module {
     single <AuthValidator>{ MobileSessionValidator(get(),get()) }
     single { PermissionsController(androidContext()) }
     single<PermissionManager> { AndroidPermissionManager(androidContext(), get()) }
+    single { ShareManager(androidContext()) }
 
 }

@@ -685,4 +685,9 @@
     <string name="report_block_user_generic">Kullanıcıyı engelle</string>
     <string name="report_block_user_desc">Profilini ve gönderilerini bir daha görmezsin.</string>
     <string name="report_done_button">Tamam</string>
+
+    <string name="link_copied_to_clipboard">Bağlantı panoya kopyalandı!</string>
+
+    <string name="share_profile_title">Profili Paylaş</string>
+    <string name="share_profile_message">@%1$s profilini TastyMap\'te incele: %2$s</string>
 </resources>

@@ -46,7 +46,7 @@ import tastymap.composeapp.generated.resources.update_comment_action_en
     onDismissDeleteDialog: () -> Unit,
     onDismissCommentDelete: () -> Unit,
     onDismissCommentUpdate: () -> Unit,
-    onNavigateToUser: (Long) -> Unit
+    onNavigateToUser: (Long, String) -> Unit
 ) {
 
     if (showPostLikeSheet) {
@@ -58,9 +58,9 @@ import tastymap.composeapp.generated.resources.update_comment_action_en
             onClear = {
                 screenModel.clearError()
             },
-            onUserClick = { selectedUserId ,username->
+            onUserClick = { selectedUserId, username ->
                 onDismissLikeSheet()
-                onNavigateToUser(selectedUserId)
+                onNavigateToUser(selectedUserId, username)
             },
             uiState = likeUiState,
             onActionClick = { selectedUserId, status ->

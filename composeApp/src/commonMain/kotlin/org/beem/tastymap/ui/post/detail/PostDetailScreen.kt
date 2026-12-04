@@ -1,5 +1,6 @@
 package org.beem.tastymap.ui.post.detail
 
+import MainRoute
 import ProfileGraphRoute
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -83,7 +84,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.toRoute
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -169,6 +172,32 @@ fun PostDetailScreen(
     }
 
     val isInitialLoading = uiState.isLoading && uiState.post == null
+
+    fun navigateToUserProfile(selectedUserId: Long, username: String) {
+        if (screenModel.isMe(selectedUserId, username)) {
+            navController.navigate(ProfileGraphRoute) {
+                popUpTo(MainRoute) {
+                    inclusive = false
+                }
+                launchSingleTop = true
+            }
+            return
+        }
+
+        val prevEntry = navController.previousBackStackEntry
+        if (prevEntry?.destination?.hasRoute<ProfileRoute>() == true) {
+            val prevProfile = prevEntry.toRoute<ProfileRoute>()
+            val isSameUser = (prevProfile.userId > 0 && prevProfile.userId == selectedUserId) ||
+                    (!prevProfile.username.isNullOrBlank() && prevProfile.username.equals(username, ignoreCase = true))
+
+            if (isSameUser) {
+                navController.popBackStack()
+                return
+            }
+        }
+
+        navController.navigate(ProfileRoute(userId = selectedUserId, username = username))
+    }
 
     Crossfade(
         targetState = isInitialLoading,
@@ -346,19 +375,10 @@ fun PostDetailScreen(
                                     PostHeader(
                                         post = post,
                                         onUserClick = {
-                                            if (screenModel.isMe(post.userId)) {
-                                                navController.navigate(ProfileGraphRoute) {
-                                                    popUpTo(navController.graph.findStartDestination().route!!) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            } else {
-                                                navController.navigate(ProfileRoute(
-                                                    userId = post.userId,
-                                                    username = post.username.toString()))
-                                            }
+                                            navigateToUserProfile(
+                                                post.userId,
+                                                post.username.orEmpty()
+                                            )
                                         }
                                     )
 
@@ -496,17 +516,7 @@ fun PostDetailScreen(
             onClear = { likeScreenModel.clearError()},
             onUserClick = { selectedUserId, username ->
                 showPostLikeSheet = false
-                if (likeScreenModel.isMe(selectedUserId)) {
-                    navController.navigate(ProfileGraphRoute) {
-                        popUpTo(navController.graph.findStartDestination().route!!) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                } else {
-                    navController.navigate(ProfileRoute(userId = selectedUserId, username = username))
-                }
+                navigateToUserProfile(selectedUserId, username)
             },
             uiState = likeUiState,
             onActionClick = { selectedUserId, status ->
@@ -542,19 +552,9 @@ fun PostDetailScreen(
             isOwnPost = uiState.isOwnPost,
             isCommentEnabled = uiState.post?.isCommentEnabled?: false,
             onDismiss = { showCommentSheet = false },
-            onUserClick = { selectedUserId ,username->
+            onUserClick = { selectedUserId, username ->
                 showCommentSheet = false
-                if (screenModel.isMe(selectedUserId)) {
-                    navController.navigate(ProfileGraphRoute) {
-                        popUpTo(navController.graph.findStartDestination().route!!) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                } else {
-                    navController.navigate(ProfileRoute(userId = selectedUserId, username = username))
-                }
+                navigateToUserProfile(selectedUserId, username)
             },
             onReportClick = { commentId, userId, username ->
                 showCommentSheet = false
@@ -876,6 +876,7 @@ fun PlaceInfoCard(post: PostResponse) {
         }
     }
 }
+
 
 @Composable
 fun PostCaptionSection(post: PostResponse) {

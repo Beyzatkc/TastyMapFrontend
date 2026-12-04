@@ -56,6 +56,7 @@ fun ReplyItem(
     isOwnPost: Boolean,
     checkIsOwnComment: (Long) -> Boolean,
     onUserClick: () -> Unit,
+    onMentionClick: (String) -> Unit,
     onReplyClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onUpdateClick: () -> Unit,
@@ -179,7 +180,10 @@ fun ReplyItem(
                     }
                 }
                 Spacer(modifier = Modifier.height(2.dp))
-                MentionFormattedText(text = reply.contents)
+                MentionFormattedText(
+                    text = reply.contents,
+                    onMentionClick = onMentionClick
+                )
 
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(

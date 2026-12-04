@@ -32,6 +32,9 @@ class PostRepository(
     val myId: Long
         get() = userManager.userSession.value?.userId ?: 0L
 
+    val myUsername: String
+        get() = userManager.userSession.value?.username.orEmpty()
+
 
     fun isMe(userId: Long): Boolean {
         return userId == myId

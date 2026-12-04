@@ -2,6 +2,8 @@ package org.beem.tastymap
 
 import MainRoute
 import MapGraphRoute
+import ProfileGraphRoute
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,6 +42,7 @@ import org.beem.tastymap.ui.bottomnav.mainGraph
 import org.beem.tastymap.ui.components.AppToast
 import org.beem.tastymap.ui.post.postGraph
 import org.beem.tastymap.ui.profile.OnBoardingRoute
+import org.beem.tastymap.ui.profile.ProfileRoute
 import org.beem.tastymap.ui.profile.profileGraph
 import org.beem.tastymap.ui.splash.SplashEffect
 import org.beem.tastymap.ui.splash.SplashLogoView
@@ -62,6 +65,7 @@ fun App(
     initialRoute: Any? = null,
     onNavHostReady: suspend (androidx.navigation.NavController) -> Unit = {}
 ) {
+    val userManager: UserManager = koinInject()
     val splashViewModel = koinViewModel<SplashViewModel>()
     val splashEffect by splashViewModel.effect.collectAsState()
 
@@ -75,6 +79,18 @@ fun App(
     val useDarkTheme = isDarkModePref ?: isSystemInDarkTheme()
 
     ChangeAppLanguage(languageCode)
+
+    fun resolveTargetRoute(route: Any): Any {
+        if (route is ProfileRoute) {
+            val mySession = userManager.userSession.value
+            val isMyProfile = (!route.username.isNullOrBlank() &&
+                    route.username.equals(mySession?.username, ignoreCase = true)) ||
+                    (mySession?.userId != null && route.userId == mySession.userId)
+
+            if (isMyProfile) return ProfileGraphRoute
+        }
+        return route
+    }
 
     TastyTheme(useDarkTheme = useDarkTheme) {
 
@@ -106,6 +122,18 @@ fun App(
                 DeepLinkManager.navigationEvents.collect { route ->
                     navController.currentBackStackEntry?.destination?.route?.let { currentRoute ->
                         if (!currentRoute.contains("Splash")) {
+                            val targetRoute = resolveTargetRoute(route)
+                            navController.navigate(targetRoute) {
+                                if (targetRoute == ProfileGraphRoute) {
+                                    popUpTo(MainRoute) {
+                                        inclusive = false
+                                        saveState = true
+                                    }
+                                    restoreState = true
+                                }
+                                launchSingleTop = true
+                            }
+                            /*
                             navController.navigate(route) {
                                 /*
                                 val popTarget: Any = if (route is VerifyRoute || route is ResetRoute) LogRegRoute else MainRoute
@@ -114,6 +142,8 @@ fun App(
                                  */
                                 launchSingleTop = true
                             }
+
+                             */
                         }
                     }
                 }
@@ -167,9 +197,17 @@ fun App(
                     else -> LogRegRoute
                 }
             }
+            /*
             val jumpRoute = remember(splashEffect) {
                 val route = (splashEffect as? SplashEffect.NavigateToDeepLink)?.route
                 if (route == MainRoute || route == MapGraphRoute) null else route
+            }
+
+             */
+            val jumpRoute = remember(splashEffect) {
+                val rawRoute = (splashEffect as? SplashEffect.NavigateToDeepLink)?.route
+                val resolved = rawRoute?.let { resolveTargetRoute(it) }
+                if (resolved == MainRoute || resolved == MapGraphRoute) null else resolved
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -180,12 +218,11 @@ fun App(
                         NavHost(
                             navController = navController,
                             startDestination = safeStartDest,
-                            modifier = Modifier.fillMaxSize().background(LocalCustomColors.current.surface),
-                            //modifier = Modifier.fillMaxSize(),
-                            enterTransition = { fadeIn(animationSpec = tween(400)) },
-                            exitTransition = { fadeOut(animationSpec = tween(400)) },
-                            popEnterTransition = { fadeIn(animationSpec = tween(400)) },
-                            popExitTransition = { fadeOut(animationSpec = tween(400)) }
+                            modifier = Modifier.fillMaxSize().background(LocalCustomColors.current.background),
+                            enterTransition = { fadeIn(animationSpec = tween(200)) },
+                            exitTransition = { ExitTransition.None },
+                            popEnterTransition = { fadeIn(animationSpec = tween(200)) },
+                            popExitTransition = { ExitTransition.None }
                         ) {
                             splashGraph(navController)
                             authGraph(navController)
@@ -234,6 +271,7 @@ fun App(
         }
     }
 }
+
 
 /*
         Navigator(SplashScreen()) { navigator ->

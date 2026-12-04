@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.beem.tastymap.core.util.formatToShortRelativeTime
 import org.beem.tastymap.data.model.postcomment.CommentsResponse
+import org.beem.tastymap.ui.components.MentionFormattedText
 import org.beem.tastymap.ui.post.postcomment.CommentListUiState
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.jetbrains.compose.resources.stringResource
@@ -68,7 +69,7 @@ fun CommentItem(
     isWeb: Boolean,
     isOwnPost: Boolean = false,
     checkIsOwnComment: (Long) -> Boolean,
-    onUserClick: () -> Unit,
+    onUserClick: (Long, String) -> Unit,
     onToggleReplies: () -> Unit,
     onLoadMoreReplies: () -> Unit,
     onToggleLike: (Long) -> Unit,
@@ -108,7 +109,7 @@ fun CommentItem(
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(customColors.surfaceVariant)
-                        .clickable { onUserClick() },
+                        .clickable { onUserClick(comment.userId, comment.username) },
                     contentAlignment = Alignment.Center
                 ) {
                     if (!comment.profilePhotoUrl.isNullOrBlank()) {
@@ -141,7 +142,7 @@ fun CommentItem(
                                 fontWeight = FontWeight.Bold,
                                 color = customColors.textPrimary
                             ),
-                            modifier = Modifier.clickable { onUserClick() }
+                            modifier = Modifier.clickable { onUserClick(comment.userId, comment.username) }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -203,9 +204,11 @@ fun CommentItem(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    Text(
+                    MentionFormattedText(
                         text = comment.contents,
-                        style = MaterialTheme.typography.bodyMedium.copy(color = customColors.textPrimary)
+                        onMentionClick = { username ->
+                            onUserClick(-1L, username)
+                        }
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
@@ -305,7 +308,10 @@ fun CommentItem(
                                 isWeb = isWeb,
                                 isOwnPost = isOwnPost,
                                 checkIsOwnComment = checkIsOwnComment,
-                                onUserClick = { onUserClick() },
+                                onUserClick = { onUserClick(reply.userId, reply.username) },
+                                onMentionClick = { username ->
+                                    onUserClick(-1L, username)
+                                },
                                 onReplyClick = { onReplyClick(comment.id, reply.username) },
                                 onDeleteClick = { onDeleteClick(reply.id) },
                                 onUpdateClick = { onUpdateClick(reply.id) },

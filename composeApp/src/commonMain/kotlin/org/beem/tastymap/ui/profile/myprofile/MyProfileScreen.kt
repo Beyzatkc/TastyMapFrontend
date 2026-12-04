@@ -81,6 +81,8 @@ import androidx.navigation.NavController // YENİ: NavController
 import org.beem.tastymap.LocalIsWideScreen
 import org.beem.tastymap.core.navigation.closePostUrl
 import org.beem.tastymap.core.navigation.openPostUrl
+import org.beem.tastymap.core.util.AppConfig
+import org.beem.tastymap.core.util.ShareManager
 import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.ui.common.NotificationBadgeManager
 import org.beem.tastymap.ui.post.PostDetailRoute
@@ -91,11 +93,14 @@ import org.beem.tastymap.ui.profile.SubscribersListRoute
 import org.beem.tastymap.ui.profile.common.ConnectionsDialogState
 import org.beem.tastymap.ui.profile.subscribers.SubscribersListScreen
 import org.koin.compose.viewmodel.koinViewModel
+import tastymap.composeapp.generated.resources.share_profile_message
+import tastymap.composeapp.generated.resources.share_profile_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyProfileScreen(navController: NavController,showBackButton: Boolean = false) {
 
+    val shareManager: ShareManager = koinInject()
     val profileScreenModel = koinViewModel<MyProfileViewModel>()
     val postScreenModel = koinViewModel<MyPostViewModel>()
     val postDetailViewModel = koinViewModel<PostDetailViewModel>()
@@ -433,22 +438,63 @@ fun MyProfileScreen(navController: NavController,showBackButton: Boolean = false
                                                 )
 
                                                 Spacer(modifier = Modifier.height(20.dp))
-
-                                                TastyButton(
-                                                    text = stringResource(Res.string.my_profile_edit_button),
-                                                    onClick = {
-                                                        navController.navigate(EditProfileRoute)
-                                                    },
+                                                Row(
                                                     modifier = Modifier.fillMaxWidth(),
-                                                    isPrimary = true,
-                                                    isLoading = profileState.isActionLoading,
-                                                    backcolor = customColors.gourmetOrange,
-                                                    textcolor = Color.White,
-                                                    strokecolor = Color.Transparent
-                                                )
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    TastyButton(
+                                                        text = stringResource(Res.string.my_profile_edit_button),
+                                                        onClick = {
+                                                            navController.navigate(EditProfileRoute)
+                                                        },
+                                                        modifier = Modifier.weight(1f), // fillMaxWidth() yerine weight(1f)
+                                                        isPrimary = true,
+                                                        isLoading = profileState.isActionLoading,
+                                                        backcolor = customColors.gourmetOrange,
+                                                        textcolor = Color.White,
+                                                        strokecolor = Color.Transparent
+                                                    )
+
+                                                    val shareTitle =
+                                                        stringResource(Res.string.share_profile_title)
+                                                    val targetUsername = profile?.username.orEmpty()
+                                                    val profileUrl =
+                                                        if (targetUsername.isNotBlank()) AppConfig.getProfileShareUrl(
+                                                            targetUsername
+                                                        ) else ""
+                                                    val shareMessage = stringResource(
+                                                        Res.string.share_profile_message,
+                                                        targetUsername,
+                                                        profileUrl
+                                                    )
+
+                                                    IconButton(
+                                                        onClick = {
+                                                            if (targetUsername.isNotBlank()) {
+                                                                shareManager.shareText(
+                                                                    text = shareMessage,
+                                                                    title = shareTitle
+                                                                )
+                                                            }
+                                                        },
+                                                        modifier = Modifier
+                                                            .size(48.dp)
+                                                            .background(
+                                                                color = Color.White.copy(alpha = 0.15f),
+                                                                shape = RoundedCornerShape(12.dp)
+                                                            )
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Share,
+                                                            contentDescription = shareTitle,
+                                                            tint = Color.White
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
-                                    }
+                                        }
                                     Spacer(modifier = Modifier.height(16.dp))
                                 }
                             }

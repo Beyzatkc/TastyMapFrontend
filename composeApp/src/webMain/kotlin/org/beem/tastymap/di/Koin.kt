@@ -18,6 +18,7 @@ import org.beem.tastymap.core.permission.WebPermissionManager
 import org.beem.tastymap.core.provider.AuthValidator
 import org.beem.tastymap.core.provider.DeviceInfoProvider
 import org.beem.tastymap.core.provider.HttpClientFactory
+import org.beem.tastymap.core.util.ShareManager
 import org.beem.tastymap.database.TastyDatabase
 import org.koin.core.qualifier.named
 import org.beem.tastymap.map.LocationTracker
@@ -93,4 +94,5 @@ val webModule = module {
     }
 
     single<LocationTracker> { WebLocationTracker() }
+    single { ShareManager() }
 }

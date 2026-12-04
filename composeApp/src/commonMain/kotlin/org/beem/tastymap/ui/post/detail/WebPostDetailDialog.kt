@@ -1,5 +1,6 @@
 package org.beem.tastymap.ui.post.detail
 
+import MainRoute
 import ProfileGraphRoute
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -66,7 +67,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.toRoute
 import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.ui.post.EditPostRoute
 import org.beem.tastymap.ui.profile.ProfileRoute
@@ -103,21 +106,28 @@ fun WebPostDetailDialog(
     val listState = rememberLazyListState()
     val currentUserProfileUrl = commentViewModel.getCurrentUserProfileUrl()
 
-    val navigateToProfile: (Long) -> Unit = { targetUserId ->
+    val navigateToProfile: (Long, String) -> Unit = { targetUserId, targetUsername ->
         onDismiss()
-        if (screenModel.isMe(targetUserId)) {
+        if (screenModel.isMe(targetUserId, targetUsername)) {
             navController.navigate(ProfileGraphRoute) {
-                popUpTo(navController.graph.findStartDestination().route!!) {
-                    saveState = true
+                popUpTo(MainRoute) {
+                    inclusive = false
                 }
                 launchSingleTop = true
-                restoreState = true
             }
         } else {
-            navController.navigate(ProfileRoute(userId = targetUserId, username = uiState.post?.username?:"Kullanıcı"))
+            val currentEntry = navController.currentBackStackEntry
+            val isAlreadyOnSameProfile = currentEntry?.destination?.hasRoute<ProfileRoute>() == true && run {
+                val currentProfile = currentEntry.toRoute<ProfileRoute>()
+                (currentProfile.userId > 0 && currentProfile.userId == targetUserId) ||
+                        (!currentProfile.username.isNullOrBlank() && currentProfile.username.equals(targetUsername, ignoreCase = true))
+            }
+
+            if (!isAlreadyOnSameProfile) {
+                navController.navigate(ProfileRoute(userId = targetUserId, username = targetUsername))
+            }
         }
     }
-
     val shouldLoadMoreComments = remember(uiState.post?.isCommentEnabled, commentUiState.isLoading) {
         derivedStateOf {
             val isCommentEnabled = uiState.post?.isCommentEnabled == true
@@ -242,7 +252,7 @@ fun WebPostDetailDialog(
                                     isOwnPost = uiState.isOwnPost,
                                     showMenu = showMenu,
                                     customColors = customColors,
-                                    onUserClick = { navigateToProfile(post.userId) },
+                                    onUserClick = { navigateToProfile(post.userId, post.username.orEmpty()) },
                                     onMenuToggle = { showMenu = it },
                                     onPinClick = { screenModel.togglePin(postId) },
                                     onEditClick = {

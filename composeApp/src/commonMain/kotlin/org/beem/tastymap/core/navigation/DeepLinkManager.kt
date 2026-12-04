@@ -80,20 +80,21 @@ object DeepLinkManager {
                 }
 
                 basePath.contains("/profile/") -> {
-                    // Profil linkleri için path parametresini güvenle çekiyoruz
-                    val userIdStr = extractPathParameter(url, "/profile/")
-                    val userId = userIdStr?.toLongOrNull()
+                    val param = extractPathParameter(url, "/profile/")
+                    println("DEEPLINK_MGR: Profil parametresi yakalandı -> $param")
 
-                    println("DEEPLINK_MGR: Profil ID yakalandı -> $userId")
-
-                    if (userId != null) {
-                        // YENİ: Screen yerine ProfileRoute nesnesi oluşturuluyor
-                        val route = ProfileRoute(userId = userId,"")
+                    if (!param.isNullOrBlank()) {
+                        val parsedId = param.toLongOrNull()
+                        val route = if (parsedId != null) {
+                            ProfileRoute(userId = parsedId, username = "")
+                        } else {
+                            ProfileRoute(userId = -1L, username = param)
+                        }
                         pendingInitialRoute = route
                         val result = _navigationEvents.trySend(route)
                         println("DEEPLINK_MGR: ProfileRoute Event Gönderildi mi? -> ${result.isSuccess}")
                     } else {
-                        println("DEEPLINK_MGR: HATA - Geçersiz Profil ID!")
+                        println("DEEPLINK_MGR: HATA - Geçersiz Profil parametresi!")
                     }
                 }
 
@@ -129,20 +130,21 @@ object DeepLinkManager {
 
             url.contains("/profile/") -> {
                 println("DEEPLINK_MGR: Profil yönlendirmesi yakalandı")
-                val userIdStr = extractPathParameter(url, "/profile/")
-                val userId = userIdStr?.toLongOrNull()
+                val param = extractPathParameter(url, "/profile/")
 
-                if (userId != null) {
-                    val route = ProfileRoute(userId = userId,"")
+                if (!param.isNullOrBlank()) {
+                    val parsedId = param.toLongOrNull()
+                    val route = if (parsedId != null) {
+                        ProfileRoute(userId = parsedId, username = "")
+                    } else {
+                        ProfileRoute(userId = -1L, username = param)
+                    }
                     pendingInitialRoute = route
                     _navigationEvents.trySend(route)
                 }
             }
         }
     }
-
-
-
 
     fun handleWebRefresh(url: String, myUsername: String? = null) {
         val rawHash = url.substringAfter("#", "").substringBefore("?")
