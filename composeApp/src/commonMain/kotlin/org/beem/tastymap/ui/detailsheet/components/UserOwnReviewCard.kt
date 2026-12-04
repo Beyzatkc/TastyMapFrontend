@@ -1,24 +1,23 @@
 package org.beem.tastymap.ui.detailsheet
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.beem.tastymap.place.model.review.UserReviewSummaryDto
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
 
 @Composable
@@ -27,15 +26,17 @@ fun UserOwnReviewCard(
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val customColors = LocalCustomColors.current
     val fontFamily = getAppFontFamily()
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = AppColors.SurfaceVariant
+            containerColor = customColors.surfaceVariant.copy(alpha = 0.65f)
         ),
-        border = BorderStroke(1.dp, AppColors.BorderLight)
+        border = BorderStroke(1.dp, customColors.borderLight),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -43,7 +44,6 @@ fun UserOwnReviewCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Üst Satır: Başlık, Puan Rozeti ve Düzenle Butonu
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -58,14 +58,13 @@ fun UserOwnReviewCard(
                         fontFamily = fontFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
-                        color = AppColors.TextPrimary
+                        color = customColors.textPrimary
                     )
 
-                    // TastyMap Gurme Turuncusu Puan Rozeti
                     Surface(
-                        color = AppColors.Surface, // Kart içi ferah beyaz zemin
+                        color = customColors.surface,
                         shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, AppColors.BorderLight)
+                        border = BorderStroke(1.dp, customColors.borderLight)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
@@ -73,9 +72,9 @@ fun UserOwnReviewCard(
                             horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Star,
+                                imageVector = Icons.Rounded.Star,
                                 contentDescription = null,
-                                tint = AppColors.Gold,
+                                tint = customColors.accentAmber,
                                 modifier = Modifier.size(13.dp)
                             )
                             Text(
@@ -83,36 +82,38 @@ fun UserOwnReviewCard(
                                 fontFamily = fontFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp,
-                                color = AppColors.TextPrimary
+                                color = customColors.textPrimary
                             )
                         }
                     }
                 }
 
-                // Modern, tıklanabilirliği belirginleştirilmiş Düzenle Butonu
-                IconButton(
+                Surface(
                     onClick = onEditClick,
+                    shape = CircleShape,
+                    color = customColors.surface,
+                    border = BorderStroke(1.dp, customColors.borderLight),
                     modifier = Modifier
                         .size(32.dp)
-                        .clip(CircleShape)
-                        .background(AppColors.NavySoft.copy(alpha = 0.08f))
+                        .pointerHoverIcon(PointerIcon.Hand)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = "Düzenle",
-                        tint = AppColors.NavySoft,
-                        modifier = Modifier.size(16.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Edit,
+                            contentDescription = "Düzenle",
+                            tint = customColors.textPrimary,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
                 }
             }
 
-            // Yorum Metni
             review.text?.takeIf { it.isNotBlank() }?.let { reviewText ->
                 Text(
                     text = reviewText,
                     fontFamily = fontFamily,
                     fontSize = 13.sp,
-                    color = AppColors.TextSecondary,
+                    color = customColors.textSecondary,
                     lineHeight = 19.sp
                 )
             }

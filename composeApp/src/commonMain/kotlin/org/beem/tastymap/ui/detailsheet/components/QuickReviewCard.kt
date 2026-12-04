@@ -8,20 +8,19 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.beem.tastymap.ui.review.components.TastyPinItem
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
 import kotlin.math.roundToInt
 
@@ -34,6 +33,7 @@ fun QuickReviewCard(
     onScoreSelected: (Double) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val customColors = LocalCustomColors.current
     val fontFamily = getAppFontFamily()
     var rowWidthPx by remember { mutableStateOf(1f) }
     var tempScore by remember(score) { mutableStateOf(score) }
@@ -46,8 +46,8 @@ fun QuickReviewCard(
 
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = AppColors.Surface),
-        border = BorderStroke(1.dp, AppColors.BorderLight),
+        colors = CardDefaults.cardColors(containerColor = customColors.surfaceVariant.copy(alpha = 0.55f)),
+        border = BorderStroke(1.dp, customColors.borderLight),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -57,7 +57,6 @@ fun QuickReviewCard(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 1. Kullanıcı Profili ve Puan Rozeti
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -71,13 +70,13 @@ fun QuickReviewCard(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(CircleShape)
-                            .background(AppColors.SurfaceVariant),
+                            .background(customColors.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Person,
+                            imageVector = Icons.Rounded.Person,
                             contentDescription = null,
-                            tint = AppColors.TextSecondary,
+                            tint = customColors.textSecondary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -88,27 +87,26 @@ fun QuickReviewCard(
                             fontFamily = fontFamily,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = AppColors.TextPrimary
+                            color = customColors.textPrimary
                         )
                         Text(
                             text = "Deneyimini puanlamak için kaydır",
                             fontFamily = fontFamily,
                             fontSize = 12.sp,
-                            color = AppColors.TextTertiary
+                            color = customColors.textTertiary
                         )
                     }
                 }
 
-                // Seçilen Puan Rozeti
                 if (tempScore > 0.0) {
                     Surface(
-                        color = AppColors.GourmetOrange.copy(alpha = 0.14f),
+                        color = customColors.gourmetOrange.copy(alpha = 0.14f),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = "$tempScore",
                             fontFamily = fontFamily,
-                            color = AppColors.GourmetOrange,
+                            color = customColors.gourmetOrange,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -117,7 +115,6 @@ fun QuickReviewCard(
                 }
             }
 
-            // 2. Tam Genişlikte 5'li Pin Bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
