@@ -3,7 +3,6 @@ package org.beem.tastymap
 import MainRoute
 import MapGraphRoute
 import ProfileGraphRoute
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -219,10 +218,11 @@ fun App(
                             navController = navController,
                             startDestination = safeStartDest,
                             modifier = Modifier.fillMaxSize().background(LocalCustomColors.current.background),
-                            enterTransition = { fadeIn(animationSpec = tween(200)) },
-                            exitTransition = { ExitTransition.None },
-                            popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-                            popExitTransition = { ExitTransition.None }
+                            //modifier = Modifier.fillMaxSize(),
+                            enterTransition = { fadeIn(animationSpec = tween(150)) },
+                            exitTransition = { fadeOut(animationSpec = tween(150)) },
+                            popEnterTransition = { fadeIn(animationSpec = tween(150)) },
+                            popExitTransition = { fadeOut(animationSpec = tween(150)) }
                         ) {
                             splashGraph(navController)
                             authGraph(navController)

@@ -133,10 +133,6 @@ fun MyProfileScreen(navController: NavController,showBackButton: Boolean = false
 
      */
 
-    LaunchedEffect(Unit) {
-        profileScreenModel.getMyProfile()
-        profileScreenModel.fetchRemoteProfile()
-    }
 
     LaunchedEffect(profileState.profile?.userId) {
         val userId = profileState.profile?.userId
@@ -174,8 +170,8 @@ fun MyProfileScreen(navController: NavController,showBackButton: Boolean = false
             profileScreenModel.clearMessagesProfile()
         }
     }
+    val isInitialLoading = profileState.profile == null && profileState.errorMessage == null
 
-    val isInitialLoading = profileState.isLoading && profileState.profile == null
 
     fun openConnections(tab: SubscriberListType) {
         profileState.profile?.userId?.let { userId ->
@@ -195,23 +191,19 @@ fun MyProfileScreen(navController: NavController,showBackButton: Boolean = false
         }
     }
 
-    Crossfade(
-        targetState = isInitialLoading,
-        label = "ProfileFullScreenLoading"
-    ) { loading ->
-        if (loading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(customColors.background),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = customColors.gourmetOrange)
-            }
-        } else {
-
-            Scaffold(
-                topBar = {
+    if (isInitialLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(customColors.bottomBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = customColors.gourmetOrange)
+        }
+    } else {
+        Scaffold(
+            containerColor = customColors.bottomBackground,
+            topBar = {
                     TopAppBar(
                         title = {
                             Text(
@@ -775,7 +767,6 @@ fun MyProfileScreen(navController: NavController,showBackButton: Boolean = false
                         }
                     }
                 }
-            }
         }
     }
     connectionsDialog?.let { dialog ->

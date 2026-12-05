@@ -2,6 +2,7 @@ package org.beem.tastymap.ui.profile.otherprofile
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -201,7 +202,7 @@ fun ProfileScreen(
         }
     }
 
-    val isInitialLoading = state.isLoading && state.profile == null
+    val isInitialLoading = state.profile == null && state.errorMessage == null
     fun openConnections(tab: SubscriberListType) {
         state.profile?.userId?.let { userId ->
             if (isWideScreen) {
@@ -220,21 +221,23 @@ fun ProfileScreen(
         }
     }
 
-        Crossfade(
-            targetState = isInitialLoading,
-            label = "ProfileFullScreenLoading"
-        ) { loading ->
-            if (loading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(customColors.background),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = customColors.gourmetOrange)
-                }
-            } else {
-                Scaffold(
+    Crossfade(
+        targetState = isInitialLoading,
+        animationSpec = tween(150),
+        label = "ProfileFullScreenLoading"
+    ) { loading ->
+        if (loading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(customColors.bottomBackground),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = customColors.gourmetOrange)
+            }
+        } else {
+            Scaffold(
+                containerColor = customColors.bottomBackground,
                     topBar = {
                         TopAppBar(
                             navigationIcon = {

@@ -13,7 +13,6 @@ import org.beem.tastymap.data.repository.PostRepository
 
 class PostDetailViewModel(
     private val postRepository: PostRepository,
-    private val userManager: UserManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PostDetailUiState())
@@ -22,11 +21,11 @@ class PostDetailViewModel(
     private var observeJob: Job? = null
 
     fun isMe(userId: Long, username: String? = null): Boolean {
-        val username = postRepository.myUsername
+        val myUsername = postRepository.myUsername
         val myId = postRepository.myId
         val matchesId = userId > 0 && myId == userId
-        val matchesUsername = username.isNotBlank() &&
-                username.equals(username, ignoreCase = true)
+        val matchesUsername = !username.isNullOrBlank() &&
+                myUsername.equals(username, ignoreCase = true)
         return matchesId || matchesUsername
     }
 
@@ -52,19 +51,18 @@ class PostDetailViewModel(
     }
     fun fetchRemotePost(postId: Long) {
         viewModelScope.launch {
+            _uiState.update { it.copy(isFetchPost = false, errorMessage = null) }
             when (val result = postRepository.refreshPostDetail(postId)) {
-
                 is ResultWrapper.Success -> {
                     _uiState.update {
                         it.copy(
                             isRefreshing = false,
                             isLoading = false,
                             isFetchPost = true,
-                            errorMessage = null,
+                            errorMessage = null
                         )
                     }
                 }
-
                 is ResultWrapper.Error -> {
                     _uiState.update {
                         it.copy(
@@ -124,7 +122,7 @@ class PostDetailViewModel(
             _uiState.update { it.copy(isRefreshing = true) }
             when (val result = postRepository.refreshPostDetail(postId)) {
                 is ResultWrapper.Success -> {
-                    _uiState.update { it.copy(isRefreshing = false) }
+                    _uiState.update { it.copy(isRefreshing = false,errorMessage = null) }
                 }
                 is ResultWrapper.Error -> {
                     _uiState.update { it.copy(errorMessage = result.message, isRefreshing = false) }

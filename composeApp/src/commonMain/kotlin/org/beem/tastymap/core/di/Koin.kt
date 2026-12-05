@@ -205,7 +205,7 @@ val appModule = module {
     factory { VisitViewModel(get()) }
     factory { MyPostViewModel(get()) }
     factory { PostViewModel(get()) }
-    factory { PostDetailViewModel(get(),get()) }
+    factory { PostDetailViewModel(get()) }
     factory { CommentViewModel(get(), get()) }
     factory { AiViewModel(get()) }
 

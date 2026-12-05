@@ -141,7 +141,6 @@ class PostRepository(
         val result = safeApiCall { remoteDataSource.togglePin(postId) }
 
         if (result is ResultWrapper.Error) {
-            // Hata durumunda yerel durum eski haline döndürülür
             postLocalDataSource.togglePinLocal(postId)
             return@withContext ResultWrapper.Error(result.message, ErrorType.UNKNOWN_ERROR)
         }

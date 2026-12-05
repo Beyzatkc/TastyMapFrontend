@@ -130,8 +130,6 @@ import tastymap.composeapp.generated.resources.profile_back_cd
 import tastymap.composeapp.generated.resources.profile_default_name
 import tastymap.composeapp.generated.resources.unpin_post
 import tastymap.composeapp.generated.resources.view_all_comments
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostDetailScreen(

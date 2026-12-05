@@ -107,12 +107,13 @@ fun WebPostDetailDialog(
     val currentUserProfileUrl = commentViewModel.getCurrentUserProfileUrl()
 
     val navigateToProfile: (Long, String) -> Unit = { targetUserId, targetUsername ->
-        onDismiss()
         if (screenModel.isMe(targetUserId, targetUsername)) {
+            onDismiss()
             navController.navigate(ProfileGraphRoute) {
                 popUpTo(MainRoute) {
                     inclusive = false
                 }
+                restoreState = true
                 launchSingleTop = true
             }
         } else {
@@ -123,11 +124,13 @@ fun WebPostDetailDialog(
                         (!currentProfile.username.isNullOrBlank() && currentProfile.username.equals(targetUsername, ignoreCase = true))
             }
 
+            onDismiss()
             if (!isAlreadyOnSameProfile) {
                 navController.navigate(ProfileRoute(userId = targetUserId, username = targetUsername))
             }
         }
     }
+
     val shouldLoadMoreComments = remember(uiState.post?.isCommentEnabled, commentUiState.isLoading) {
         derivedStateOf {
             val isCommentEnabled = uiState.post?.isCommentEnabled == true

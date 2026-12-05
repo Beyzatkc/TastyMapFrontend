@@ -80,7 +80,7 @@ fun MainAppShell(
     val badgeManager = koinInject<NotificationBadgeManager>()
     val viewModel = koinViewModel<MainViewModel>()
     val hasUnread by badgeManager.hasUnreadBadge.collectAsState()
-
+    val customColors = LocalCustomColors.current
 
     val isWideScreen = LocalIsWideScreen.current
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -134,7 +134,11 @@ fun MainAppShell(
         LocalNavigationBarVisibility provides isNavVisible
     ) {
         if (isWideScreen) {
-            Row(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(customColors.background)
+            ) {
                 if (isNavVisible.value) {
                     AppNavigationRail(
                         rootNavController = navController,
@@ -146,6 +150,7 @@ fun MainAppShell(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
+                        .background(customColors.background)
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                         )
@@ -155,6 +160,7 @@ fun MainAppShell(
             }
         } else {
             Scaffold(
+                containerColor = customColors.background,
                 contentWindowInsets = WindowInsets.safeDrawing.only(
                     WindowInsetsSides.Horizontal + WindowInsetsSides.Top
                 ),
