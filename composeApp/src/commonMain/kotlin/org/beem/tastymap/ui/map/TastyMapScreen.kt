@@ -16,6 +16,7 @@ import org.beem.tastymap.permission.LocationPermissionWrapper
 import org.beem.tastymap.data.model.Restaurant
 import org.beem.tastymap.map.MapEvent
 import org.beem.tastymap.map.MapScreenModel
+import org.beem.tastymap.map.TastyMapComponent
 import org.beem.tastymap.map.rememberTastyMapState
 import org.beem.tastymap.search.state.SearchEvent
 import org.beem.tastymap.search.SearchScreenModel
@@ -116,7 +117,7 @@ fun TastyMapScreen() {
                 .fillMaxSize()
                 .navigationBarsPadding()
             ) {
-                /*
+
                 TastyMapComponent(
                     modifier = Modifier.fillMaxSize(),
                     mapUrl = myMaps,
@@ -127,7 +128,7 @@ fun TastyMapScreen() {
                     }
                 )
 
-                 */
+
                 TastySearchOverlay(
                     onIntent = searchScreenModel::handleIntent,
                     uiState = searchUiState,
