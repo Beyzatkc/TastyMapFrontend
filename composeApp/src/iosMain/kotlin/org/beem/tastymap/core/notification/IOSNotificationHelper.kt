@@ -13,6 +13,7 @@ object IOSNotificationHelper : KoinComponent {
     // Sözdizimi hatası düzeltildi (by inject() eklendi)
     private val badgeManager: NotificationBadgeManager by inject()
     private val userDeviceRepository: UserDeviceRepository by inject()
+    private val fcmTokenSyncManager: FcmTokenSyncManager by inject()
     private val scope = CoroutineScope(Dispatchers.IO)
 
     fun updateBadge(hasUnread: Boolean) {
@@ -21,7 +22,7 @@ object IOSNotificationHelper : KoinComponent {
 
     fun updateFcmToken(token: String) {
         scope.launch {
-            userDeviceRepository.updateFcmToken(fcmToken = token)
+            fcmTokenSyncManager.syncToken(token)
         }
     }
 }

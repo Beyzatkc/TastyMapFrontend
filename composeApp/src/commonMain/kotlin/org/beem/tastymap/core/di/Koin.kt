@@ -10,6 +10,7 @@ import org.beem.tastymap.core.navigation.MobileVerifyNavigator
 import org.beem.tastymap.core.navigation.VerifyNavigator
 import org.beem.tastymap.core.network.AuthHttpClientManager
 import org.beem.tastymap.core.network.createNoAuthClient
+import org.beem.tastymap.core.notification.FcmTokenSyncManager
 import org.beem.tastymap.core.provider.AppDispatchers
 import org.beem.tastymap.core.provider.DispatcherProvider
 import org.beem.tastymap.core.provider.HttpClientFactory
@@ -69,9 +70,11 @@ import org.beem.tastymap.ui.profile.myprofile.settings.activedevices.ActiveDevic
 import org.beem.tastymap.ui.profile.myprofile.settings.blockedusers.BlockedViewModel
 import org.beem.tastymap.ui.profile.myprofile.settings.changepassword.ChangePasswordViewModel
 import org.beem.tastymap.ui.profile.myprofile.settings.deleteaccount.DeleteAccountViewModel
+import org.beem.tastymap.ui.profile.myprofile.settings.support.SupportViewModel
 import org.beem.tastymap.ui.profile.myprofile.visit.VisitViewModel
 import org.beem.tastymap.ui.profile.otherprofile.ProfileViewModel
 import org.beem.tastymap.ui.profile.subscribers.SubscribersListViewModel
+import org.beem.tastymap.ui.report.ReportViewModel
 import org.beem.tastymap.ui.search.SearchViewModel
 import org.beem.tastymap.ui.splash.SplashViewModel
 import org.koin.core.module.dsl.viewModel
@@ -83,6 +86,7 @@ val appModule = module {
     // Temel Yöneticiler & Altyapı
     single<TokenManager> { TokenManagerImpl(get()) }
     single<SettingsManager> { SettingsManagerImpl(get()) }
+    single { FcmTokenSyncManager(get(), get(), get()) }
     single<DispatcherProvider> { AppDispatchers }
 
     // Network / HTTP İstemcileri
@@ -154,6 +158,9 @@ val appModule = module {
     single { RouteDataSource(get()) }
     single { PlaceDataSource(get()) }
     single { SearchDataSource(get()) }
+    single { UserDeviceDataSource(get()) }
+    single { SupportDataSource(get()) }
+    single { ReportDataSource(get()) }
 
     single { NotificationBadgeManager() }
 
@@ -186,6 +193,10 @@ val appModule = module {
     single { PostRepository(get(), get(), get(), get(), get(), get()) }
     single { AiChatRepository(get(), get(), get()) }
     factory { PostCommentRepository(get(), get(), get(), get()) }
+    single { PostCommentRepository(get(), get(), get(), get()) }
+    single { UserDeviceRepository(get(),get(),get())}
+    single { SupportRepository(get(),get()) }
+    single { ReportRepository(get()) }
 
     // ViewModeller
     factory { LogRegViewModel(get(), get(), get(), get()) }
@@ -219,13 +230,15 @@ val appModule = module {
     factory { MyProfileViewModel(get()) }
     factory { MainViewModel(get(), get()) }
     factory { EditProfileViewModel(get()) }
-    factory { SettingsViewModel(get(), get(), get(), get()) }
+    factory { SettingsViewModel(get(), get(), get(), get(),get(),get()) }
     factory { ActiveDevicesViewModel(get()) }
     factory { ChangePasswordViewModel(get(), get(),get()) }
     factory { SearchViewModel(get()) }
     factory { NotificationViewModel(get(), get(), get()) }
     factory { BlockedViewModel(get(), get()) }
     factory { DeleteAccountViewModel(get(), get()) }
+    factory { SupportViewModel(get()) }
+    factory { ReportViewModel(get(),get()) }
 
     single<VerifyNavigator> { MobileVerifyNavigator() }
 }

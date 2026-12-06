@@ -22,7 +22,7 @@ class ProfileViewModel(
     private val toggleBlockUseCase: ToggleBlockUseCase,
 ): ViewModel() {
 
-    private val _profileState = MutableStateFlow(ProfileUiState())
+    private val _profileState = MutableStateFlow(ProfileUiState(isLoading = true))
     val profileState = _profileState.asStateFlow()
 
     private var observeJob: Job? = null
@@ -66,21 +66,40 @@ class ProfileViewModel(
             repo.getProfile(userId)
                 .distinctUntilChanged()
                 .collect { profile ->
-                    _profileState.update {
-                        it.copy(
-                            profile = profile,
-                            isLoading = false,
-                            errorMessage = null
-                        )
+                    if (profile != null) {
+                        _profileState.update {
+                            it.copy(
+                                profile = profile,
+                                isLoading = false,
+                                errorMessage = null
+                            )
+                        }
                     }
                 }
         }
     }
 
-    // Overload (Yardımcı private metod): Direkt ID alıp refresh atar
     private fun refreshProfile(userId: Long) {
         viewModelScope.launch {
-            repo.refreshProfile(userId)
+            when (val result = repo.refreshProfile(userId)) {
+                is ResultWrapper.Success -> {
+                    _profileState.update {
+                        it.copy(
+                            profile = result.data,
+                            isLoading = false,
+                            errorMessage = null
+                        )
+                    }
+                }
+                is ResultWrapper.Error -> {
+                    _profileState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = result.message
+                        )
+                    }
+                }
+            }
         }
     }
 

@@ -2,6 +2,7 @@ package org.beem.tastymap.ui.profile.otherprofile
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -48,8 +49,11 @@ import coil3.compose.AsyncImage
 import org.beem.tastymap.LocalIsWideScreen
 import org.beem.tastymap.core.navigation.closePostUrl
 import org.beem.tastymap.core.navigation.openPostUrl
+import org.beem.tastymap.core.util.AppConfig
+import org.beem.tastymap.core.util.ShareManager
 import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.data.model.post.PostGridResponse
+import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.domain.model.RelationStatus
 import org.beem.tastymap.ui.components.DialogConfig
 import org.beem.tastymap.ui.components.TastyButton
@@ -62,12 +66,15 @@ import org.beem.tastymap.ui.post.detail.WebPostDetailDialog
 import org.beem.tastymap.ui.post.otherpost.PostViewModel
 import org.beem.tastymap.ui.post.postcomment.CommentViewModel
 import org.beem.tastymap.ui.post.postlike.PostLikesViewModel
+import org.beem.tastymap.ui.profile.ReportRoute
 import org.beem.tastymap.ui.profile.SubscribersListRoute
 import org.beem.tastymap.ui.profile.common.ConnectionsDialogState
 import org.beem.tastymap.ui.profile.subscribers.SubscriberListType
 import org.beem.tastymap.ui.profile.subscribers.SubscribersListScreen
+import org.beem.tastymap.ui.report.ReportScreen
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import tastymap.composeapp.generated.resources.Res
@@ -108,6 +115,8 @@ import tastymap.composeapp.generated.resources.profile_subscribed
 import tastymap.composeapp.generated.resources.profile_tab_posts
 import tastymap.composeapp.generated.resources.profile_tab_taste_map
 import tastymap.composeapp.generated.resources.profile_user_unavailable
+import tastymap.composeapp.generated.resources.share_profile_message
+import tastymap.composeapp.generated.resources.share_profile_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,12 +125,14 @@ fun ProfileScreen(
     username: String?,
     navController: NavController
 ) {
+    val shareManager: ShareManager = koinInject()
     val screenModel = koinViewModel<ProfileViewModel> {
         parametersOf(
             if (userId < 0) null else userId,
             if (username.isNullOrBlank() || username == "null") null else username
         )
     }
+    var showReportDialog by remember { mutableStateOf(false) }
     var connectionsDialog by remember { mutableStateOf<ConnectionsDialogState?>(null)}
     val postViewModel = koinViewModel<PostViewModel>()
     val state by screenModel.profileState.collectAsState()
@@ -134,8 +145,6 @@ fun ProfileScreen(
     val isWideScreen = LocalIsWideScreen.current
     val postLikesViewModel = koinViewModel<PostLikesViewModel>()
     var selectedWebPostId by remember { mutableStateOf<Long?>(null) }
-
-    var showBottomSheet by remember { mutableStateOf(false) }
     var activeDialog by remember { mutableStateOf<DialogConfig?>(null) }
 
     val customColors = LocalCustomColors.current
@@ -157,25 +166,12 @@ fun ProfileScreen(
     val removeFollowerMessage = stringResource(Res.string.dialog_remove_follower_message, state.profile?.username ?: "")
     val removeFollowerConfirm = stringResource(Res.string.profile_action_remove_follower)
 
-    /*
-    LaunchedEffect(selectedWebPostId, isWideScreen) {
-        if (isWideScreen) {
-            if (selectedWebPostId != null) {
-                openPostUrl()
-            } else {
-                closePostUrl()
-            }
-        }
-    }
-
-     */
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
             ToastManager.show(message)
             screenModel.clearError()
         }
     }
-    // 1. Görme yetkisini yukarıda tek bir değişkene alıyoruz (Her yerde bunu kullanacağız)
     val profile = state.profile
     val canSeePosts = profile != null &&
             !profile.blockedByMe &&
@@ -206,7 +202,7 @@ fun ProfileScreen(
         }
     }
 
-    val isInitialLoading = state.isLoading && state.profile == null
+    val isInitialLoading = state.profile == null && state.errorMessage == null
     fun openConnections(tab: SubscriberListType) {
         state.profile?.userId?.let { userId ->
             if (isWideScreen) {
@@ -225,21 +221,23 @@ fun ProfileScreen(
         }
     }
 
-        Crossfade(
-            targetState = isInitialLoading,
-            label = "ProfileFullScreenLoading"
-        ) { loading ->
-            if (loading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(customColors.background),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = customColors.gourmetOrange)
-                }
-            } else {
-                Scaffold(
+    Crossfade(
+        targetState = isInitialLoading,
+        animationSpec = tween(150),
+        label = "ProfileFullScreenLoading"
+    ) { loading ->
+        if (loading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(customColors.bottomBackground),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = customColors.gourmetOrange)
+            }
+        } else {
+            Scaffold(
+                containerColor = customColors.bottomBackground,
                     topBar = {
                         TopAppBar(
                             navigationIcon = {
@@ -258,13 +256,45 @@ fun ProfileScreen(
                                 )
                             },
                             actions = {
-                                IconButton(onClick = {
-                                    showBottomSheet = true
-                                }) {
-                                    Icon(
-                                        imageVector = Icons.Default.MoreVert,
-                                        contentDescription = "Seçenekler",
-                                        tint = Color.White
+                                state.profile?.let { currentProfile ->
+                                    val isBlockedByMe = currentProfile.blockedByMe == true
+                                    ProfileOptionsMenu(
+                                        isBlockedByMe = isBlockedByMe,
+                                        isFollower = currentProfile.isFollower,
+                                        onBlockToggleClick = {
+                                            activeDialog = DialogConfig(
+                                                title = if (isBlockedByMe) unblockTitle else blockTitle,
+                                                message = if (isBlockedByMe) unblockMessage else blockMessage,
+                                                confirmText = if (isBlockedByMe) unblockConfirm else blockConfirm,
+                                                isDestructive = !isBlockedByMe,
+                                                onConfirm = { screenModel.toggleBlockStatus(userId) }
+                                            )
+                                        },
+                                        onRemoveFollowerClick = {
+                                            activeDialog = DialogConfig(
+                                                title = removeFollowerTitle,
+                                                message = removeFollowerMessage,
+                                                confirmText = removeFollowerConfirm,
+                                                isDestructive = false,
+                                                onConfirm = { screenModel.removeFollower(userId) }
+                                            )
+                                        },
+                                        onReportClick = {
+                                            if (isWideScreen) {
+                                                showReportDialog = true
+                                            } else {
+                                                navController.navigate(
+                                                    ReportRoute(
+                                                        targetId = currentProfile.userId,
+                                                        targetUsername = currentProfile.username,
+                                                        targetType = ReportTargetType.USER.name,
+                                                        relationStatus = currentProfile.relationStatus.name,
+                                                        isFollower = currentProfile.isFollower,
+                                                        isAlreadyBlocked = currentProfile.blockedByMe
+                                                    )
+                                                )
+                                            }
+                                        }
                                     )
                                 }
                             },
@@ -535,18 +565,28 @@ fun ProfileScreen(
                                                         }
 
                                                         if (profile?.relationStatus != RelationStatus.SELF) {
+                                                            val shareTitle = stringResource(Res.string.share_profile_title)
+                                                            val targetUsername = profile?.username.orEmpty()
+                                                            val profileUrl = if (targetUsername.isNotBlank()) AppConfig.getProfileShareUrl(targetUsername) else ""
+                                                            val shareMessage = stringResource(Res.string.share_profile_message, targetUsername, profileUrl)
+
                                                             IconButton(
-                                                                onClick = { /* Paylaş */ },
+                                                                onClick = {
+                                                                    if (targetUsername.isNotBlank()) {
+                                                                        shareManager.shareText(
+                                                                            text = shareMessage,
+                                                                            title = shareTitle
+                                                                        )
+                                                                    }
+                                                                },
                                                                 modifier = Modifier
                                                                     .size(48.dp)
-                                                                    .background(
-                                                                        color = Color.White.copy(alpha = 0.15f),
-                                                                        shape = RoundedCornerShape(12.dp)
-                                                                    )
+                                                                    .clip(RoundedCornerShape(12.dp))
+                                                                    .background(Color.White.copy(alpha = 0.15f))
                                                             ) {
                                                                 Icon(
                                                                     imageVector = Icons.Default.Share,
-                                                                    contentDescription = "Profili Paylaş",
+                                                                    contentDescription = shareTitle,
                                                                     tint = Color.White
                                                                 )
                                                             }
@@ -936,6 +976,40 @@ fun ProfileScreen(
                 }
             }
         }
+    if (showReportDialog && state.profile != null) {
+        val currentProfile = state.profile!!
+        Dialog(
+            onDismissRequest = { showReportDialog = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(0.5f)
+                    .widthIn(max = 460.dp)
+                    .fillMaxHeight(0.8f)
+                    .heightIn(max = 640.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = customColors.background,
+                shadowElevation = 24.dp
+            ) {
+
+                ReportScreen(
+                    targetId = currentProfile.userId,
+                    targetUsername = currentProfile.username,
+                    targetType = ReportTargetType.USER,
+                    relationStatus = currentProfile.relationStatus,
+                    isFollower = currentProfile.isFollower,
+                    isAlreadyBlocked = currentProfile.blockedByMe,
+                    navController = navController,
+                    onClose = { showReportDialog = false },
+                    onBlockUserClick = {
+                        screenModel.toggleBlockStatus(currentProfile.userId)
+                    }
+                )
+
+            }
+        }
+    }
     connectionsDialog?.let { dialog ->
         Dialog(
             onDismissRequest = {
@@ -969,43 +1043,7 @@ fun ProfileScreen(
             }
         }
     }
-        if (showBottomSheet && state.profile != null) {
-            val profile = state.profile!!
-            ProfileOptionsBottomSheet(
-                isBlockedByMe = profile.blockedByMe == true,
-                isFollower = profile.isFollower,
-                onDismiss = { showBottomSheet = false },
-                onBlockToggleClick = {
-                    showBottomSheet = false
-                    val isBlockedByMe = profile.blockedByMe == true
-                    activeDialog = DialogConfig(
-                        title = if (isBlockedByMe) unblockTitle else blockTitle,
-                        message = if (isBlockedByMe) unblockMessage else blockMessage,
-                        confirmText = if (isBlockedByMe) unblockConfirm else blockConfirm,
-                        isDestructive = !isBlockedByMe,
-                        onConfirm = {
-                            screenModel.toggleBlockStatus(userId)
-                        }
-                    )
-                },
-                onRemoveFollowerClick = {
-                    showBottomSheet = false
-                    activeDialog = DialogConfig(
-                        title = removeFollowerTitle,
-                        message = removeFollowerMessage,
-                        confirmText = removeFollowerConfirm,
-                        isDestructive = false,
-                        onConfirm = {
-                            screenModel.removeFollower(userId)
-                        }
-                    )
-                },
-                onReportClick = {
-                    // Şikayet ekranına yönlendirme veya diyalog açma
-                    println("Kullanıcı şikayet edilecek: $userId")
-                }
-            )
-        }
+
         activeDialog?.let { config ->
             TastyConfirmDialog(
                 config = config,
@@ -1164,6 +1202,7 @@ private fun MetricCard(
         enabled = enabled,
         color = cardColor,
         shape = RoundedCornerShape(14.dp),
+        shadowElevation = 3.dp,
         modifier = modifier
     ) {
         Column(
@@ -1262,7 +1301,6 @@ private fun IncomingRequestCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Onayla Butonu
                     TastyButton(
                         text = stringResource(Res.string.profile_action_accept),
                         onClick = onAcceptClick,
@@ -1272,7 +1310,6 @@ private fun IncomingRequestCard(
                         textcolor = Color.White
                     )
 
-                    // Sil / Reddet Butonu
                     TastyButton(
                         text = stringResource(Res.string.profile_action_reject),
                         onClick = onRejectClick,

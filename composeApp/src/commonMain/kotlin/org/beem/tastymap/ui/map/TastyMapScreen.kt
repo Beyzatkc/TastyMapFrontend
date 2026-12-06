@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
-import org.beem.tastymap.map.TastyMapComponent
+//import org.beem.tastymap.map.TastyMapComponent
 import org.beem.tastymap.permission.LocationPermissionWrapper
 import org.beem.tastymap.data.model.Restaurant
 import org.beem.tastymap.map.MapEvent
@@ -116,6 +116,7 @@ fun TastyMapScreen() {
                 .fillMaxSize()
                 .navigationBarsPadding()
             ) {
+                /*
                 TastyMapComponent(
                     modifier = Modifier.fillMaxSize(),
                     mapUrl = myMaps,
@@ -125,6 +126,8 @@ fun TastyMapScreen() {
                         mapScreenModel.onIntent(MapIntent.CenterOnUserClicked)
                     }
                 )
+
+                 */
                 TastySearchOverlay(
                     onIntent = searchScreenModel::handleIntent,
                     uiState = searchUiState,

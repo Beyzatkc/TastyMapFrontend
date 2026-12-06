@@ -21,4 +21,5 @@ val iosModule = module {
     single { PermissionsController() }
     single<PermissionManager> { IosPermissionManager(get()) }
     single { AuthNavigationHandler() }
+    single { ShareManager() }
 }

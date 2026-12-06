@@ -37,6 +37,7 @@ package-lock.json
 **/build/developmentExecutable/
 **/build/processedResources/
 
+
 .gradle/
 gradle-app.setting
 **/build-cache/

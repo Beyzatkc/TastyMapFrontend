@@ -600,7 +600,7 @@
     <string name="add_comment_placeholder">Yorum ekle...</string>
     <string name="replying_to_label">Yanıtlanıyor: %1$s</string>
     <string name="cancel_reply_content_desc">Yanıtlamayı İptal Et</string>
-
+  
     <!-- Map BottomSheet -->
     <string name="status_open">Açık</string>
     <string name="status_closed">Kapalı</string>
@@ -703,5 +703,95 @@
     <string name="rating_desc_below_expectation">Beklentimi karşılamadı</string>
     <string name="rating_desc_very_bad">Çok kötü</string>
     <string name="rating_desc_prompt">Lezzetini değerlendir (Kaydır veya Dokun)</string>
+  <!-- Map BottomSheet -->
 
+    <string name="validation_support_message_empty">Mesaj alanı boş bırakılamaz.</string>
+    <string name="validation_support_message_min_length">Lütfen en az 10 karakterlik bir açıklama yazın.</string>
+
+    <!-- Contact Support Screen -->
+    <string name="support_title">Bize Ulaşın / Destek</string>
+    <string name="support_back_cd">Geri</string>
+    <string name="support_copy_cd">Kopyala</string>
+
+    <!-- Support Categories -->
+    <string name="support_category_bug">Hata Bildir</string>
+    <string name="support_category_ai_nutrition">AI &amp; Beslenme</string>
+    <string name="support_category_account">Hesap &amp; Güvenlik</string>
+    <string name="support_category_suggestion">Öneri</string>
+    <string name="support_category_other">Diğer</string>
+
+    <!-- Support Hero Card -->
+    <string name="support_hero_title">Nasıl yardımcı olabiliriz?</string>
+    <string name="support_hero_subtitle">Destek ekibimiz mesajlarınıza genellikle 24 saat içinde dönüş yapar.</string>
+
+    <!-- Support FAQ -->
+    <string name="support_faq_section_title">Sıkça Sorulan Sorular</string>
+    <string name="support_faq_q1">AI önerileri alerji ve beslenme tercihlerimi nasıl kullanıyor?</string>
+    <string name="support_faq_a1">Ayarlar &gt; Beslenme Tercihleri kısmından belirlediğiniz kısıtlamalar, mekan ve yemek önerilerinde otomatik olarak filtrelenir.</string>
+    <string name="support_faq_q2">Gizli hesap özelliğini açtığımda neler değişir?</string>
+    <string name="support_faq_a2">Hesabınız gizli moda alındığında profiliniz, ziyaret geçmişiniz ve paylaşımlarınız yalnızca onayladığınız kişiler tarafından görülebilir.</string>
+    <string name="support_faq_q3">Hesabıma başka bir cihazdan giriş yapıldığını nasıl anlarım?</string>
+    <string name="support_faq_a3">Ayarlar &gt; Aktif Cihazlar ekranından hesabınızın açık olduğu tüm cihazları görebilirsiniz.</string>
+    <string name="support_faq_q4">Hesabımı sildiğimde verilerim ne olur?</string>
+    <string name="support_faq_a4">Hesap silme talebi oluşturduğunuzda hesabınız 30 gün boyunca askıya alınır. Bu süre içinde tekrar giriş yaparsanız silme işlemi otomatik olarak iptal edilir. 30 gün sonunda giriş yapmazsanız ziyaret geçmişiniz, favorileriniz ve tüm profil verileriniz sistemden kalıcı olarak silinir.</string>
+
+    <!-- Support Form -->
+    <string name="support_form_section_title">Destek Talebi Oluştur</string>
+    <string name="support_select_topic">Konu Seçin</string>
+    <string name="support_message_label">Mesajınız</string>
+    <string name="support_message_placeholder">Yaşadığınız sorunu veya önerinizi detaylıca yazın...</string>
+    <string name="support_metadata_info">Sürüm (%1$s) ve cihaz bilgileri çözüm için otomatik eklenir.</string>
+    <string name="support_submit_button">Talebi Gönder</string>
+
+    <!-- Support Direct Contact -->
+    <string name="support_direct_contact_title">Doğrudan İletişim</string>
+    <string name="support_email_us">E-posta ile Ulaşın</string>
+
+    <!-- Support Toasts -->
+    <string name="support_request_success">Destek talebiniz alındı. Teşekkürler!</string>
+    <string name="support_email_app_not_found">E-posta uygulaması bulunamadı, adres kopyalandı</string>
+    <string name="support_email_copied">E-posta adresi kopyalandı</string>
+
+    <!-- Report Screen -->
+    <string name="report_close_cd">Kapat</string>
+    <string name="report_question_user">Bu hesabı neden şikayet ediyorsun?</string>
+    <string name="report_question_post">Bu gönderiyi neden şikayet ediyorsun?</string>
+    <string name="report_question_comment">Bu yorumu neden şikayet ediyorsun?</string>
+    <string name="report_privacy_note">Şikayetin gizli tutulur ve şikayet ettiğin kişiye kimliğin kesinlikle bildirilmez.</string>
+
+
+    <!-- Ortak -->
+    <string name="report_reason_spam">Spam veya yanıltıcı içerik</string>
+    <string name="report_reason_impersonation">Sahte hesap veya taklitçilik</string>
+    <string name="report_reason_harassment">Taciz, zorbalık veya nefret söylemi</string>
+    <string name="report_reason_scam">Dolandırıcılık veya aldatma</string>
+    <string name="report_reason_false_info">Yanlış mekan veya lezzet bilgisi</string>
+
+    <!-- Profil'e özel (mevcut) -->
+    <string name="report_reason_inappropriate">Uygunsuz fotoğraf veya profil bilgileri</string>
+
+    <!-- Post'a özel -->
+    <string name="report_reason_post_inappropriate">Uygunsuz fotoğraf veya içerik</string>
+
+    <!-- Yorum'a özel -->
+    <string name="report_reason_comment_spam">Spam veya alakasız yorum</string>
+    <string name="report_reason_comment_inappropriate">Uygunsuz dil veya içerik</string>
+    <string name="report_reason_comment_scam">Dolandırıcılık veya şüpheli bağlantı</string>
+
+
+    <string name="report_selected_reason_label">Seçilen Sebep</string>
+    <string name="report_details_label">Ek detaylar (İsteğe bağlı)</string>
+    <string name="report_details_placeholder">İncelememize yardımcı olacak ek bilgileri buraya yazabilirsin...</string>
+    <string name="report_submit_button">Şikayeti Gönder</string>
+    <string name="report_success_title">Bildirdiğin için teşekkürler</string>
+    <string name="report_success_subtitle">Geri bildirimin TastyMap topluluğunu güvenli tutmamıza yardımcı oluyor. Ekibimiz şikayetini en kısa sürede inceleyecek.</string>
+    <string name="report_block_user_named">@%1$s kullanıcısını engelle</string>
+    <string name="report_block_user_generic">Kullanıcıyı engelle</string>
+    <string name="report_block_user_desc">Profilini ve gönderilerini bir daha görmezsin.</string>
+    <string name="report_done_button">Tamam</string>
+
+    <string name="link_copied_to_clipboard">Bağlantı panoya kopyalandı!</string>
+
+    <string name="share_profile_title">Profili Paylaş</string>
+    <string name="share_profile_message">@%1$s profilini TastyMap\'te incele: %2$s</string>
 </resources>

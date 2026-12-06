@@ -17,7 +17,6 @@
 </svg>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    // 1. DÜZELTME: onMessage buraya eklenmeli
     import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
 
     const firebaseConfig = {
@@ -33,46 +32,75 @@
     const app = initializeApp(firebaseConfig);
     const messaging = getMessaging(app);
 
+    function buildNotificationTargetHash(data) {
+        if (!data) return "";
+        if (
+            data.type === "FOLLOW_REQUEST" ||
+            data.type === "NEW_FOLLOWER" ||
+            data.type === "FOLLOW_ACCEPTED"
+        ) {
+            const target = data.username || data.userId;
+            return target ? `#profile/${target}` : "";
+        } else if (data.type === "SECURITY_ALERT") {
+            return "#settings/activedevices";
+        }
+        return "";
+    }
+
     // Servis Worker Kaydı
-   if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/firebase-messaging-sw.js')
-        .then(async (reg) => {
-            console.log('SW Kayıtlı:', reg.scope);
-            await reg.update();
-            await reg.active?.postMessage?.({ type: "INIT" });
-        })
-        .catch(console.error);
+            .then(async (reg) => {
+                console.log('SW Kayıtlı:', reg.scope);
+                await reg.update();
+                await reg.active?.postMessage?.({ type: "INIT" });
+            })
+            .catch(console.error);
 
-        // 🔥 KRİTİK: Arka plandaki Service Worker'dan gelen mesajı yakala ve Kotlin tarafına ilet
-       navigator.serviceWorker.addEventListener('message', (event) => {
-    console.log("WEB_DEBUG: Service Worker'dan mesaj yakalandı: ", event.data);
-    if (event.data && event.data.type === 'NOTIFICATION_RECEIVED') {
-        console.log("WEB_DEBUG: Kotlin için window.dispatchEvent tetikleniyor (Arka plan)!");
-        window.dispatchEvent(new Event("onNotificationReceived"));
-    }
-});
-    }
+        // Arka plandaki Service Worker'dan gelen mesajları yakala ve Kotlin tarafına ilet
+        navigator.serviceWorker.addEventListener('message', (event) => {
+            console.log("WEB_DEBUG: Service Worker'dan mesaj yakalandı: ", event.data);
+            if (!event.data) return;
 
-    // Ön plan mesaj dinleyicisi
-   // Ön plan mesaj dinleyicisi
-   onMessage(messaging, (payload) => {
-    console.log("WEB_DEBUG: Mesaj geldi (Ön planda): ", payload);
-
-    const data = payload.data || {};
-    const title = data.title || "TastyMap";
-    const body = data.body || "Yeni bildirim var";
-
-    if (Notification.permission === "granted") {
-        new Notification(title, {
-            body: body,
-            icon: "/favicon.ico",
-            data: data
+            if (event.data.type === 'NOTIFICATION_RECEIVED') {
+                console.log("WEB_DEBUG: Kotlin için window.dispatchEvent tetikleniyor (Arka plan)!");
+                window.dispatchEvent(new Event("onNotificationReceived"));
+            } else if (event.data.type === 'NOTIFICATION_CLICK' && event.data.url) {
+                console.log("WEB_DEBUG: Bildirim tıklandı (Arka plan), yönlendiriliyor:", event.data.url);
+                window.dispatchEvent(new CustomEvent("onNotificationClick", { detail: event.data.url }));
+            }
         });
     }
 
-    console.log("WEB_DEBUG: Kotlin için window.dispatchEvent tetikleniyor (Ön plan)!");
-    window.dispatchEvent(new Event("onNotificationReceived"));
-});
+    // Ön plan mesaj dinleyicisi
+    onMessage(messaging, (payload) => {
+        console.log("WEB_DEBUG: Mesaj geldi (Ön planda): ", payload);
+
+        const data = payload.data || {};
+        const title = payload.notification?.title || data.title || "TastyMap";
+        const body = payload.notification?.body || data.body || "Yeni bildirim var";
+
+        if (Notification.permission === "granted") {
+            const notification = new Notification(title, {
+                body: body,
+                icon: "/favicon.ico",
+                data: data
+            });
+
+            notification.onclick = () => {
+                window.focus();
+                notification.close();
+                const targetHash = buildNotificationTargetHash(data);
+                if (targetHash) {
+                    console.log("WEB_DEBUG: Bildirim tıklandı (Ön plan), yönlendiriliyor:", targetHash);
+                    window.dispatchEvent(new CustomEvent("onNotificationClick", { detail: targetHash }));
+                }
+            };
+        }
+
+        console.log("WEB_DEBUG: Kotlin için window.dispatchEvent tetikleniyor (Ön plan)!");
+        window.dispatchEvent(new Event("onNotificationReceived"));
+    });
 
     window.getFcmTokenJs = async function(vapidKey) {
         try {
@@ -80,10 +108,10 @@
             if (permission === 'granted') {
                 const registration = await navigator.serviceWorker.ready;
 
-const token = await getToken(messaging, {
-    vapidKey: vapidKey,
-    serviceWorkerRegistration: registration
-});
+                const token = await getToken(messaging, {
+                    vapidKey: vapidKey,
+                    serviceWorkerRegistration: registration
+                });
                 return token;
             } else {
                 console.log("Bildirim izni reddedildi.");
@@ -94,6 +122,22 @@ const token = await getToken(messaging, {
             return "";
         }
     };
+    window.getFcmTokenSilentlyJs = async function(vapidKey) {
+    try {
+        if (Notification.permission !== 'granted') {
+            return "";
+        }
+        const registration = await navigator.serviceWorker.ready;
+        return await getToken(messaging, {
+            vapidKey: vapidKey,
+            serviceWorkerRegistration: registration
+        });
+    } catch (error) {
+        console.error("Sessiz FCM Token alınamadı:", error);
+        return "";
+    }
+};
+
 </script>
 <script type="application/javascript" src="composeApp.js"></script>
 </body>

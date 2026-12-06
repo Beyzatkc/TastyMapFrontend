@@ -33,6 +33,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -50,7 +53,9 @@ import org.beem.tastymap.ui.auth.ResetRoute
 import org.beem.tastymap.ui.auth.VerificationSuccessRoute
 import org.beem.tastymap.ui.auth.VerifyRoute
 import org.beem.tastymap.ui.common.NotificationBadgeManager
+import org.beem.tastymap.ui.profile.HealthWizardRoute
 import org.beem.tastymap.ui.profile.NotificationRoute
+import org.beem.tastymap.ui.profile.OnBoardingRoute
 import org.beem.tastymap.ui.profile.SettingsRoute
 import org.beem.tastymap.ui.splash.SplashRoute
 import org.beem.tastymap.ui.theme.LocalCustomColors
@@ -75,7 +80,7 @@ fun MainAppShell(
     val badgeManager = koinInject<NotificationBadgeManager>()
     val viewModel = koinViewModel<MainViewModel>()
     val hasUnread by badgeManager.hasUnreadBadge.collectAsState()
-
+    val customColors = LocalCustomColors.current
 
     val isWideScreen = LocalIsWideScreen.current
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -99,12 +104,22 @@ fun MainAppShell(
                 destination.hasRoute(EmailRoute::class) ||
                 destination.hasRoute(VerifyRoute::class) ||
                 destination.hasRoute(VerificationSuccessRoute::class) ||
-                destination.hasRoute(LoginPendingRoute::class)
+                destination.hasRoute(LoginPendingRoute::class)||
+                destination.hasRoute(OnBoardingRoute::class)||
+                destination.hasRoute(HealthWizardRoute::class)
     }
 
-    LaunchedEffect(isAuthOrSplash) {
-        if (!isAuthOrSplash) {
-            viewModel.checkUnreadNotifications()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, isAuthOrSplash) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && !isAuthOrSplash) {
+                viewModel.checkUnreadNotifications()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -119,7 +134,11 @@ fun MainAppShell(
         LocalNavigationBarVisibility provides isNavVisible
     ) {
         if (isWideScreen) {
-            Row(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(customColors.background)
+            ) {
                 if (isNavVisible.value) {
                     AppNavigationRail(
                         rootNavController = navController,
@@ -131,6 +150,7 @@ fun MainAppShell(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxSize()
+                        .background(customColors.background)
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                         )
@@ -140,6 +160,7 @@ fun MainAppShell(
             }
         } else {
             Scaffold(
+                containerColor = customColors.background,
                 contentWindowInsets = WindowInsets.safeDrawing.only(
                     WindowInsetsSides.Horizontal + WindowInsetsSides.Top
                 ),
@@ -280,12 +301,22 @@ private fun AppNavigationRail(
                         horizontalArrangement = Arrangement.Start,
                         modifier = Modifier.padding(vertical = 4.dp, horizontal = if (isHovered) 0.dp else 12.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.firsticon),
+                        Image(
+                            painter = painterResource(
+                                if (customColors.isDark) Res.drawable.applogodark else Res.drawable.applogo
+                            ),
                             contentDescription = "App Logo",
-                            tint = customColors.blackWhite, // <-- Temaya göre siyah/beyaz olur
-                            modifier = Modifier.size(if (isHovered) 45.dp else 42.dp)
+                            modifier = Modifier.size(if (isHovered) 60.dp else 55.dp)
                         )
+                        /*
+                        Icon(
+                            painter = painterResource(Res.drawable.applogo),
+                            contentDescription = "App Logo",
+                            tint = customColors.appLogo, // <-- Temaya göre siyah/beyaz olur
+                            modifier = Modifier.size(if (isHovered) 60.dp else 55.dp)
+                        )
+
+                         */
                         AnimatedVisibility(
                             visible = isHovered,
                             enter = fadeIn(tween(200)) + expandHorizontally(),

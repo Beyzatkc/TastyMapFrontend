@@ -19,19 +19,22 @@ class MyProfileViewModel(
 
     private var profileJob: Job? = null
 
+    init {
+        getMyProfile()
+        fetchRemoteProfile()
+    }
     fun getMyProfile() {
         profileJob?.cancel()
-
         profileJob = viewModelScope.launch {
-
             repo.getMyProfile().collect { profile ->
-
-                _myProfileState.update {
-                    it.copy(
-                        profile = profile,
-                        isLoading = false,
-                        errorMessage = null
-                    )
+                if (profile != null) {
+                    _myProfileState.update {
+                        it.copy(
+                            profile = profile,
+                            isLoading = false,
+                            errorMessage = null
+                        )
+                    }
                 }
             }
         }

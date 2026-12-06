@@ -56,10 +56,12 @@ fun ReplyItem(
     isOwnPost: Boolean,
     checkIsOwnComment: (Long) -> Boolean,
     onUserClick: () -> Unit,
+    onMentionClick: (String) -> Unit,
     onReplyClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onUpdateClick: () -> Unit,
-    onToggleLike: () -> Unit
+    onToggleLike: () -> Unit,
+    onReportClick: () -> Unit
 ) {
     val customColors = LocalCustomColors.current
     var showMenu by remember { mutableStateOf(false) }
@@ -116,9 +118,19 @@ fun ReplyItem(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(text = reply.username, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, color = customColors.textPrimary), modifier = Modifier.clickable { onUserClick() })
+                    Text(
+                        text = reply.username,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = customColors.textPrimary
+                        ),
+                        modifier = Modifier.clickable { onUserClick() }
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = formatToShortRelativeTime(reply.date), style = MaterialTheme.typography.labelSmall.copy(color = customColors.textSecondary))
+                    Text(
+                        text = formatToShortRelativeTime(reply.date),
+                        style = MaterialTheme.typography.labelSmall.copy(color = customColors.textSecondary)
+                    )
 
                     if (reply.updateDate != null) {
                         Spacer(modifier = Modifier.width(4.dp))
@@ -128,19 +140,50 @@ fun ReplyItem(
                             maxLines = 1
                         )
                     }
+
                     Spacer(modifier = Modifier.weight(1f))
-                    if (isWeb && isHovered) {
-                        Spacer(modifier = Modifier.weight(1f))
-                        IconButton(
-                            onClick = { showMenu = true },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.options), tint = customColors.textSecondary, modifier = Modifier.size(16.dp))
+
+                    Box {
+                        if (isWeb && (isHovered || showMenu)) {
+                            IconButton(
+                                onClick = { showMenu = true },
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.MoreVert,
+                                    contentDescription = stringResource(Res.string.options),
+                                    tint = customColors.textSecondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
+
+                        CommentActionDropdownMenu(
+                            expanded = showMenu,
+                            isOwnComment = isOwnReply,
+                            isOwnPost = isOwnPost,
+                            showPinOption = false,
+                            onDismissRequest = { showMenu = false },
+                            onUpdateClick = {
+                                showMenu = false
+                                onUpdateClick()
+                            },
+                            onDeleteClick = {
+                                showMenu = false
+                                onDeleteClick()
+                            },
+                            onReportClick = {
+                                showMenu = false
+                                onReportClick()
+                            }
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(2.dp))
-                MentionFormattedText(text = reply.contents)
+                MentionFormattedText(
+                    text = reply.contents,
+                    onMentionClick = onMentionClick
+                )
 
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -169,29 +212,8 @@ fun ReplyItem(
                         text = reply.numberOfLikes.toString(),
                         style = MaterialTheme.typography.labelSmall.copy(color = customColors.textSecondary)
                     )
-
                 }
             }
         }
-
-        CommentActionDropdownMenu(
-            expanded = showMenu,
-            isOwnComment = isOwnReply,
-            isOwnPost = isOwnPost,
-            showPinOption = false,
-            onDismissRequest = { showMenu = false },
-            onUpdateClick = {
-                showMenu = false
-                onUpdateClick()
-            },
-            onDeleteClick = {
-                showMenu = false
-                onDeleteClick()
-            },
-            onReportClick = {
-                showMenu = false
-                // TODO: Şikayet et
-            }
-        )
     }
 }

@@ -32,6 +32,9 @@ class PostRepository(
     val myId: Long
         get() = userManager.userSession.value?.userId ?: 0L
 
+    val myUsername: String
+        get() = userManager.userSession.value?.username.orEmpty()
+
 
     fun isMe(userId: Long): Boolean {
         return userId == myId
@@ -138,7 +141,6 @@ class PostRepository(
         val result = safeApiCall { remoteDataSource.togglePin(postId) }
 
         if (result is ResultWrapper.Error) {
-            // Hata durumunda yerel durum eski haline döndürülür
             postLocalDataSource.togglePinLocal(postId)
             return@withContext ResultWrapper.Error(result.message, ErrorType.UNKNOWN_ERROR)
         }

@@ -28,13 +28,22 @@ class MyPostViewModel(
         currentUserId = userId
         observeJob?.cancel()
 
-        _uiState.update { it.copy(isLoading = true) }
+
+        _uiState.update {
+            PostListUiState(isLoading = true)
+        }
 
         observeJob = viewModelScope.launch {
             postRepository.getUserPostsStream(userId = userId, page = 0, size = pageSize)
                 .catch { e ->
                     e.printStackTrace()
-                    _uiState.update { it.copy( isLoadingMore = false,isLoading = false, errorMessage = e.message) }
+                    _uiState.update {
+                        it.copy(
+                            isLoadingMore = false,
+                            isLoading = false,
+                            errorMessage = e.message
+                        )
+                    }
                 }
                 .collect { posts ->
                     _uiState.update { currentState ->

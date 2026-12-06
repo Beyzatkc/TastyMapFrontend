@@ -60,10 +60,10 @@ class MainActivity : ComponentActivity() {
             Log.d("FCM_DEBUG", "Bildirime Tıklandı - Type: $type, UserId: $userId")
 
             when (type) {
-                "FOLLOW_REQUEST", "NEW_FOLLOWER" -> {
-                    if (userId != null) {
-                        val profileLink = "https://coleman-nonethic-marinda.ngrok-free.dev/profile/$userId"
-                        DeepLinkManager.handleLink(profileLink)
+                "FOLLOW_ACCEPTED", "FOLLOW_REQUEST", "NEW_FOLLOWER" -> {
+                    val target = extras.getString("username") ?: extras.getString("userId")
+                    if (!target.isNullOrBlank()) {
+                        DeepLinkManager.handleLink("tastymap://profile/$target")
                     }
                 }
             }

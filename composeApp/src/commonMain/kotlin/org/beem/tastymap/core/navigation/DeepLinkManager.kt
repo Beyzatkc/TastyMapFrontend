@@ -13,6 +13,7 @@ import org.beem.tastymap.ui.post.EditPostRoute
 import org.beem.tastymap.ui.profile.AccountDeactivatedRoute
 import org.beem.tastymap.ui.profile.ActiveDevicesRoute
 import org.beem.tastymap.ui.profile.BlockedUsersRoute
+import org.beem.tastymap.ui.profile.ContactSupportRoute
 import org.beem.tastymap.ui.profile.DeleteAccountRoute
 import org.beem.tastymap.ui.profile.EditHealthRoute
 import org.beem.tastymap.ui.profile.EditProfileRoute
@@ -79,20 +80,21 @@ object DeepLinkManager {
                 }
 
                 basePath.contains("/profile/") -> {
-                    // Profil linkleri için path parametresini güvenle çekiyoruz
-                    val userIdStr = extractPathParameter(url, "/profile/")
-                    val userId = userIdStr?.toLongOrNull()
+                    val param = extractPathParameter(url, "/profile/")
+                    println("DEEPLINK_MGR: Profil parametresi yakalandı -> $param")
 
-                    println("DEEPLINK_MGR: Profil ID yakalandı -> $userId")
-
-                    if (userId != null) {
-                        // YENİ: Screen yerine ProfileRoute nesnesi oluşturuluyor
-                        val route = ProfileRoute(userId = userId,"")
+                    if (!param.isNullOrBlank()) {
+                        val parsedId = param.toLongOrNull()
+                        val route = if (parsedId != null) {
+                            ProfileRoute(userId = parsedId, username = "")
+                        } else {
+                            ProfileRoute(userId = -1L, username = param)
+                        }
                         pendingInitialRoute = route
                         val result = _navigationEvents.trySend(route)
                         println("DEEPLINK_MGR: ProfileRoute Event Gönderildi mi? -> ${result.isSuccess}")
                     } else {
-                        println("DEEPLINK_MGR: HATA - Geçersiz Profil ID!")
+                        println("DEEPLINK_MGR: HATA - Geçersiz Profil parametresi!")
                     }
                 }
 
@@ -126,22 +128,23 @@ object DeepLinkManager {
                 }
             }
 
-            url.contains("/profile/") -> {
-                println("DEEPLINK_MGR: Profil yönlendirmesi yakalandı")
-                val userIdStr = extractPathParameter(url, "/profile/")
-                val userId = userIdStr?.toLongOrNull()
+            url.contains("#profile/") || url.contains("/profile/") -> {
+                val prefix = if (url.contains("#profile/")) "#profile/" else "/profile/"
+                val param = extractPathParameter(url, prefix)
 
-                if (userId != null) {
-                    val route = ProfileRoute(userId = userId,"")
+                if (!param.isNullOrBlank()) {
+                    val parsedId = param.toLongOrNull()
+                    val route = if (parsedId != null) {
+                        ProfileRoute(userId = parsedId, username = "")
+                    } else {
+                        ProfileRoute(userId = -1L, username = param)
+                    }
                     pendingInitialRoute = route
                     _navigationEvents.trySend(route)
                 }
             }
         }
     }
-
-
-
 
     fun handleWebRefresh(url: String, myUsername: String? = null) {
         val rawHash = url.substringAfter("#", "").substringBefore("?")
@@ -181,6 +184,7 @@ object DeepLinkManager {
             hashLower == "settings/deleteaccount" -> DeleteAccountRoute
             hashLower == "settings/accountdeactivated" -> AccountDeactivatedRoute
             hashLower == "settings/privacypolicy" -> PrivacyPolicyRoute
+            hashLower == "settings/support" -> ContactSupportRoute
 
             // 2. Eğer #profile/123 veya #profile/ahmet formatındaysa:
             hashLower.startsWith("profile/") -> {

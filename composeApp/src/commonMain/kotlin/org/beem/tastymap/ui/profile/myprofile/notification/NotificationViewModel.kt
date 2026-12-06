@@ -113,13 +113,32 @@ class NotificationViewModel(
     }
 
     fun rejectRequest(notificationId: Long, requesterId: Long) {
-        executeFollowAction(
-            notificationId = notificationId,
-            targetUserId = requesterId,
-            action = ToggleFollowUseCase.Action.RejectRequest,
-            newActionStatus = NotificationActionStatus.REJECTED // İşlem bitince durum REJECTED olacak
-        )
+        val previousItems = _uiState.value.items
+
+        _uiState.update { currentState ->
+            currentState.copy(
+                items = currentState.items.filterNot { it.id == notificationId },
+                errorMessage = null
+            )
+        }
+
+        viewModelScope.launch {
+            when (val result = toggleFollowUseCase(requesterId, ToggleFollowUseCase.Action.RejectRequest)) {
+                is ResultWrapper.Success -> {
+
+                }
+                is ResultWrapper.Error -> {
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            items = previousItems,
+                            errorMessage = result.message
+                        )
+                    }
+                }
+            }
+        }
     }
+
 
     // 3. Geri Takip Et / Takipten Çık (Toggle)
     fun toggleFollow(notificationId: Long, targetUserId: Long, currentStatus: RelationStatus) {

@@ -81,6 +81,5 @@ actual fun TastyMapComponent(
     }
 
     Box(modifier = modifier)
-
      */
 }

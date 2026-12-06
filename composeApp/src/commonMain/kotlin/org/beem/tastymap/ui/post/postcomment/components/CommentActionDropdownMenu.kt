@@ -37,7 +37,7 @@ fun CommentActionDropdownMenu(
     val canPin = isOwnPost && showPinOption
     val canUpdate = isOwnComment
     val canDelete = isOwnComment || isOwnPost
-    val canReport = !isOwnComment && !isOwnPost
+    val canReport = !isOwnComment
 
     DropdownMenu(
         expanded = expanded,

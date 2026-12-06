@@ -174,6 +174,8 @@ class RestaurantDetailScreenModel(
         }
     }
 
+
+
     fun loadPlaceDetails(placeId: String, forceRefresh: Boolean = false) {
         viewModelScope.launch {
             _detailsUiState.update { state ->
@@ -204,6 +206,37 @@ class RestaurantDetailScreenModel(
             }
         }
     }
+    private fun loadAiSummary(placeId: String) {
+        viewModelScope.launch {
+            _detailsUiState.update {
+                it.copy(isAiSummaryLoading = true, aiSummaryError = null)
+            }
+
+            when (val result = repository.getPlaceAiSummary(placeId)) {
+                is ResultWrapper.Success -> {
+                    val summaryText = if (result.data.hasSummary) result.data.summaryText else null
+
+                    _detailsUiState.update {
+                        it.copy(
+                            isAiSummaryLoading = false,
+                            aiSummaryText = summaryText,
+                            aiSummaryError = null
+                        )
+                    }
+                }
+
+                is ResultWrapper.Error -> {
+                    _detailsUiState.update {
+                        it.copy(
+                            isAiSummaryLoading = false,
+                            aiSummaryText = null,
+                            aiSummaryError = result.message
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     private fun initializeUser() {
         viewModelScope.launch {
@@ -223,6 +256,7 @@ class RestaurantDetailScreenModel(
     fun loadPlaceData(placeId: String, forceRefresh: Boolean = false) {
         loadPlaceDetails(placeId, forceRefresh)
         loadReviewsForPlace(placeId)
+        loadAiSummary(placeId)
     }
 
     fun loadReviewsForPlace(placeId: String) {
@@ -244,7 +278,7 @@ class RestaurantDetailScreenModel(
                     }
                     is ResultWrapper.Error -> {
                         println("ScreenModel Paging Hatalı Yanıt: ${response.message}")
-                        throw Exception(response.message ?: "Yorumlar yüklenemedi")
+                        throw Exception(response.message)
                     }
                 }
             }

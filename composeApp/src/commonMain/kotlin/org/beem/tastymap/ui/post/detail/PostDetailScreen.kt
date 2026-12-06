@@ -1,5 +1,6 @@
 package org.beem.tastymap.ui.post.detail
 
+import MainRoute
 import ProfileGraphRoute
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -46,6 +47,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -82,7 +84,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.toRoute
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,6 +94,7 @@ import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.core.util.formatLikeCount
 import org.beem.tastymap.core.util.formatToRelativeDateTime
 import org.beem.tastymap.data.model.post.PostResponse
+import org.beem.tastymap.data.model.report.ReportTargetType
 import org.beem.tastymap.ui.components.DialogConfig
 import org.beem.tastymap.ui.components.LoadingOverlay
 import org.beem.tastymap.ui.components.TastyConfirmDialog
@@ -101,6 +106,7 @@ import org.beem.tastymap.ui.post.postcomment.CommentViewModel
 import org.beem.tastymap.ui.post.postlike.PostLikesBottomSheet
 import org.beem.tastymap.ui.post.postlike.PostLikesViewModel
 import org.beem.tastymap.ui.profile.ProfileRoute
+import org.beem.tastymap.ui.profile.ReportRoute
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -119,12 +125,11 @@ import tastymap.composeapp.generated.resources.options
 import tastymap.composeapp.generated.resources.pin_post
 import tastymap.composeapp.generated.resources.post
 import tastymap.composeapp.generated.resources.profile_action_reject
+import tastymap.composeapp.generated.resources.profile_action_report
 import tastymap.composeapp.generated.resources.profile_back_cd
 import tastymap.composeapp.generated.resources.profile_default_name
 import tastymap.composeapp.generated.resources.unpin_post
 import tastymap.composeapp.generated.resources.view_all_comments
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostDetailScreen(
@@ -166,6 +171,32 @@ fun PostDetailScreen(
 
     val isInitialLoading = uiState.isLoading && uiState.post == null
 
+    fun navigateToUserProfile(selectedUserId: Long, username: String) {
+        if (screenModel.isMe(selectedUserId, username)) {
+            navController.navigate(ProfileGraphRoute) {
+                popUpTo(MainRoute) {
+                    inclusive = false
+                }
+                launchSingleTop = true
+            }
+            return
+        }
+
+        val prevEntry = navController.previousBackStackEntry
+        if (prevEntry?.destination?.hasRoute<ProfileRoute>() == true) {
+            val prevProfile = prevEntry.toRoute<ProfileRoute>()
+            val isSameUser = (prevProfile.userId > 0 && prevProfile.userId == selectedUserId) ||
+                    (!prevProfile.username.isNullOrBlank() && prevProfile.username.equals(username, ignoreCase = true))
+
+            if (isSameUser) {
+                navController.popBackStack()
+                return
+            }
+        }
+
+        navController.navigate(ProfileRoute(userId = selectedUserId, username = username))
+    }
+
     Crossfade(
         targetState = isInitialLoading,
         label = "PostDetailFullScreenLoading"
@@ -204,83 +235,113 @@ fun PostDetailScreen(
                             }
                         },
                         actions = {
-                            if (uiState.isOwnPost && !uiState.post?.username.isNullOrEmpty()) {
-                                Box {
-                                    IconButton(onClick = { showMenu = true }) {
-                                        Icon(
-                                            imageVector = Icons.Default.MoreVert,
-                                            contentDescription = stringResource(Res.string.options),
-                                            tint = customColors.textPrimary,
-                                        )
-                                    }
-                                    DropdownMenu(
-                                        expanded = showMenu,
-                                        containerColor = customColors.surface,
-                                        onDismissRequest = { showMenu = false }
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    if (uiState.post?.isPinned == true)
-                                                        stringResource(Res.string.unpin_post)
-                                                    else stringResource(Res.string.pin_post),
-                                                    color = customColors.textPrimary
+                                if (!uiState.post?.username.isNullOrEmpty()) {
+                                    Box {
+                                        IconButton(onClick = { showMenu = true }) {
+                                            Icon(
+                                                imageVector = Icons.Default.MoreVert,
+                                                contentDescription = stringResource(Res.string.options),
+                                                tint = customColors.textPrimary,
+                                            )
+                                        }
+                                        DropdownMenu(
+                                            expanded = showMenu,
+                                            containerColor = customColors.surface,
+                                            onDismissRequest = { showMenu = false }
+                                        ) {
+                                            if (uiState.isOwnPost) {
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(
+                                                            if (uiState.post?.isPinned == true)
+                                                                stringResource(Res.string.unpin_post)
+                                                            else stringResource(Res.string.pin_post),
+                                                            color = customColors.textPrimary
+                                                        )
+                                                    },
+                                                    leadingIcon = {
+                                                        Icon(
+                                                            imageVector = Icons.Default.PushPin,
+                                                            contentDescription = null,
+                                                            tint = customColors.textPrimary
+                                                        )
+                                                    },
+                                                    onClick = {
+                                                        showMenu = false
+                                                        screenModel.togglePin(postId)
+                                                    }
                                                 )
-                                            },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = Icons.Default.PushPin,
-                                                    contentDescription = null,
-                                                    tint = customColors.textPrimary
-                                                )
-                                            },
-                                            onClick = {
-                                                showMenu = false
-                                                screenModel.togglePin(postId)
-                                            }
-                                        )
 
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    stringResource(Res.string.edit_post),
-                                                    color = customColors.textPrimary
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(
+                                                            stringResource(Res.string.edit_post),
+                                                            color = customColors.textPrimary
+                                                        )
+                                                    },
+                                                    leadingIcon = {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Edit,
+                                                            contentDescription = null,
+                                                            tint = customColors.textPrimary
+                                                        )
+                                                    },
+                                                    onClick = {
+                                                        showMenu = false
+                                                        navController.navigate(EditPostRoute(postId))
+                                                    }
                                                 )
-                                            },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = Icons.Default.Edit,
-                                                    contentDescription = null,
-                                                    tint = customColors.textPrimary
+
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(
+                                                            stringResource(Res.string.delete_post),
+                                                            color = customColors.red
+                                                        )
+                                                    },
+                                                    leadingIcon = {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Delete,
+                                                            contentDescription = null,
+                                                            tint = customColors.red
+                                                        )
+                                                    },
+                                                    onClick = {
+                                                        showMenu = false
+                                                        showDeleteDialog = true
+                                                    }
                                                 )
-                                            },
-                                            onClick = {
-                                                showMenu = false
-                                                navController.navigate(EditPostRoute(postId))
+                                            } else {
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(
+                                                            stringResource(Res.string.profile_action_report),
+                                                            color = customColors.red
+                                                        )
+                                                    },
+                                                    leadingIcon = {
+                                                        Icon(
+                                                            imageVector = Icons.Outlined.Flag,
+                                                            contentDescription = null,
+                                                            tint = customColors.red
+                                                        )
+                                                    },
+                                                    onClick = {
+                                                        showMenu = false
+                                                        navController.navigate(
+                                                            ReportRoute(
+                                                                targetId = postId,
+                                                                targetUserId = uiState.post?.userId,
+                                                                targetUsername = uiState.post?.username,
+                                                                targetType = ReportTargetType.POST.name
+                                                            )
+                                                        )
+                                                    }
+                                                )
                                             }
-                                        )
-                                        DropdownMenuItem(
-                                            text = {
-                                                Text(
-                                                    stringResource(Res.string.delete_post),
-                                                    color = customColors.red
-                                                )
-                                            },
-                                            leadingIcon = {
-                                                Icon(
-                                                    imageVector = Icons.Default.Delete,
-                                                    contentDescription = null,
-                                                    tint = customColors.red
-                                                )
-                                            },
-                                            onClick = {
-                                                showMenu = false
-                                                showDeleteDialog = true
-                                            }
-                                        )
+                                        }
                                     }
                                 }
-                            }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = customColors.background
@@ -312,19 +373,10 @@ fun PostDetailScreen(
                                     PostHeader(
                                         post = post,
                                         onUserClick = {
-                                            if (screenModel.isMe(post.userId)) {
-                                                navController.navigate(ProfileGraphRoute) {
-                                                    popUpTo(navController.graph.findStartDestination().route!!) {
-                                                        saveState = true
-                                                    }
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            } else {
-                                                navController.navigate(ProfileRoute(
-                                                    userId = post.userId,
-                                                    username = post.username.toString()))
-                                            }
+                                            navigateToUserProfile(
+                                                post.userId,
+                                                post.username.orEmpty()
+                                            )
                                         }
                                     )
 
@@ -462,17 +514,7 @@ fun PostDetailScreen(
             onClear = { likeScreenModel.clearError()},
             onUserClick = { selectedUserId, username ->
                 showPostLikeSheet = false
-                if (likeScreenModel.isMe(selectedUserId)) {
-                    navController.navigate(ProfileGraphRoute) {
-                        popUpTo(navController.graph.findStartDestination().route!!) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                } else {
-                    navController.navigate(ProfileRoute(userId = selectedUserId, username = username))
-                }
+                navigateToUserProfile(selectedUserId, username)
             },
             uiState = likeUiState,
             onActionClick = { selectedUserId, status ->
@@ -508,19 +550,20 @@ fun PostDetailScreen(
             isOwnPost = uiState.isOwnPost,
             isCommentEnabled = uiState.post?.isCommentEnabled?: false,
             onDismiss = { showCommentSheet = false },
-            onUserClick = { selectedUserId ,username->
+            onUserClick = { selectedUserId, username ->
                 showCommentSheet = false
-                if (screenModel.isMe(selectedUserId)) {
-                    navController.navigate(ProfileGraphRoute) {
-                        popUpTo(navController.graph.findStartDestination().route!!) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                } else {
-                    navController.navigate(ProfileRoute(userId = selectedUserId, username = username))
-                }
+                navigateToUserProfile(selectedUserId, username)
+            },
+            onReportClick = { commentId, userId, username ->
+                showCommentSheet = false
+                navController.navigate(
+                    ReportRoute(
+                        targetId = commentId,
+                        targetUserId = userId,
+                        targetUsername = username,
+                        targetType = ReportTargetType.COMMENT.name
+                    )
+                )
             }
         )
     }
@@ -831,6 +874,7 @@ fun PlaceInfoCard(post: PostResponse) {
         }
     }
 }
+
 
 @Composable
 fun PostCaptionSection(post: PostResponse) {

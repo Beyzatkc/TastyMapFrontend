@@ -1,5 +1,6 @@
 package org.beem.tastymap.domain.auth
 
+import org.beem.tastymap.core.local.SettingsManager
 import org.beem.tastymap.core.local.TokenManager
 import org.beem.tastymap.core.local.UserManager
 import org.beem.tastymap.core.network.AuthHttpClientManager

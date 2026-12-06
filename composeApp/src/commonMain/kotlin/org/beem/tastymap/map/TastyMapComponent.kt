@@ -14,3 +14,4 @@ expect fun TastyMapComponent(
     state: TastyMapState,
     onFabClicked: () -> Unit
 )
+

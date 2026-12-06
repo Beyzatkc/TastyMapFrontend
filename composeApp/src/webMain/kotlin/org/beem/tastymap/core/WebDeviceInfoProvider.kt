@@ -28,6 +28,7 @@ private fun getCrypto(): Crypto = js("window.crypto")
 
 
 external fun getFcmTokenJs(vapidKey: String): Promise<JsString>
+external fun getFcmTokenSilentlyJs(vapidKey: String): Promise<JsString>
 class WebDeviceInfoProvider: DeviceInfoProvider {
 
 
@@ -59,6 +60,14 @@ class WebDeviceInfoProvider: DeviceInfoProvider {
         val token = jsPromise.await()
         return token.toString()
     }
+    override suspend fun getFcmTokenSilently(): String? {
+        return try {
+            val token = getFcmTokenSilentlyJs(BuildKonfig.VAPID_KEY).await().toString()
+            token.ifBlank { null }
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     suspend fun sha256(input: String): String {
         val encoder = TextEncoder()
@@ -74,5 +83,8 @@ class WebDeviceInfoProvider: DeviceInfoProvider {
                 append(hex)
             }
         }
+    }
+    override suspend fun getDeviceInfo(): String {
+        return "Web - ${window.navigator.userAgent}"
     }
 }

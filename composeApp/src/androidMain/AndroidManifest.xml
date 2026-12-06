@@ -31,6 +31,7 @@
                 <data android:host="coleman-nonethic-marinda.ngrok-free.dev" />
                 <data android:pathPrefix="/auth/verify" />
                 <data android:pathPrefix="/auth/resetPassword/validate" />
+                <data android:pathPrefix="/profile/" />
             </intent-filter>
         </activity>
         <service
