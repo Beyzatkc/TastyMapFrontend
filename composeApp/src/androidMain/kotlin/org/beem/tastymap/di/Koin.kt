@@ -25,6 +25,8 @@ import org.beem.tastymap.core.provider.AuthValidator
 import org.beem.tastymap.core.provider.HttpClientFactory
 import org.beem.tastymap.core.util.ShareManager
 import org.beem.tastymap.database.TastyDatabase
+import org.beem.tastymap.map.cache.MapStyleStorage
+import org.beem.tastymap.map.cache.PlatformMapStyleStorage
 import org.koin.android.ext.koin.androidContext
 
 
@@ -67,4 +69,5 @@ val androidModule = module {
     single<PermissionManager> { AndroidPermissionManager(androidContext(), get()) }
     single { ShareManager(androidContext()) }
 
+    single<MapStyleStorage> { PlatformMapStyleStorage(androidContext()) }
 }

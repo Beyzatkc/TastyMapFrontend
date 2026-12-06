@@ -1,0 +1,745 @@
+package org.beem.tastymap.ui.detailsheet.tabs
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.beem.tastymap.core.util.PlaceOpenStatus
+import org.beem.tastymap.core.util.WeekdayKey
+import org.beem.tastymap.core.util.calculateTodayStatus
+import org.beem.tastymap.core.util.formatOneDecimal
+import org.beem.tastymap.core.util.getCurrentTurkishDay
+import org.beem.tastymap.place.model.details.PlaceDetailsResult
+import org.beem.tastymap.place.state.RestaurantDetailIntent
+import org.beem.tastymap.ui.components.TastyDot
+import org.beem.tastymap.ui.detailsheet.components.QuickReviewCard
+import org.beem.tastymap.ui.detailsheet.components.TastyAiSummaryCard
+import org.beem.tastymap.ui.detailsheet.components.UserOwnReviewCard
+import org.beem.tastymap.ui.detailsheet.model.UserReviewPromptState
+import org.beem.tastymap.ui.theme.LocalCustomColors
+import org.beem.tastymap.ui.theme.getAppFontFamily
+import org.jetbrains.compose.resources.stringResource
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.about_label_address
+import tastymap.composeapp.generated.resources.about_label_category
+import tastymap.composeapp.generated.resources.about_label_phone
+import tastymap.composeapp.generated.resources.about_label_website
+import tastymap.composeapp.generated.resources.about_title
+import tastymap.composeapp.generated.resources.action_collapse
+import tastymap.composeapp.generated.resources.action_expand
+import tastymap.composeapp.generated.resources.action_retry
+import tastymap.composeapp.generated.resources.action_see_all
+import tastymap.composeapp.generated.resources.closing_time_format
+import tastymap.composeapp.generated.resources.featured_reviews_title
+import tastymap.composeapp.generated.resources.hours_closed_all_day
+import tastymap.composeapp.generated.resources.hours_hide_weekly
+import tastymap.composeapp.generated.resources.hours_open_24
+import tastymap.composeapp.generated.resources.hours_show_all
+import tastymap.composeapp.generated.resources.opening_hours_title
+import tastymap.composeapp.generated.resources.opening_time_format
+import tastymap.composeapp.generated.resources.status_closed
+import tastymap.composeapp.generated.resources.status_hours_info
+import tastymap.composeapp.generated.resources.status_hours_unspecified
+import tastymap.composeapp.generated.resources.status_open
+import tastymap.composeapp.generated.resources.user_info_load_failed
+import tastymap.composeapp.generated.resources.your_review_title
+import kotlin.String
+
+data class OverviewReviewSnippet(
+    val id: String,
+    val authorName: String,
+    val text: String,
+    val rating: Double
+)
+
+fun LazyListScope.overviewTabSection(
+    details: PlaceDetailsResult?,
+    address: String?,
+    category: String?,
+    phoneNumber: String? = null,
+    website: String? = null,
+    featuredReviews: List<OverviewReviewSnippet> = emptyList(),
+    reviewPromptState: UserReviewPromptState,
+    onIntent: (RestaurantDetailIntent) -> Unit,
+    fontFamily: FontFamily,
+    onSeeAllReviewsClick: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    item(key = "ai_summary") {
+        AiSummary(
+            summary = "Ziyaretçiler özellikle odun ateşinde pişen etli ekmeğin hamur inceliğini ve servis hızını övüyor. Hafta sonu akşam saatlerinde yoğunluk yaşanabiliyor.",
+            modifier = modifier
+        )
+    }
+
+    item(key = "overview_hours") {
+        ExpandableOpeningHoursCard(
+            weekdayText = details?.openingHours?.weekdayText.orEmpty(),
+            fontFamily = fontFamily,
+            modifier = modifier
+        )
+    }
+
+    // 2. Öne Çıkan Yorumlar (Renkli Kartlar)
+    if (featuredReviews.isNotEmpty()) {
+        item(key = "overview_featured_reviews") {
+            FeaturedReviewsSection(
+                reviews = featuredReviews,
+                fontFamily = fontFamily,
+                onSeeAllClick = onSeeAllReviewsClick,
+                modifier = modifier
+            )
+        }
+    }
+
+    item(key = "user_review_area") {
+        UserReviewArea(
+            reviewPromptState = reviewPromptState,
+            onIntent = onIntent,
+            modifier = modifier
+        )
+    }
+
+    // 3. Hakkında & Adres
+    item(key = "overview_about") {
+        AboutPlaceSection(
+            address = address,
+            category = category,
+            phoneNumber = phoneNumber,
+            website = website,
+            fontFamily = fontFamily,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun ExpandableOpeningHoursCard(
+    weekdayText: List<String>,
+    fontFamily: FontFamily,
+    modifier: Modifier = Modifier
+) {
+    val customColors = LocalCustomColors.current
+    var expanded by remember { mutableStateOf(false) }
+    val arrowRotation by animateFloatAsState(targetValue = if (expanded) 180f else 0f)
+
+    val hasHours = weekdayText.isNotEmpty()
+    val (currentStatus, todayHoursText) = remember(weekdayText) {
+        if (hasHours) weekdayText.calculateTodayStatus() else PlaceOpenStatus.OPEN to null
+    }
+
+    val todayTurkishName = remember { getCurrentTurkishDay() }
+    val currentDayKey = remember(todayTurkishName) {
+        WeekdayKey.fromRawDay(todayTurkishName)
+    }
+
+    val open24Label = stringResource(Res.string.hours_open_24)
+    val closedAllDayLabel = stringResource(Res.string.hours_closed_all_day)
+
+    val localizedTodayHours = remember(todayHoursText, open24Label, closedAllDayLabel) {
+        todayHoursText?.let { localizeHoursValue(it, open24Label, closedAllDayLabel) }
+    }
+
+    val title = stringResource(Res.string.opening_hours_title)
+
+    val statusColor = when (currentStatus) {
+        PlaceOpenStatus.OPEN -> customColors.accentEmerald
+        PlaceOpenStatus.CLOSED -> customColors.error
+        PlaceOpenStatus.UNKNOWN -> customColors.textSecondary
+    }
+
+    val statusLabel = when (currentStatus) {
+        PlaceOpenStatus.OPEN -> stringResource(Res.string.status_open)
+        PlaceOpenStatus.CLOSED -> stringResource(Res.string.status_closed)
+        PlaceOpenStatus.UNKNOWN -> stringResource(
+            if (hasHours) Res.string.status_hours_info else Res.string.status_hours_unspecified
+        )
+    }
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = customColors.surfaceVariant,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = hasHours) { expanded = !expanded }
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Top
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AccessTime,
+                            contentDescription = null,
+                            tint = customColors.textPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = title,
+                            fontFamily = fontFamily,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = customColors.textPrimary
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.padding(start = 25.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = statusLabel,
+                            fontFamily = fontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            color = statusColor
+                        )
+                        if (localizedTodayHours != null) {
+                            val parts = localizedTodayHours.split('-', '–', '—').map { it.trim() }
+                            val openingTime = parts.getOrNull(0)
+                            val closingTime = parts.getOrNull(1)
+
+                            val secondaryText = when {
+                                currentStatus == PlaceOpenStatus.OPEN && !closingTime.isNullOrBlank() -> {
+                                    stringResource(Res.string.closing_time_format, closingTime)
+                                }
+                                currentStatus == PlaceOpenStatus.CLOSED && !openingTime.isNullOrBlank() -> {
+                                    stringResource(Res.string.opening_time_format, openingTime)
+                                }
+                                else -> localizedTodayHours
+                            }
+
+                            TastyDot(color = customColors.textPrimary)
+                            Text(
+                                text = secondaryText,
+                                fontFamily = fontFamily,
+                                fontSize = 13.sp,
+                                color = customColors.textBody,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    if (hasHours) {
+                        Text(
+                            modifier = Modifier.padding(start = 25.dp),
+                            text = stringResource(
+                                if (expanded) Res.string.hours_hide_weekly else Res.string.hours_show_all
+                            ),
+                            fontFamily = fontFamily,
+                            fontSize = 11.sp,
+                            color = customColors.textSecondary
+                        )
+                    }
+                }
+
+                if (hasHours) {
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = stringResource(
+                            if (expanded) Res.string.action_collapse else Res.string.action_expand
+                        ),
+                        tint = customColors.textBody,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .rotate(arrowRotation)
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = expanded && hasHours,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    HorizontalDivider(
+                        color = customColors.borderLight,
+                        thickness = 1.dp,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+
+                    weekdayText.forEach { itemText ->
+                        val parts = itemText.split(":", limit = 2)
+                        val rawDay = parts.getOrNull(0)?.trim().orEmpty()
+                        val rawHours = parts.getOrNull(1)?.trim().orEmpty()
+
+                        val weekdayKey = WeekdayKey.fromRawDay(rawDay)
+                        val localizedDay = weekdayKey?.let { stringResource(it.stringRes) } ?: rawDay
+                        val localizedHours = localizeHoursValue(rawHours, open24Label, closedAllDayLabel)
+
+                        val isToday = if (weekdayKey != null && currentDayKey != null) {
+                            weekdayKey == currentDayKey
+                        } else {
+                            rawDay.equals(todayTurkishName, ignoreCase = true)
+                        }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (isToday) customColors.navy.copy(alpha = 0.10f)
+                                    else Color.Transparent
+                                )
+                                .padding(horizontal = if (isToday) 10.dp else 4.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                if (isToday) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(customColors.navy)
+                                    )
+                                }
+                                Text(
+                                    text = localizedDay,
+                                    fontFamily = fontFamily,
+                                    fontSize = 13.sp,
+                                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isToday) customColors.navy else customColors.textPrimary
+                                )
+                            }
+
+                            Text(
+                                text = localizedHours,
+                                fontFamily = fontFamily,
+                                fontSize = 13.sp,
+                                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isToday) customColors.navy else customColors.textSecondary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AiSummary(
+    summary: String,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+    ) {
+        TastyAiSummaryCard(
+            summary = summary
+        )
+    }
+}
+
+@Composable
+private fun FeaturedReviewsSection(
+    reviews: List<OverviewReviewSnippet>,
+    fontFamily: FontFamily,
+    onSeeAllClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val customColors = LocalCustomColors.current
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(Res.string.featured_reviews_title),
+                fontFamily = fontFamily,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = customColors.textPrimary
+            )
+            Text(
+                text = stringResource(Res.string.action_see_all),
+                fontFamily = fontFamily,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = customColors.navy,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .clickable { onSeeAllClick() }
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
+            )
+        }
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            itemsIndexed(reviews, key = { _, item -> item.id }) { index, review ->
+
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = customColors.surfaceVariant,
+                    modifier = Modifier
+                        .width(230.dp)
+                        .clickable { onSeeAllClick() }
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FormatQuote,
+                                contentDescription = null,
+                                tint = customColors.textBody,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Star,
+                                    contentDescription = null,
+                                    tint = customColors.accentAmber,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = review.rating.formatOneDecimal(','),
+                                    fontFamily = fontFamily,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = customColors.textPrimary
+                                )
+                            }
+                        }
+
+                        Text(
+                            text = review.text,
+                            fontFamily = fontFamily,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            color = customColors.textPrimary,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        Text(
+                            text = "— ${review.authorName}",
+                            fontFamily = fontFamily,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = customColors.textBody,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutPlaceSection(
+    address: String?,
+    category: String?,
+    phoneNumber: String?,
+    website: String?,
+    fontFamily: FontFamily,
+    modifier: Modifier = Modifier
+) {
+    val customColors = LocalCustomColors.current
+    val addressLabel = stringResource(Res.string.about_label_address)
+    val categoryLabel = stringResource(Res.string.about_label_category)
+    val phoneLabel = stringResource(Res.string.about_label_phone)
+    val websiteLabel = stringResource(Res.string.about_label_website)
+
+    val rows = remember(address, category, phoneNumber, website, addressLabel, categoryLabel, phoneLabel, websiteLabel) {
+        buildList {
+            if (!address.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.LocationOn, addressLabel, address))
+            }
+            if (!category.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.Restaurant, categoryLabel, category))
+            }
+            if (!phoneNumber.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.Phone, phoneLabel, phoneNumber))
+            }
+            if (!website.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.Language, websiteLabel, website))
+            }
+        }
+    }
+
+    if (rows.isEmpty()) return
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = stringResource(Res.string.about_title),
+            fontFamily = fontFamily,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            color = customColors.textPrimary
+        )
+
+        Column(
+            modifier = Modifier.padding(horizontal = 0.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            rows.forEachIndexed { index, (icon, label, value) ->
+                AboutInfoRow(
+                    index = index,
+                    lastIndex = rows.lastIndex,
+                    icon = icon,
+                    label = label,
+                    value = value,
+                    fontFamily = fontFamily
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutInfoRow(
+    index: Int,
+    lastIndex: Int,
+    icon: ImageVector,
+    label: String,
+    value: String,
+    fontFamily: FontFamily,
+    modifier: Modifier = Modifier
+) {
+    val customColors = LocalCustomColors.current
+
+    val topRadius = if (index == 0) 12.dp else 4.dp
+    val bottomRadius = if (index == lastIndex) 12.dp else 4.dp
+    val shape = RoundedCornerShape(
+        topStart = topRadius,
+        topEnd = topRadius,
+        bottomStart = bottomRadius,
+        bottomEnd = bottomRadius
+    )
+
+    Surface(
+        modifier = modifier,
+        color = customColors.surfaceVariant,
+        shape = shape
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp, horizontal = 10.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = customColors.textSecondary,
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .size(18.dp)
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = label,
+                    fontFamily = fontFamily,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = customColors.textTertiary
+                )
+                Text(
+                    text = value,
+                    fontFamily = fontFamily,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    color = customColors.textPrimary
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UserReviewArea(
+    reviewPromptState: UserReviewPromptState,
+    onIntent: (RestaurantDetailIntent) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val fontFamily = getAppFontFamily()
+    val customColors = LocalCustomColors.current
+    when {
+        reviewPromptState.isLoading -> {
+            Box(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .height(90.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    color = customColors.gourmetOrange,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+        reviewPromptState.hasError -> {
+            Row(
+                modifier = modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(Res.string.user_info_load_failed),
+                    fontFamily = fontFamily,
+                    fontWeight = FontWeight.Medium,
+                    color = customColors.textSecondary,
+                    fontSize = 13.sp
+                )
+                Surface(
+                    onClick = { onIntent(RestaurantDetailIntent.RetryDetails) },
+                    shape = RoundedCornerShape(50),
+                    color = customColors.surfaceVariant
+                ) {
+                    Text(
+                        text = stringResource(Res.string.action_retry),
+                        fontFamily = fontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 12.sp,
+                        color = customColors.textPrimary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+            }
+        }
+        reviewPromptState.userOwnReview != null -> {
+            val myReview = reviewPromptState.userOwnReview
+            Column(
+                modifier = modifier,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = stringResource(Res.string.your_review_title),
+                    fontFamily = fontFamily,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = customColors.textPrimary
+                )
+                UserOwnReviewCard(
+                    userProfile = reviewPromptState.quickReviewAvatarUrl,
+                    review = myReview,
+                    onEditClick = { onIntent(RestaurantDetailIntent.OpenAddReview(myReview.rating)) }
+                )
+            }
+        }
+        else -> {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                QuickReviewCard(
+                    modifier = modifier,
+                    userName = reviewPromptState.quickReviewUserName,
+                    userAvatarUrl = reviewPromptState.quickReviewAvatarUrl,
+                    score = reviewPromptState.quickReviewScore,
+                    onScoreChange = { onIntent(RestaurantDetailIntent.QuickScoreChanged(it)) },
+                    onScoreSelected = { finalScore ->
+                        onIntent(RestaurantDetailIntent.OpenAddReview(finalScore))
+                    },
+                    titleFontSize = 15.sp,
+                    titleFontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "ASd")
+@Composable
+private fun AboutPlaceSectionPreview() {
+    AboutPlaceSection(
+        address = "Bosna Hersek Mah. Osmanlı Cad. No:42, Selçuklu / Konya",
+        category = "Burger & Ev Yapımı Soslar",
+        phoneNumber = "+90 (332) 241 42 42",
+        website = "www.tastymap.app",
+        fontFamily = getAppFontFamily(),
+        modifier = Modifier.padding(16.dp)
+    )
+}
+
+private fun localizeHoursValue(
+    rawHours: String,
+    open24Label: String,
+    closedAllDayLabel: String
+): String {
+    val lower = rawHours.trim().lowercase()
+    return when {
+        lower.contains("24 saat açık") || lower.contains("open 24 hours") -> open24Label
+        lower.contains("tüm gün kapalı") || lower.contains("kapalı") || lower.contains("closed") -> closedAllDayLabel
+        else -> rawHours
+    }
+}

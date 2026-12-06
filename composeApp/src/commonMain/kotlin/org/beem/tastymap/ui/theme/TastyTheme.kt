@@ -5,12 +5,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 // 1. ÖZEL RENK PALETİ TANIMI (Tüm modüllerle uyumlu)
 data class CustomColors(
+    val isDark: Boolean,
     val bottomBackground: Color,
     val navy: Color,
     val navyDark: Color,
@@ -34,6 +36,7 @@ data class CustomColors(
     val textTertiary: Color,
     val borderLight: Color,
     val borderStrong: Color,
+    val dividerOnVariant: Color,
     val green: Color,
     val yellow: Color,
     val red: Color,
@@ -41,10 +44,11 @@ data class CustomColors(
     val warning: Color,
     val error: Color,
     val blackWhite: Color,
-    val isDark: Boolean
+    val textBody: Color
 )
 
 val LightCustomColors = CustomColors(
+    isDark = false,
     bottomBackground = AppColors.placeHolderBack,
     navy = AppColors.NavyBlue,
     navyDark = AppColors.NavyDark,
@@ -68,6 +72,7 @@ val LightCustomColors = CustomColors(
     textTertiary = AppColors.TextTertiary,
     borderLight = AppColors.BorderLight,
     borderStrong = AppColors.BorderStrong,
+    dividerOnVariant = AppColors.BorderStrong.copy(alpha = 0.45f),
     green = AppColors.passwordGreen,
     yellow = AppColors.passwordYellow,
     red = AppColors.passwordRed,
@@ -75,10 +80,11 @@ val LightCustomColors = CustomColors(
     warning = AppColors.WarningYellow,
     error = AppColors.ErrorRed,
     blackWhite = Color.Black,
-    isDark = false
+    textBody = AppColors.TextBody,
 )
 
 val DarkCustomColors = CustomColors(
+    isDark = true,
     bottomBackground = Color(0xFF0F172A),
     navy = Color(0xFF82A0FF),
     navyDark = Color(0xFF000F45),
@@ -87,7 +93,7 @@ val DarkCustomColors = CustomColors(
     background = Color(0xFF0F172A),
     surface = Color(0xFF1E293B),
     darkHeaderColor = Color(0xFF0F172A),
-    lineAlpha = Color(0xFF334155).copy(alpha = 0.5f),
+    lineAlpha = Color(0xFF64748B).copy(alpha = 0.30f),
     wave = Color(0xFF1E3A8A),
     gray = Color(0xFF334155),
     placeHolderBack = AppColors.placeHolderBack,
@@ -101,6 +107,7 @@ val DarkCustomColors = CustomColors(
     textSecondary = Color(0xFF94A3B8),
     textTertiary = Color(0xFF64748B),
     borderLight = Color(0xFF334155),
+    dividerOnVariant = Color(0xFF475569).copy(alpha = 0.70f),
     borderStrong = Color(0xFF475569),
     green = AppColors.passwordGreen,
     yellow = AppColors.passwordYellow,
@@ -109,7 +116,7 @@ val DarkCustomColors = CustomColors(
     warning = AppColors.WarningYellow,
     error = AppColors.ErrorRed,
     blackWhite = Color.White,
-    isDark = true
+    textBody = Color(0xFFCBD5E1)
 )
 
 val LocalCustomColors = staticCompositionLocalOf { LightCustomColors }
@@ -160,9 +167,18 @@ fun TastyTheme(
 ) {
     val colors = if (useDarkTheme) DarkColors else LightColors
     val customColors = if (useDarkTheme) DarkCustomColors else LightCustomColors
+    val appPointers = remember(customColors) {
+        AppPointers(
+            text = createHighContrastTextPointerIcon(
+                fillColor = customColors.textPrimary,
+                strokeColor = customColors.surface
+            )
+        )
+    }
 
     CompositionLocalProvider(
-        LocalCustomColors provides customColors
+        LocalCustomColors provides customColors,
+        LocalAppPointers provides appPointers
     ) {
         MaterialTheme(
             colorScheme = colors,

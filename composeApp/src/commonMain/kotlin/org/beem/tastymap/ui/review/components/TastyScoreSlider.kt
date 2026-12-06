@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,7 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
 import kotlin.math.roundToInt
 
@@ -30,6 +31,7 @@ fun TastyScoreSlider(
     onScoreChange: (Double) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val customColors = LocalCustomColors.current
     val fontFamily = getAppFontFamily()
 
     val isEvaluated = score > 0.0
@@ -50,12 +52,12 @@ fun TastyScoreSlider(
                 fontFamily = fontFamily,
                 fontSize = 14.sp,
                 fontWeight = if (isEvaluated) FontWeight.Bold else FontWeight.Medium,
-                color = if (isEvaluated) AppColors.TextPrimary else AppColors.TextSecondary
+                color = if (isEvaluated) customColors.textPrimary else customColors.textSecondary
             )
 
             // Kartlardakiyle aynı tonlara sahip rozet
             Surface(
-                color = AppColors.SurfaceVariant,
+                color = customColors.surfaceVariant,
                 shape = RoundedCornerShape(6.dp),
                 modifier = Modifier.widthIn(min = 44.dp)
             ) {
@@ -66,16 +68,16 @@ fun TastyScoreSlider(
                 ) {
                     if (isEvaluated) {
                         Icon(
-                            imageVector = Icons.Default.Star,
+                            imageVector = Icons.Default.Restaurant,
                             contentDescription = null,
-                            tint = AppColors.Gold,
+                            tint = customColors.accentAmber,
                             modifier = Modifier.size(12.dp)
                         )
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             text = "$score",
                             fontFamily = fontFamily,
-                            color = AppColors.TextPrimary,
+                            color = customColors.textPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         )
@@ -83,7 +85,7 @@ fun TastyScoreSlider(
                         Text(
                             text = "-",
                             fontFamily = fontFamily,
-                            color = AppColors.TextTertiary,
+                            color = customColors.textTertiary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -107,10 +109,10 @@ fun TastyScoreSlider(
                     modifier = Modifier
                         .size(20.dp)
                         .shadow(elevation = 2.dp, shape = CircleShape)
-                        .background(Color.White, shape = CircleShape)
+                        .background(customColors.surface, shape = CircleShape)
                         .border(
                             width = 2.5.dp,
-                            color = if (isEvaluated) AppColors.NavySoft else AppColors.BorderStrong.copy(alpha = 0.5f),
+                            color = if (isEvaluated) customColors.navy else customColors.borderStrong.copy(alpha = 0.5f),
                             shape = CircleShape
                         )
                 )
@@ -120,8 +122,8 @@ fun TastyScoreSlider(
                     sliderState = sliderState,
                     modifier = Modifier.height(4.dp),
                     colors = SliderDefaults.colors(
-                        activeTrackColor = AppColors.NavySoft,
-                        inactiveTrackColor = AppColors.BorderLight,
+                        activeTrackColor = customColors.navy,
+                        inactiveTrackColor = customColors.borderLight,
                         activeTickColor = Color.Transparent,
                         inactiveTickColor = Color.Transparent
                     )

@@ -32,6 +32,7 @@ object AppColors {
     val TextPrimary = Color(0xFF0F172A)      // Ana gövde ve başlıklar (Slate 900)
     val TextSecondary = Color(0xFF64748B)    // Açıklamalar, tarihler, yorum yazarları (Slate 500)
     val TextTertiary = Color(0xFF94A3B8)     // İpucu yazıları, placeholder
+    val TextBody = Color(0xFF334155)
 
     // Çizgi ve Sınır Renkleri
     val DarkGrayLines = Color(0xFF64748B)

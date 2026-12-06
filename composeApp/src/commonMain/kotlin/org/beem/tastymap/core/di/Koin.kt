@@ -32,6 +32,7 @@ import org.beem.tastymap.domain.usecase.ToggleBlockUseCase
 import org.beem.tastymap.domain.usecase.ToggleFollowUseCase
 import org.beem.tastymap.map.MapScreenModel
 import org.beem.tastymap.map.api.MapDataSource
+import org.beem.tastymap.map.cache.MapStyleCacheManager
 import org.beem.tastymap.map.repository.MapRepository
 import org.beem.tastymap.place.RestaurantDetailScreenModel
 import org.beem.tastymap.place.api.PlaceDataSource
@@ -120,7 +121,9 @@ val appModule = module {
     single { VisitMemoryCache() }
     single { PostCommentMemoryCache() }
     single { PostMemoryCache() }
-    single { CacheManager(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { MapStyleCacheManager(get(), get()) }
+    single { AiChatMemoryCache() }
+    single { CacheManager(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
     // Use Case'ler
     single { ToggleFollowUseCase(get(), get()) }
@@ -188,18 +191,18 @@ val appModule = module {
     single { DeleteAccountRepository(get(), get(), get()) }
     single { VisitRepository(get(), get(), get()) }
     single { PostRepository(get(), get(), get(), get(), get(), get()) }
-    single { AiChatRepository(get(), get()) }
+    single { AiChatRepository(get(), get(), get()) }
+    factory { PostCommentRepository(get(), get(), get(), get()) }
     single { PostCommentRepository(get(), get(), get(), get()) }
     single { UserDeviceRepository(get(),get(),get())}
     single { SupportRepository(get(),get()) }
     single { ReportRepository(get()) }
 
-
     // ViewModeller
     factory { LogRegViewModel(get(), get(), get(), get()) }
     factory { PendingViewModel(get(), get(), get(), get()) }
     factory { EmailViewModel(get(), get()) }
-    factory { SplashViewModel(get(),get()) }
+    factory { SplashViewModel(get(),get(), get()) }
     factory { ForgotViewModel(get(), get(), get(), get()) }
     factory { ResetViewModel(get()) }
     factory { HealthViewModel(get()) }

@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,8 +37,9 @@ import org.beem.tastymap.place.state.RestaurantDetailIntent
 import org.beem.tastymap.ui.detailsheet.components.PeekHeaderSection
 import org.beem.tastymap.ui.detailsheet.components.TastyDetailTabBar
 import org.beem.tastymap.ui.detailsheet.model.DetailTabType
+import org.beem.tastymap.ui.detailsheet.model.UserReviewPromptState
 import org.beem.tastymap.ui.detailsheet.tabs.*
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
 import kotlin.math.roundToInt
 
@@ -50,6 +52,7 @@ fun TastyDetailSheetContent(
     collapseToPeekTrigger: Int,
     onIntent: (RestaurantDetailIntent) -> Unit
 ) {
+    val customColors = LocalCustomColors.current
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
     val coroutineScope = rememberCoroutineScope()
@@ -99,16 +102,45 @@ fun TastyDetailSheetContent(
             }
         }
     }
-    val nameAndSurname = "Emrullah Uygun"
-
-
 
     val isPeekMode = offsetY.value >= (peekOffset - with(density) { 30.dp.toPx() })
     val isExpanded = offsetY.value <= (expandedOffset + with(density) { 6.dp.toPx() })
 
     val listState = rememberLazyListState()
     val fontFamily = getAppFontFamily()
-    var selectedTab by remember { mutableStateOf(DetailTabType.REVIEWS) }
+    var selectedTab by remember { mutableStateOf(DetailTabType.OVERVIEW) }
+
+    val featuredReviews = remember(pagingState.items) {
+        pagingState.items
+            .filter { !it.content.isNullOrBlank() }
+            .take(3)
+            .map { review ->
+                OverviewReviewSnippet(
+                    id = review.id.toString(),
+                    authorName = review.name,
+                    text = review.content.orEmpty(),
+                    rating = review.rating
+                )
+            }
+    }
+
+    val reviewPromptState = remember(
+        detailsUiState.isLoading,
+        detailsUiState.errorMessage,
+        detailsUiState.details,
+        detailsUiState.nameAndSurname,
+        detailsUiState.userProfile,
+        detailsUiState.quickScore
+    ) {
+        UserReviewPromptState(
+            isLoading = detailsUiState.isLoading && detailsUiState.details == null,
+            hasError = detailsUiState.errorMessage != null && detailsUiState.details == null,
+            userOwnReview = detailsUiState.details?.userReview,
+            quickReviewUserName = detailsUiState.nameAndSurname,
+            quickReviewAvatarUrl = detailsUiState.userProfile,
+            quickReviewScore = detailsUiState.quickScore
+        )
+    }
 
     val nestedScrollConnection = remember(screenHeightPx) {
         object : NestedScrollConnection {
@@ -137,10 +169,8 @@ fun TastyDetailSheetContent(
                 return Offset.Zero
             }
 
-            // Parmak ekrandayken erken tetiklenmeyi önlemek için onPreFling boş geçilir
             override suspend fun onPreFling(available: Velocity): Velocity = Velocity.Zero
 
-            // Yalnızca parmak ekrandan tamamen çekildiğinde hedef kademeye animasyon başlatılır
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
                 if (offsetY.value > expandedOffset && offsetY.value < peekOffset) {
                     val target = resolveTargetSnap(offsetY.value, expandedOffset)
@@ -151,6 +181,24 @@ fun TastyDetailSheetContent(
             }
         }
     }
+    val sheetDragModifier = Modifier.pointerInput(screenHeightPx) {
+        detectVerticalDragGestures(
+            onDragStart = { dragStartY = offsetY.value },
+            onVerticalDrag = { change, dragAmount ->
+                change.consume()
+                coroutineScope.launch {
+                    val target = (offsetY.value + dragAmount).coerceIn(expandedOffset, peekOffset)
+                    offsetY.snapTo(target)
+                }
+            },
+            onDragEnd = {
+                val target = resolveTargetSnap(offsetY.value, dragStartY)
+                coroutineScope.launch {
+                    offsetY.animateTo(target, animationSpec = snapAnimationSpec)
+                }
+            }
+        )
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Surface(
@@ -159,9 +207,9 @@ fun TastyDetailSheetContent(
                 .fillMaxHeight()
                 .offset { IntOffset(0, offsetY.value.roundToInt()) },
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            color = AppColors.Surface,
+            color = customColors.surface,
             shadowElevation = 6.dp,
-            border = BorderStroke(0.8.dp, AppColors.BorderLight)
+            border = BorderStroke(0.8.dp, customColors.borderLight)
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Drag Handle
@@ -169,28 +217,11 @@ fun TastyDetailSheetContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
-                        .pointerInput(screenHeightPx) {
-                            detectVerticalDragGestures(
-                                onDragStart = { dragStartY = offsetY.value },
-                                onVerticalDrag = { change, dragAmount ->
-                                    change.consume()
-                                    coroutineScope.launch {
-                                        val target = (offsetY.value + dragAmount).coerceIn(expandedOffset, peekOffset)
-                                        offsetY.snapTo(target)
-                                    }
-                                },
-                                onDragEnd = {
-                                    val target = resolveTargetSnap(offsetY.value, dragStartY)
-                                    coroutineScope.launch {
-                                        offsetY.animateTo(target, animationSpec = snapAnimationSpec)
-                                    }
-                                }
-                            )
-                        },
+                        .then(sheetDragModifier),
                     contentAlignment = Alignment.Center
                 ) {
                     BottomSheetDefaults.DragHandle(
-                        color = AppColors.BorderStrong.copy(alpha = 0.4f)
+                        color = customColors.borderStrong.copy(alpha = 0.45f)
                     )
                 }
 
@@ -206,131 +237,145 @@ fun TastyDetailSheetContent(
                             onShareClick = { }
                         )
                     } else {
-                        LazyColumn(
-                            state = listState,
-                            userScrollEnabled = isExpanded,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .nestedScroll(nestedScrollConnection)
-                                .then(
-                                    if (!isExpanded) {
-                                        Modifier.pointerInput(screenHeightPx) {
-                                            detectVerticalDragGestures(
-                                                onDragStart = { dragStartY = offsetY.value },
-                                                onVerticalDrag = { change, dragAmount ->
-                                                    change.consume()
-                                                    coroutineScope.launch {
-                                                        val target = (offsetY.value + dragAmount).coerceIn(expandedOffset, peekOffset)
-                                                        offsetY.snapTo(target)
-                                                    }
-                                                },
-                                                onDragEnd = {
-                                                    val target = resolveTargetSnap(offsetY.value, dragStartY)
-                                                    coroutineScope.launch {
-                                                        offsetY.animateTo(target, animationSpec = snapAnimationSpec)
-                                                    }
-                                                }
-                                            )
-                                        }
-                                    } else {
-                                        Modifier
-                                    }
-                                ),
-                            contentPadding = PaddingValues(
-                                start = 20.dp,
-                                end = 20.dp,
-                                top = 6.dp,
-                                bottom = 90.dp
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        Column(
+                            modifier = Modifier.fillMaxSize()
                         ) {
-                            item {
-                                RestaurantHeaderSection(
-                                    restaurant = restaurant,
-                                    detailsUiState = detailsUiState,
-                                    isSaved = false,
-                                    onSaveClick = { },
-                                    onDirectionsClick = { onIntent(RestaurantDetailIntent.StartDirections) }
-                                )
-                            }
+                            RestaurantStickyTopBar(
+                                title = detailsUiState.details?.name ?: restaurant.name,
+                                isSaved = false,
+                                onSaveClick = { },
+                                onCloseClick = { onIntent(RestaurantDetailIntent.DismissMainSheet) },
+                                modifier = Modifier
+                                    .padding(horizontal = 20.dp, vertical = 4.dp)
+                                    .then(sheetDragModifier)
+                            )
+                            LazyColumn(
+                                state = listState,
+                                userScrollEnabled = isExpanded,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .nestedScroll(nestedScrollConnection)
+                                    .then(if (!isExpanded) sheetDragModifier else Modifier),
+                                contentPadding = PaddingValues(
+                                    top = 6.dp,
+                                    bottom = 90.dp
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                item {
+                                    RestaurantHeaderDetails(
+                                        modifier = Modifier.padding(horizontal = 20.dp),
+                                        restaurant = restaurant,
+                                        detailsUiState = detailsUiState,
+                                        isOpen = true,
+                                        closingTime = "23:00",
+                                        isSaved = false,
+                                        onDirectionsClick = { onIntent(RestaurantDetailIntent.StartDirections) }
+                                    )
+                                }
 
-                            item {
-                                when {
-                                    detailsUiState.isLoading && detailsUiState.details == null -> {
-                                        Box(
-                                            modifier = Modifier.fillMaxWidth().height(90.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            CircularProgressIndicator(
-                                                color = AppColors.GourmetOrange,
-                                                strokeWidth = 2.dp,
-                                                modifier = Modifier.size(24.dp)
-                                            )
-                                        }
-                                    }
-                                    detailsUiState.errorMessage != null && detailsUiState.details == null -> {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "Kullanıcı bilgisi yüklenemedi",
-                                                fontFamily = fontFamily,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = AppColors.TextSecondary,
-                                                fontSize = 13.sp
-                                            )
-                                            TextButton(onClick = { onIntent(RestaurantDetailIntent.RetryDetails) }) {
-                                                Text(
-                                                    text = "Tekrar Dene",
-                                                    fontFamily = fontFamily,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = AppColors.NavyBlue
+                                item {
+                                    when {
+                                        detailsUiState.isLoading && detailsUiState.details == null -> {
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth().height(90.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                CircularProgressIndicator(
+                                                    color = customColors.gourmetOrange,
+                                                    strokeWidth = 2.dp,
+                                                    modifier = Modifier.size(24.dp)
                                                 )
                                             }
                                         }
-                                    }
-                                    else -> {
-                                        val myReview = detailsUiState.details?.userReview
-                                        if (myReview != null) {
-                                            UserOwnReviewCard(
-                                                review = myReview,
-                                                onEditClick = { onIntent(RestaurantDetailIntent.OpenAddReview(myReview.rating)) }
-                                            )
-                                        } else {
-                                            QuickReviewCard(
-                                                userName = detailsUiState.nameAndSurname,
-                                                score = detailsUiState.quickScore,
-                                                onScoreChange = { onIntent(RestaurantDetailIntent.QuickScoreChanged(it)) },
-                                                onScoreSelected = { finalScore ->
-                                                    onIntent(RestaurantDetailIntent.OpenAddReview(finalScore))
+
+                                        detailsUiState.errorMessage != null && detailsUiState.details == null -> {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = "Kullanıcı bilgisi yüklenemedi",
+                                                    fontFamily = fontFamily,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = customColors.textSecondary,
+                                                    fontSize = 13.sp
+                                                )
+                                                Surface(
+                                                    onClick = { onIntent(RestaurantDetailIntent.RetryDetails) },
+                                                    shape = RoundedCornerShape(50),
+                                                    color = customColors.surfaceVariant
+                                                ) {
+                                                    Text(
+                                                        text = "Tekrar Dene",
+                                                        fontFamily = fontFamily,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        fontSize = 12.sp,
+                                                        color = customColors.textPrimary,
+                                                        modifier = Modifier.padding(
+                                                            horizontal = 12.dp,
+                                                            vertical = 6.dp
+                                                        )
+                                                    )
                                                 }
-                                            )
+                                            }
                                         }
                                     }
                                 }
-                            }
 
-                            item {
-                                TastyDetailTabBar(
-                                    selectedTab = selectedTab,
-                                    onTabSelected = { selectedTab = it }
-                                )
-                            }
+                                stickyHeader {
+                                    TastyDetailTabBar(
+                                        modifier = Modifier.background(customColors.surface),
+                                        selectedTab = selectedTab,
+                                        onTabSelected = { selectedTab = it },
+                                        selectedColor = customColors.navy
+                                    )
+                                }
 
-                            item {
-                                HorizontalDivider(
-                                    color = AppColors.BorderLight,
-                                    thickness = 1.dp
-                                )
-                            }
+                                when (selectedTab) {
+                                    DetailTabType.OVERVIEW -> {
+                                        overviewTabSection(
+                                            details = detailsUiState.details,
+                                            address = detailsUiState.details?.formattedAddress ?: restaurant.address,
+                                            category = restaurant.category,
+                                            phoneNumber = detailsUiState.details?.formattedPhoneNumber,
+                                            website = detailsUiState.details?.website,
+                                            featuredReviews = featuredReviews,
+                                            fontFamily = fontFamily,
+                                            onSeeAllReviewsClick = { selectedTab = DetailTabType.REVIEWS },
+                                            reviewPromptState = reviewPromptState,
+                                            onIntent = onIntent,
+                                            modifier = Modifier.padding(horizontal = 20.dp)
+                                        )
+                                    }
 
-                            when (selectedTab) {
-                                DetailTabType.REVIEWS -> reviewsTabSection(pagingState = pagingState, fontFamily = fontFamily, onIntent = onIntent)
-                                DetailTabType.STATS -> statsTabSection(details = detailsUiState.details, fontFamily = fontFamily)
-                                DetailTabType.HOURS -> hoursTabSection(details = detailsUiState.details, fontFamily = fontFamily)
-                                DetailTabType.MENU -> menuTabSection(fontFamily = fontFamily)
+                                    DetailTabType.REVIEWS -> {
+                                        reviewsTabSection(
+                                            modifier = Modifier.padding(horizontal = 20.dp),
+                                            pagingState = pagingState,
+                                            fontFamily = fontFamily,
+                                            onIntent = onIntent,
+                                            reviewPromptState = reviewPromptState
+                                        )
+                                    }
+
+                                    DetailTabType.STATS -> statsTabSection(
+                                        modifier = Modifier.padding(horizontal = 20.dp),
+                                        details = detailsUiState.details, fontFamily = fontFamily
+                                    )
+
+                                    DetailTabType.HOURS -> hoursTabSection(
+                                        details = detailsUiState.details,
+                                        fontFamily = fontFamily,
+                                        modifier = Modifier.padding(horizontal = 20.dp)
+                                    )
+
+                                    DetailTabType.MENU -> menuTabSection(
+                                        fontFamily = fontFamily,
+                                        modifier = Modifier.padding(horizontal = 20.dp)
+                                    )
+                                }
                             }
                         }
                     }

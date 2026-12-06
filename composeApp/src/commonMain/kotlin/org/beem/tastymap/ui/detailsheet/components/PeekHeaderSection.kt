@@ -5,24 +5,26 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Directions
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.beem.tastymap.data.model.Restaurant
 import org.beem.tastymap.place.state.PlaceDetailsUiState
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
 
 @Composable
@@ -35,6 +37,7 @@ fun PeekHeaderSection(
     onSaveClick: () -> Unit,
     onShareClick: () -> Unit = {}
 ) {
+    val customColors = LocalCustomColors.current
     val fontFamily = getAppFontFamily()
     val details = detailsUiState.details
 
@@ -50,7 +53,7 @@ fun PeekHeaderSection(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // Üst Satır: Mekan İsmi + Kapat Butonu
         Row(
@@ -64,7 +67,8 @@ fun PeekHeaderSection(
                     fontFamily = fontFamily,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AppColors.TextPrimary,
+                    letterSpacing = (-0.2).sp,
+                    color = customColors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -80,79 +84,81 @@ fun PeekHeaderSection(
                             fontFamily = fontFamily,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
-                            color = AppColors.TextSecondary
+                            color = customColors.textSecondary
                         )
-                        Text(text = "•", color = AppColors.TextTertiary, fontSize = 11.sp)
+                        Text(text = "•", color = customColors.textTertiary, fontSize = 11.sp)
                     }
 
-                    // Minimal Puanlar (Yan Yana)
                     if (tastyRating != null && tastyRating > 0.0) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Icon(Icons.Default.Star, contentDescription = null, tint = AppColors.Gold, modifier = Modifier.size(11.dp))
-                            Text(text = "$tastyRating", fontFamily = fontFamily, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AppColors.GourmetOrange)
+                            Icon(Icons.Rounded.Star, contentDescription = null, tint = customColors.accentAmber, modifier = Modifier.size(12.dp))
+                            Text(text = "$tastyRating", fontFamily = fontFamily, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = customColors.gourmetOrange)
                         }
                     }
 
                     if (googleRating != null && googleRating > 0.0) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Icon(Icons.Default.Star, contentDescription = null, tint = AppColors.Gold, modifier = Modifier.size(11.dp))
-                            Text(text = "$googleRating", fontFamily = fontFamily, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = AppColors.TextPrimary)
+                            Icon(Icons.Rounded.Star, contentDescription = null, tint = customColors.accentAmber, modifier = Modifier.size(12.dp))
+                            Text(text = "$googleRating", fontFamily = fontFamily, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = customColors.textPrimary)
                         }
                     }
                 }
             }
 
-            // Minimal Kapat Butonu
-            IconButton(
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Surface(
                 onClick = onCloseClick,
-                modifier = Modifier.size(28.dp)
+                shape = CircleShape,
+                color = customColors.surfaceVariant,
+                modifier = Modifier
+                    .size(28.dp)
+                    .pointerHoverIcon(PointerIcon.Hand)
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = AppColors.SurfaceVariant,
-                    modifier = Modifier.size(26.dp)
-                ) {
+                Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = Icons.Rounded.Close,
                         contentDescription = "Kapat",
-                        tint = AppColors.TextSecondary,
-                        modifier = Modifier.padding(5.dp)
+                        tint = customColors.textSecondary,
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             }
         }
 
-        // Alt Satır: Google Maps Tarzı Hızlı Aksiyon Hapları (Chips)
+        // Alt Satır: Hızlı Aksiyon Hapları
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Yol Tarifi (Vurgulu Mavi Buton)
             Button(
                 onClick = onDirectionsClick,
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AppColors.NavyBlue),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(containerColor = customColors.gourmetOrange),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier
+                    .height(34.dp)
+                    .pointerHoverIcon(PointerIcon.Hand)
             ) {
                 Icon(Icons.Rounded.Directions, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(text = "Yol Tarifi", fontFamily = fontFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(text = "Yol Tarifi", fontFamily = fontFamily, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
             }
 
-            // Kaydet Butonu (Hap)
             OutlinedButton(
                 onClick = onSaveClick,
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(0.8.dp, AppColors.BorderLight),
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, customColors.borderLight),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier
+                    .height(34.dp)
+                    .pointerHoverIcon(PointerIcon.Hand)
             ) {
                 Icon(
                     imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
                     contentDescription = null,
-                    tint = if (isSaved) AppColors.GourmetOrange else AppColors.TextPrimary,
+                    tint = if (isSaved) customColors.gourmetOrange else customColors.textPrimary,
                     modifier = Modifier.size(15.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
@@ -161,21 +167,22 @@ fun PeekHeaderSection(
                     fontFamily = fontFamily,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = AppColors.TextPrimary
+                    color = customColors.textPrimary
                 )
             }
 
-            // Paylaş Butonu (Hap)
             OutlinedButton(
                 onClick = onShareClick,
-                shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(0.8.dp, AppColors.BorderLight),
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, customColors.borderLight),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier.height(34.dp)
+                modifier = Modifier
+                    .height(34.dp)
+                    .pointerHoverIcon(PointerIcon.Hand)
             ) {
-                Icon(Icons.Outlined.Share, contentDescription = null, tint = AppColors.TextPrimary, modifier = Modifier.size(14.dp))
+                Icon(Icons.Outlined.Share, contentDescription = null, tint = customColors.textPrimary, modifier = Modifier.size(14.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(text = "Paylaş", fontFamily = fontFamily, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = AppColors.TextPrimary)
+                Text(text = "Paylaş", fontFamily = fontFamily, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = customColors.textPrimary)
             }
         }
     }
