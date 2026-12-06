@@ -84,11 +84,13 @@ class MyFirebaseMessagingService : FirebaseMessagingService(), KoinComponent {
         notificationManager.notify(System.currentTimeMillis().toInt(), notificationBuilder.build())
     }
 
+    private val fcmTokenSyncManager: FcmTokenSyncManager by inject()
+
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         serviceScope.launch {
             try {
-                userDeviceRepository.updateFcmToken(fcmToken = token)
+                fcmTokenSyncManager.syncToken(token)
             } catch (e: Exception) {
                 println("New FCM Token Update Error: ${e.message}")
             }

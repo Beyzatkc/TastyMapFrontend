@@ -120,18 +120,6 @@ fun MyProfileScreen(navController: NavController,showBackButton: Boolean = false
 
     val gridState = rememberLazyGridState()
 
-    /*
-    LaunchedEffect(selectedWebPostId, isWideScreen) {
-        if (isWideScreen) {
-            if (selectedWebPostId != null) {
-                openPostUrl()
-            } else {
-                closePostUrl()
-            }
-        }
-    }
-
-     */
 
 
     LaunchedEffect(profileState.profile?.userId) {
@@ -856,6 +844,7 @@ private fun MetricCard(
         onClick = onClick,
         color = cardColor,
         shape = RoundedCornerShape(14.dp),
+        shadowElevation = 3.dp,
         modifier = modifier
     ) {
         Column(

@@ -128,9 +128,9 @@ object DeepLinkManager {
                 }
             }
 
-            url.contains("/profile/") -> {
-                println("DEEPLINK_MGR: Profil yönlendirmesi yakalandı")
-                val param = extractPathParameter(url, "/profile/")
+            url.contains("#profile/") || url.contains("/profile/") -> {
+                val prefix = if (url.contains("#profile/")) "#profile/" else "/profile/"
+                val param = extractPathParameter(url, prefix)
 
                 if (!param.isNullOrBlank()) {
                     val parsedId = param.toLongOrNull()

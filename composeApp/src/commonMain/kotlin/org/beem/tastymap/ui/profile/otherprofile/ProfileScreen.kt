@@ -1202,6 +1202,7 @@ private fun MetricCard(
         enabled = enabled,
         color = cardColor,
         shape = RoundedCornerShape(14.dp),
+        shadowElevation = 3.dp,
         modifier = modifier
     ) {
         Column(
@@ -1300,7 +1301,6 @@ private fun IncomingRequestCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    // Onayla Butonu
                     TastyButton(
                         text = stringResource(Res.string.profile_action_accept),
                         onClick = onAcceptClick,
@@ -1310,7 +1310,6 @@ private fun IncomingRequestCard(
                         textcolor = Color.White
                     )
 
-                    // Sil / Reddet Butonu
                     TastyButton(
                         text = stringResource(Res.string.profile_action_reject),
                         onClick = onRejectClick,

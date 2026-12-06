@@ -10,6 +10,7 @@ import org.beem.tastymap.core.navigation.MobileVerifyNavigator
 import org.beem.tastymap.core.navigation.VerifyNavigator
 import org.beem.tastymap.core.network.AuthHttpClientManager
 import org.beem.tastymap.core.network.createNoAuthClient
+import org.beem.tastymap.core.notification.FcmTokenSyncManager
 import org.beem.tastymap.core.provider.AppDispatchers
 import org.beem.tastymap.core.provider.DispatcherProvider
 import org.beem.tastymap.core.provider.HttpClientFactory
@@ -84,6 +85,7 @@ val appModule = module {
     // Temel Yöneticiler & Altyapı
     single<TokenManager> { TokenManagerImpl(get()) }
     single<SettingsManager> { SettingsManagerImpl(get()) }
+    single { FcmTokenSyncManager(get(), get(), get()) }
     single<DispatcherProvider> { AppDispatchers }
 
     // Network / HTTP İstemcileri

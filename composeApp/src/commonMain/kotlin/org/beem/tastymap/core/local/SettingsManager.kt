@@ -17,6 +17,9 @@ interface SettingsManager {
 
     val isNotificationsEnabled: StateFlow<Boolean?>
     fun setNotificationsEnabled(isEnabled: Boolean)
+    fun getLastSyncedFcmToken(): String?
+    fun saveLastSyncedFcmToken(token: String)
+    fun clearLastSyncedFcmToken()
 }
 
 class SettingsManagerImpl(private val settings: Settings) : SettingsManager {
@@ -25,6 +28,7 @@ class SettingsManagerImpl(private val settings: Settings) : SettingsManager {
         private const val KEY_LANGUAGE = "selected_language_code"
         private const val KEY_NOTIFICATIONS = "is_notifications_enabled"
         private const val DEFAULT_LANGUAGE = "tr"
+        private const val KEY_LAST_FCM_TOKEN = "last_synced_fcm_token"
     }
 
     private val _isDarkMode = MutableStateFlow<Boolean?>(settings[KEY_DARK_MODE])
@@ -52,5 +56,14 @@ class SettingsManagerImpl(private val settings: Settings) : SettingsManager {
     override fun setNotificationsEnabled(isEnabled: Boolean) {
         settings[KEY_NOTIFICATIONS] = isEnabled
         _isNotificationsEnabled.value = isEnabled
+    }
+    override fun getLastSyncedFcmToken(): String? = settings[KEY_LAST_FCM_TOKEN]
+
+    override fun saveLastSyncedFcmToken(token: String) {
+        settings[KEY_LAST_FCM_TOKEN] = token
+    }
+
+    override fun clearLastSyncedFcmToken() {
+        settings.remove(KEY_LAST_FCM_TOKEN)
     }
 }

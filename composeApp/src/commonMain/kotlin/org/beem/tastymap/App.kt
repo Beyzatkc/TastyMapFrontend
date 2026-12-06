@@ -29,6 +29,7 @@ import org.beem.tastymap.core.local.ChangeAppLanguage
 import org.beem.tastymap.core.local.SettingsManager
 import org.beem.tastymap.core.local.UserManager
 import org.beem.tastymap.core.navigation.DeepLinkManager
+import org.beem.tastymap.core.notification.FcmTokenSyncManager
 import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.domain.auth.ClearSessionUseCase
 import org.beem.tastymap.ui.auth.ForgotRoute
@@ -78,6 +79,18 @@ fun App(
     val useDarkTheme = isDarkModePref ?: isSystemInDarkTheme()
 
     ChangeAppLanguage(languageCode)
+    val fcmTokenSyncManager: FcmTokenSyncManager = koinInject()
+    val userSession by userManager.userSession.collectAsState()
+
+    ChangeAppLanguage(languageCode)
+
+    LaunchedEffect(userSession?.userId) {
+        if (userSession != null) {
+            fcmTokenSyncManager.syncIfNeeded()
+        } else {
+            fcmTokenSyncManager.clearCache()
+        }
+    }
 
     fun resolveTargetRoute(route: Any): Any {
         if (route is ProfileRoute) {

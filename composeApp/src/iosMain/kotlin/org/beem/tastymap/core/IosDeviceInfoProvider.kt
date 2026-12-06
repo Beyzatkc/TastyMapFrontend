@@ -26,6 +26,13 @@ class IosDeviceInfoProvider: DeviceInfoProvider {
     override suspend fun getFcmToken(): String {
         return Firebase.messaging.getToken() ?: ""
     }
+    override suspend fun getFcmTokenSilently(): String? {
+        return try {
+            getFcmToken().ifBlank { null }
+        } catch (e: Exception) {
+            null
+        }
+    }
     override suspend fun getFingerprint(): String? {
         return null
     }
