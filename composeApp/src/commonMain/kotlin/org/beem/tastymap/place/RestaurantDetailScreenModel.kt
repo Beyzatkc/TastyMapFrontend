@@ -61,6 +61,9 @@ class RestaurantDetailScreenModel(
             is RestaurantDetailIntent.DismissMainSheet -> {
                 resetState()
             }
+            is RestaurantDetailIntent.RetryAiSummary -> {
+                currentPlaceId?.let { loadAiSummary(it) }
+            }
 
             // 1. OLUŞTURULDU
             is RestaurantDetailIntent.ReviewCreatedLocally -> {
