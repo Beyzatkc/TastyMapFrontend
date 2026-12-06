@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,22 +26,23 @@ import org.beem.tastymap.core.util.PlaceOpenStatus
 import org.beem.tastymap.core.util.calculateTodayStatus
 import org.beem.tastymap.core.util.getCurrentTurkishDay
 import org.beem.tastymap.place.model.details.PlaceDetailsResult
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 
 fun LazyListScope.hoursTabSection(
     details: PlaceDetailsResult?,
-    fontFamily: FontFamily
+    fontFamily: FontFamily,
+    modifier: Modifier = Modifier
 ) {
     val openingHours = details?.openingHours
     val weekdayText = openingHours?.weekdayText.orEmpty()
 
-    // 1. Veri Yoksa Durum Kartı
     if (weekdayText.isEmpty()) {
         item {
+            val customColors = LocalCustomColors.current
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = AppColors.SurfaceVariant,
-                modifier = Modifier
+                color = customColors.surfaceVariant,
+                modifier = modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp)
             ) {
@@ -52,7 +54,7 @@ fun LazyListScope.hoursTabSection(
                     Icon(
                         imageVector = Icons.Rounded.AccessTime,
                         contentDescription = null,
-                        tint = AppColors.NavySoft,
+                        tint = customColors.textSecondary,
                         modifier = Modifier.size(36.dp)
                     )
                     Text(
@@ -60,13 +62,13 @@ fun LazyListScope.hoursTabSection(
                         fontFamily = fontFamily,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = AppColors.TextPrimary
+                        color = customColors.textPrimary
                     )
                     Text(
                         text = "Bu mekan için henüz çalışma saatleri girilmemiş.",
                         fontFamily = fontFamily,
                         fontSize = 13.sp,
-                        color = AppColors.TextSecondary
+                        color = customColors.textSecondary
                     )
                 }
             }
@@ -78,17 +80,16 @@ fun LazyListScope.hoursTabSection(
     val currentDayName = getCurrentTurkishDay()
 
     item {
+        val customColors = LocalCustomColors.current
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp),
+            modifier = modifier
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 2. Dinamik Durum Kartı (Hesaplanan Açık/Kapalı + Tahmini Rozeti)
             val statusColor = when (currentStatus) {
-                PlaceOpenStatus.OPEN -> AppColors.SuccessGreen
-                PlaceOpenStatus.CLOSED -> AppColors.ErrorRed
-                PlaceOpenStatus.UNKNOWN -> AppColors.TextSecondary
+                PlaceOpenStatus.OPEN -> customColors.accentEmerald
+                PlaceOpenStatus.CLOSED -> customColors.error
+                PlaceOpenStatus.UNKNOWN -> customColors.textSecondary
             }
 
             val statusIcon = when (currentStatus) {
@@ -105,7 +106,7 @@ fun LazyListScope.hoursTabSection(
 
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = statusColor.copy(alpha = 0.08f),
+                color = statusColor.copy(alpha = 0.10f),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -134,16 +135,15 @@ fun LazyListScope.hoursTabSection(
                             text = if (todayHoursText != null) "Bugün için belirtilen saat: $todayHoursText" else "Saat aralığı tespit edilemedi",
                             fontFamily = fontFamily,
                             fontSize = 12.sp,
-                            color = AppColors.TextSecondary
+                            color = customColors.textSecondary
                         )
                     }
                 }
             }
 
-            // 3. Haftalık Çalışma Saatleri Kartı
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = AppColors.SurfaceVariant,
+                color = customColors.surfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -161,7 +161,7 @@ fun LazyListScope.hoursTabSection(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (isToday) AppColors.NavySoft.copy(alpha = 0.08f) else androidx.compose.ui.graphics.Color.Transparent)
+                                .background(if (isToday) customColors.navy.copy(alpha = 0.12f) else Color.Transparent)
                                 .padding(horizontal = if (isToday) 10.dp else 4.dp, vertical = 7.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
@@ -175,7 +175,7 @@ fun LazyListScope.hoursTabSection(
                                         modifier = Modifier
                                             .size(6.dp)
                                             .clip(CircleShape)
-                                            .background(AppColors.NavyBlue)
+                                            .background(customColors.navy)
                                     )
                                 }
                                 Text(
@@ -183,7 +183,7 @@ fun LazyListScope.hoursTabSection(
                                     fontFamily = fontFamily,
                                     fontSize = 13.sp,
                                     fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isToday) AppColors.NavyBlue else AppColors.TextPrimary
+                                    color = if (isToday) customColors.navy else customColors.textPrimary
                                 )
                                 if (isToday) {
                                     Text(
@@ -191,7 +191,7 @@ fun LazyListScope.hoursTabSection(
                                         fontFamily = fontFamily,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = AppColors.NavySoft
+                                        color = customColors.navy.copy(alpha = 0.8f)
                                     )
                                 }
                             }
@@ -201,14 +201,13 @@ fun LazyListScope.hoursTabSection(
                                 fontFamily = fontFamily,
                                 fontSize = 13.sp,
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isToday) AppColors.NavyBlue else AppColors.TextSecondary
+                                color = if (isToday) customColors.navy else customColors.textSecondary
                             )
                         }
                     }
                 }
             }
 
-            // 4. Dürüstlük / Bilgilendirme Notu
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -219,14 +218,14 @@ fun LazyListScope.hoursTabSection(
                 Icon(
                     imageVector = Icons.Rounded.Info,
                     contentDescription = null,
-                    tint = AppColors.TextTertiary,
+                    tint = customColors.textTertiary,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
                     text = "Çalışma saatleri resmi tatiller veya özel günlerde değişiklik gösterebilir.",
                     fontFamily = fontFamily,
                     fontSize = 11.sp,
-                    color = AppColors.TextTertiary,
+                    color = customColors.textTertiary,
                     lineHeight = 15.sp
                 )
             }

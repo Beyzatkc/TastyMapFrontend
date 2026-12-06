@@ -592,4 +592,107 @@
     <string name="add_comment_placeholder">Add a comment...</string>
     <string name="replying_to_label">Replying to %1$s</string>
     <string name="cancel_reply_content_desc">Cancel reply</string>
+
+    <!-- Map BottomSheet -->
+    <string name="status_open">Open</string>
+    <string name="status_closed">Closed</string>
+    <string name="closing_time_format">Closes at %1$s</string>
+    <string name="action_directions">Directions</string>
+    <string name="action_save">Save</string>
+    <string name="action_saved">Saved</string>
+    <string name="action_close">Close</string>
+
+    <string name="tab_overview">Overview</string>
+    <string name="tab_reviews">Reviews</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_hours">Hours</string>
+    <string name="tab_menu">Highlights</string>
+
+    <string name="ai_summary_title">Guest impressions</string>
+    <string name="action_show_more">More</string>
+    <string name="action_show_less">Less</string>
+
+    <string name="opening_hours_title">Opening Hours</string>
+    <string name="status_hours_info">Hours info</string>
+    <string name="status_hours_unspecified">Opening hours not specified</string>
+    <string name="opening_time_format">Opens at %1$s</string>
+    <string name="hours_hide_weekly">Hide weekly schedule</string>
+    <string name="hours_show_all">See all weekly hours</string>
+    <string name="action_collapse">Collapse</string>
+    <string name="action_expand">Expand</string>
+    <string name="featured_reviews_title">Featured Reviews</string>
+    <string name="action_see_all">See all</string>
+    <string name="about_title">About</string>
+    <string name="about_label_address">Address</string>
+    <string name="about_label_category">Cuisine / Category</string>
+    <string name="about_label_phone">Phone</string>
+    <string name="about_label_website">Website</string>
+    <string name="user_info_load_failed">Could not load user info</string>
+    <string name="action_retry">Retry</string>
+    <string name="your_review_title">Your review</string>
+
+    <string name="day_monday">Monday</string>
+    <string name="day_tuesday">Tuesday</string>
+    <string name="day_wednesday">Wednesday</string>
+    <string name="day_thursday">Thursday</string>
+    <string name="day_friday">Friday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+
+    <string name="hours_open_24">Open 24 hours</string>
+    <string name="hours_closed_all_day">Closed all day</string>
+
+    <string name="score_type_overall">Overall Rating</string>
+    <string name="score_type_taste">Taste</string>
+    <string name="score_type_waiting_time">Speed / Wait Time</string>
+    <string name="score_type_service">Service Quality</string>
+    <string name="score_type_hospitality">Hospitality</string>
+    <string name="score_type_price_performance">Value for Money</string>
+    <string name="score_type_cleanliness">Cleanliness &amp; Hygiene</string>
+    <string name="score_type_location">Location &amp; Access</string>
+    <string name="score_type_interior_design">Ambiance &amp; Decor</string>
+
+    <string name="business_status_operational">Open</string>
+    <string name="business_status_closed_temporarily">Temporarily Closed</string>
+    <string name="business_status_closed_permanently">Permanently Closed</string>
+    <string name="business_status_unknown">Unknown</string>
+
+    <string name="highlight_trending_suffix">Trending</string>
+
+    <string name="stats_empty_title">No Stats Yet</string>
+    <string name="stats_empty_description">Leave the first review for this place to start community stats!</string>
+    <string name="stats_review_count_format">%1$d reviews</string>
+    <string name="stats_highlights_title">Highlights</string>
+    <string name="stats_criteria_title">Criteria Ratings</string>
+    <string name="stats_vote_count_format">(%1$d votes)</string>
+    <string name="stats_score_out_of_five_format">%1$s / 5.0</string>
+
+    <string name="anonymous_user">Anonymous</string>
+    <string name="action_edit">Edit</string>
+
+    <string name="current_user_fallback">You</string>
+    <string name="quick_review_prompt_title">Rate or leave a review</string>
+
+    <string name="review_sheet_edit_title">Edit Your Review</string>
+    <string name="review_sheet_edit_subtitle">Update or delete your experience for %1$s</string>
+    <string name="review_sheet_create_subtitle">Rate and review your experience</string>
+    <string name="review_criteria_optional_title">Detailed Criteria (Optional)</string>
+    <string name="review_criteria_show_less">Show fewer criteria</string>
+    <string name="review_criteria_show_more">Add more criteria (Cleanliness, Speed, etc.)</string>
+    <string name="review_comment_placeholder">Share your experience and notes about this place...</string>
+    <string name="review_delete_dialog_title">Delete Review?</string>
+    <string name="review_delete_dialog_message">Your review and ratings for this place will be permanently deleted.</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_update">Update</string>
+    <string name="action_submit_review">Submit Review</string>
+
+    <string name="rating_desc_unforgettable">An unforgettable taste!</string>
+    <string name="rating_desc_very_delicious">Very delicious</string>
+    <string name="rating_desc_pretty_good">Pretty good</string>
+    <string name="rating_desc_could_be_better">Could be better</string>
+    <string name="rating_desc_below_expectation">Below expectations</string>
+    <string name="rating_desc_very_bad">Very bad</string>
+    <string name="rating_desc_prompt">Rate the taste (Slide or Tap)</string>
+
 </resources>

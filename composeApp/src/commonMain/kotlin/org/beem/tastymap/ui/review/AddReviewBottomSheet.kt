@@ -29,9 +29,24 @@ import org.beem.tastymap.ui.components.dialog.TastyConfirmationDialog
 import org.beem.tastymap.ui.components.dialog.TastyDialogType
 import org.beem.tastymap.ui.review.components.TastyRatingBar
 import org.beem.tastymap.ui.review.components.TastyScoreSlider
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.action_cancel
+import tastymap.composeapp.generated.resources.action_delete
+import tastymap.composeapp.generated.resources.action_submit_review
+import tastymap.composeapp.generated.resources.action_update
+import tastymap.composeapp.generated.resources.review_comment_placeholder
+import tastymap.composeapp.generated.resources.review_criteria_optional_title
+import tastymap.composeapp.generated.resources.review_criteria_show_less
+import tastymap.composeapp.generated.resources.review_criteria_show_more
+import tastymap.composeapp.generated.resources.review_delete_dialog_message
+import tastymap.composeapp.generated.resources.review_delete_dialog_title
+import tastymap.composeapp.generated.resources.review_sheet_create_subtitle
+import tastymap.composeapp.generated.resources.review_sheet_edit_subtitle
+import tastymap.composeapp.generated.resources.review_sheet_edit_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +62,7 @@ fun AddReviewBottomSheet(
     screenModel: AddReviewScreenModel = koinInject()
 ) {
     val state by screenModel.state.collectAsState()
+    val customColors = LocalCustomColors.current
     val fontFamily = getAppFontFamily()
     val isEditMode = existingReview != null
 
@@ -82,12 +98,15 @@ fun AddReviewBottomSheet(
         ScoreType.entries.filter { it !in primaryCriteria && it != ScoreType.OVERALL }
     }
 
+    val deleteLabel = stringResource(Res.string.action_delete)
+    val cancelLabel = stringResource(Res.string.action_cancel)
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = AppColors.Surface,
+        containerColor = customColors.surface,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         dragHandle = {
-            BottomSheetDefaults.DragHandle(color = AppColors.BorderStrong.copy(alpha = 0.4f))
+            BottomSheetDefaults.DragHandle(color = customColors.borderStrong.copy(alpha = 0.4f))
         }
     ) {
         Column(
@@ -106,17 +125,25 @@ fun AddReviewBottomSheet(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
-                            text = if (isEditMode) "Değerlendirmeni Düzenle" else restaurantName,
+                            text = if (isEditMode) {
+                                stringResource(Res.string.review_sheet_edit_title)
+                            } else {
+                                restaurantName
+                            },
                             fontFamily = fontFamily,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = AppColors.TextPrimary
+                            color = customColors.textPrimary
                         )
                         Text(
-                            text = if (isEditMode) "$restaurantName için deneyimini güncelle veya sil" else "Deneyimini puanla ve değerlendir",
+                            text = if (isEditMode) {
+                                stringResource(Res.string.review_sheet_edit_subtitle, restaurantName)
+                            } else {
+                                stringResource(Res.string.review_sheet_create_subtitle)
+                            },
                             fontFamily = fontFamily,
                             fontSize = 13.sp,
-                            color = AppColors.TextSecondary
+                            color = customColors.textSecondary
                         )
                     }
                 }
@@ -124,7 +151,7 @@ fun AddReviewBottomSheet(
                 // 1. Ana Yıldız Puanı Barı
                 item {
                     Surface(
-                        color = AppColors.SurfaceVariant,
+                        color = customColors.surfaceVariant,
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -143,18 +170,18 @@ fun AddReviewBottomSheet(
                 // 2. Temel Kriterler Başlığı
                 item {
                     Text(
-                        text = "Detaylı Kriterler (İsteğe Bağlı)",
+                        text = stringResource(Res.string.review_criteria_optional_title),
                         fontFamily = fontFamily,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = AppColors.TextPrimary,
+                        color = customColors.textPrimary,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }
 
                 items(primaryCriteria) { type ->
                     TastyScoreSlider(
-                        title = type.displayName,
+                        title = type.displayName(),
                         score = state.subScores[type] ?: 0.0,
                         onScoreChange = { screenModel.onSubScoreChange(type, it) }
                     )
@@ -164,7 +191,7 @@ fun AddReviewBottomSheet(
                 item {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = AppColors.SurfaceVariant,
+                        color = customColors.surfaceVariant,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable(
@@ -180,16 +207,22 @@ fun AddReviewBottomSheet(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (state.isAdvancedExpanded) "Daha az kriter göster" else "Diğer kriterleri ekle (Temizlik, Hız vb.)",
+                                text = stringResource(
+                                    if (state.isAdvancedExpanded) {
+                                        Res.string.review_criteria_show_less
+                                    } else {
+                                        Res.string.review_criteria_show_more
+                                    }
+                                ),
                                 fontFamily = fontFamily,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = AppColors.NavySoft
+                                color = customColors.textPrimary
                             )
                             Icon(
                                 imageVector = if (state.isAdvancedExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                                 contentDescription = null,
-                                tint = AppColors.NavySoft,
+                                tint = customColors.navySoft,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -199,7 +232,7 @@ fun AddReviewBottomSheet(
                 if (state.isAdvancedExpanded) {
                     items(secondaryCriteria) { type ->
                         TastyScoreSlider(
-                            title = type.displayName,
+                            title = type.displayName(),
                             score = state.subScores[type] ?: 0.0,
                             onScoreChange = { screenModel.onSubScoreChange(type, it) }
                         )
@@ -216,10 +249,10 @@ fun AddReviewBottomSheet(
                         ),
                         placeholder = {
                             Text(
-                                "Mekan hakkındaki deneyimini ve gurme notlarını paylaş...",
+                                text = stringResource(Res.string.review_comment_placeholder),
                                 fontFamily = fontFamily,
                                 fontSize = 13.sp,
-                                color = AppColors.TextTertiary
+                                color = customColors.textTertiary
                             )
                         },
                         modifier = Modifier
@@ -227,11 +260,13 @@ fun AddReviewBottomSheet(
                             .height(84.dp),
                         shape = RoundedCornerShape(14.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = AppColors.Surface,
-                            unfocusedContainerColor = AppColors.Surface,
-                            focusedBorderColor = AppColors.GourmetOrange,
-                            unfocusedBorderColor = AppColors.BorderLight,
-                            cursorColor = AppColors.GourmetOrange
+                            focusedTextColor = customColors.textPrimary,
+                            unfocusedTextColor = customColors.textPrimary,
+                            focusedContainerColor = customColors.surface,
+                            unfocusedContainerColor = customColors.surface,
+                            focusedBorderColor = customColors.gourmetOrange,
+                            unfocusedBorderColor = customColors.borderLight,
+                            cursorColor = customColors.gourmetOrange
                         )
                     )
                 }
@@ -240,8 +275,8 @@ fun AddReviewBottomSheet(
             // 5. Alt Buton Barı (Edit Modu / Yeni Kayıt Modu)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppColors.Surface,
-                border = BorderStroke(1.dp, AppColors.BorderLight)
+                color = customColors.surface,
+                border = BorderStroke(1.dp, customColors.borderLight)
             ) {
                 Row(
                     modifier = Modifier
@@ -259,32 +294,32 @@ fun AddReviewBottomSheet(
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = AppColors.ErrorRed
+                                contentColor = customColors.error
                             ),
-                            border = BorderStroke(1.dp, AppColors.ErrorRed.copy(alpha = 0.4f))
+                            border = BorderStroke(1.dp, customColors.error.copy(alpha = 0.4f))
                         ) {
                             if (state.isDeleting) {
                                 CircularProgressIndicator(
-                                    color = AppColors.ErrorRed,
+                                    color = customColors.error,
                                     strokeWidth = 2.dp,
                                     modifier = Modifier.size(18.dp)
                                 )
                             } else {
                                 Text(
-                                    text = "Sil",
+                                    text = deleteLabel,
                                     fontFamily = fontFamily,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = AppColors.ErrorRed
+                                    color = customColors.error
                                 )
                             }
                         }
                         if (showDeleteDialog) {
                             TastyConfirmationDialog(
-                                title = "Yorumu Sil?",
-                                message = "Bu mekana yaptığın değerlendirme ve verdiğin puanlar kalıcı olarak silinecektir.",
-                                confirmText = "Sil",
-                                dismissText = "Vazgeç",
+                                title = stringResource(Res.string.review_delete_dialog_title),
+                                message = stringResource(Res.string.review_delete_dialog_message),
+                                confirmText = deleteLabel,
+                                dismissText = cancelLabel,
                                 type = TastyDialogType.DANGER,
                                 isLoading = state.isDeleting,
                                 onConfirm = {
@@ -307,8 +342,8 @@ fun AddReviewBottomSheet(
                             .height(48.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = AppColors.GourmetOrange,
-                            disabledContainerColor = AppColors.GourmetOrange.copy(alpha = 0.5f)
+                            containerColor = customColors.gourmetOrange,
+                            disabledContainerColor = customColors.gourmetOrange.copy(alpha = 0.5f)
                         )
                     ) {
                         if (state.isSubmitting) {
@@ -319,7 +354,13 @@ fun AddReviewBottomSheet(
                             )
                         } else {
                             Text(
-                                text = if (isEditMode) "Güncelle" else "Değerlendirmeyi Tamamla",
+                                text = stringResource(
+                                    if (isEditMode) {
+                                        Res.string.action_update
+                                    } else {
+                                        Res.string.action_submit_review
+                                    }
+                                ),
                                 fontFamily = fontFamily,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,

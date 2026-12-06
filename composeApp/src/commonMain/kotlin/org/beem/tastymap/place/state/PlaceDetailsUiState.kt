@@ -4,6 +4,7 @@ import org.beem.tastymap.place.model.details.PlaceDetailsResult
 
 data class PlaceDetailsUiState(
     val nameAndSurname: String = "",
+    val userProfile: String? = null,
     val isLoading: Boolean = false,
     val details: PlaceDetailsResult? = null,
     val errorMessage: String? = null,

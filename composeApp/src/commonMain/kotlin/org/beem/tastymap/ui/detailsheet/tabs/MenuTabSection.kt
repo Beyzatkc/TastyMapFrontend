@@ -16,10 +16,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 
 fun LazyListScope.menuTabSection(
-    fontFamily: FontFamily
+    fontFamily: FontFamily,
+    modifier: Modifier = Modifier
 ) {
     val highlights = listOf(
         Triple("Özel Trüflü Burger", "Karamelize soğan, trüf mayonez, 180g dana köfte", "4.9"),
@@ -28,22 +29,24 @@ fun LazyListScope.menuTabSection(
     )
 
     item {
+        val customColors = LocalCustomColors.current
         Text(
             text = "Topluluğun Önerdiği İmza Lezzetler",
             fontFamily = fontFamily,
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
-            color = AppColors.TextPrimary,
-            modifier = Modifier.padding(bottom = 4.dp)
+            color = customColors.textPrimary,
+            modifier = modifier.padding(bottom = 4.dp)
         )
     }
 
     highlights.forEach { (title, desc, score) ->
         item {
+            val customColors = LocalCustomColors.current
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = AppColors.SurfaceVariant,
-                modifier = Modifier
+                color = customColors.surfaceVariant,
+                modifier = modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
             ) {
@@ -63,13 +66,13 @@ fun LazyListScope.menuTabSection(
                             fontFamily = fontFamily,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = AppColors.TextPrimary
+                            color = customColors.textPrimary
                         )
                         Text(
                             text = desc,
                             fontFamily = fontFamily,
                             fontSize = 12.sp,
-                            color = AppColors.TextSecondary
+                            color = customColors.textSecondary
                         )
                     }
 
@@ -77,7 +80,7 @@ fun LazyListScope.menuTabSection(
                         modifier = Modifier
                             .padding(start = 12.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(AppColors.GourmetOrange.copy(alpha = 0.15f))
+                            .background(customColors.gourmetOrange.copy(alpha = 0.15f))
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -88,7 +91,7 @@ fun LazyListScope.menuTabSection(
                             Icon(
                                 imageVector = Icons.Rounded.ThumbUp,
                                 contentDescription = null,
-                                tint = AppColors.GourmetOrange,
+                                tint = customColors.gourmetOrange,
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
@@ -96,7 +99,7 @@ fun LazyListScope.menuTabSection(
                                 fontFamily = fontFamily,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = AppColors.GourmetOrange
+                                color = customColors.gourmetOrange
                             )
                         }
                     }

@@ -7,24 +7,33 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.beem.tastymap.core.util.toHighlightUiModels
 import org.beem.tastymap.place.model.details.PlaceDetailsResult
 import org.beem.tastymap.review.model.ScoreType
 import org.beem.tastymap.ui.components.TastyProgressBar
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
+import org.jetbrains.compose.resources.stringResource
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.stats_criteria_title
+import tastymap.composeapp.generated.resources.stats_empty_description
+import tastymap.composeapp.generated.resources.stats_empty_title
+import tastymap.composeapp.generated.resources.stats_highlights_title
+import tastymap.composeapp.generated.resources.stats_review_count_format
+import tastymap.composeapp.generated.resources.stats_score_out_of_five_format
+import tastymap.composeapp.generated.resources.stats_vote_count_format
 
 fun LazyListScope.statsTabSection(
+    modifier: Modifier = Modifier,
     details: PlaceDetailsResult?,
     fontFamily: FontFamily
 ) {
@@ -33,9 +42,10 @@ fun LazyListScope.statsTabSection(
 
     if (totalReviews == 0) {
         item {
+            val customColors = LocalCustomColors.current
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = AppColors.SurfaceVariant,
+                color = customColors.surfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
             ) {
                 Column(
@@ -46,22 +56,22 @@ fun LazyListScope.statsTabSection(
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = null,
-                        tint = AppColors.NavySoft,
+                        tint = customColors.textSecondary,
                         modifier = Modifier.size(36.dp)
                     )
                     Text(
-                        text = "Henüz İstatistik Oluşmadı",
+                        text = stringResource(Res.string.stats_empty_title),
                         fontFamily = fontFamily,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = AppColors.TextPrimary
+                        color = customColors.textPrimary
                     )
                     Text(
-                        text = "Bu mekan için ilk değerlendirmeyi yaparak topluluk istatistiklerini başlatabilirsin!",
+                        text = stringResource(Res.string.stats_empty_description),
                         fontFamily = fontFamily,
                         fontSize = 13.sp,
-                        color = AppColors.TextSecondary,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        color = customColors.textSecondary,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -71,17 +81,17 @@ fun LazyListScope.statsTabSection(
 
     // 1. Genel Puan & Yıldız Dağılımı Kartı
     item {
+        val customColors = LocalCustomColors.current
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = AppColors.SurfaceVariant,
-            modifier = Modifier.fillMaxWidth()
+            color = customColors.surfaceVariant,
+            modifier = modifier.fillMaxWidth()
         ) {
             Row(
                 modifier = Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Sol: Tipografik ve Asil Skor
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -92,7 +102,7 @@ fun LazyListScope.statsTabSection(
                         fontFamily = fontFamily,
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
-                        color = AppColors.TextPrimary // Aşırı turuncu yerine tok koyu renk
+                        color = customColors.textPrimary
                     )
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -103,20 +113,19 @@ fun LazyListScope.statsTabSection(
                             Icon(
                                 imageVector = Icons.Rounded.Star,
                                 contentDescription = null,
-                                tint = if (index < starScore.toInt()) AppColors.Gold else AppColors.BorderStrong.copy(alpha = 0.5f),
+                                tint = if (index < starScore.toInt()) customColors.accentAmber else customColors.borderStrong.copy(alpha = 0.5f),
                                 modifier = Modifier.size(14.dp)
                             )
                         }
                     }
                     Text(
-                        text = "$totalReviews değerlendirme",
+                        text = stringResource(Res.string.stats_review_count_format, totalReviews),
                         fontFamily = fontFamily,
                         fontSize = 11.sp,
-                        color = AppColors.TextTertiary
+                        color = customColors.textTertiary
                     )
                 }
 
-                // Sağ: 5'ten 1'e Yıldız Dağılım Barları (Sakin NavySoft)
                 Column(
                     modifier = Modifier.weight(0.62f),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -134,20 +143,20 @@ fun LazyListScope.statsTabSection(
                                 fontFamily = fontFamily,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = AppColors.TextSecondary
+                                color = customColors.textSecondary
                             )
                             TastyProgressBar(
                                 progress = progress,
                                 height = 4.dp,
-                                activeColor = AppColors.NavySoft,
-                                trackColor = AppColors.BorderLight,
+                                activeColor = customColors.navy,
+                                trackColor = customColors.borderLight,
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
                                 text = "$count",
                                 fontFamily = fontFamily,
                                 fontSize = 11.sp,
-                                color = AppColors.TextTertiary,
+                                color = customColors.textTertiary,
                                 modifier = Modifier.width(18.dp)
                             )
                         }
@@ -157,28 +166,26 @@ fun LazyListScope.statsTabSection(
         }
     }
 
-    // 2. Öne Çıkan Özellikler Rozetleri (GourmetOrange'ın parladığı mikro vurgu)
+    // 2. Öne Çıkan Özellikler Rozetleri
     if (stats != null && stats.highlights.isNotEmpty()) {
         item {
-            val highlightUiModels = remember(stats.highlights) {
-                stats.highlights.toHighlightUiModels()
-            }
+            val customColors = LocalCustomColors.current
+            val highlightUiModels = stats.highlights.toHighlightUiModels()
 
             Column(
-                modifier = Modifier
+                modifier = modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Öne Çıkan Özellikler",
+                    text = stringResource(Res.string.stats_highlights_title),
                     fontFamily = fontFamily,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AppColors.TextPrimary
+                    color = customColors.textPrimary
                 )
 
-                // Taşan rozetleri otomatik alt satıra geçiren düzen
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -186,7 +193,7 @@ fun LazyListScope.statsTabSection(
                 ) {
                     highlightUiModels.forEach { badge ->
                         Surface(
-                            color = AppColors.GourmetOrange.copy(alpha = 0.12f),
+                            color = customColors.gourmetOrange.copy(alpha = 0.14f),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Row(
@@ -197,7 +204,7 @@ fun LazyListScope.statsTabSection(
                                 Icon(
                                     imageVector = Icons.Rounded.AutoAwesome,
                                     contentDescription = null,
-                                    tint = AppColors.GourmetOrange,
+                                    tint = customColors.gourmetOrange,
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Text(
@@ -205,7 +212,7 @@ fun LazyListScope.statsTabSection(
                                     fontFamily = fontFamily,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = AppColors.GourmetOrange
+                                    color = customColors.gourmetOrange
                                 )
                             }
                         }
@@ -219,22 +226,23 @@ fun LazyListScope.statsTabSection(
     val criteriaList = stats?.criteriaMetrics?.filter { it.type != ScoreType.OVERALL } ?: emptyList()
     if (criteriaList.isNotEmpty()) {
         item {
+            val customColors = LocalCustomColors.current
             Column(
-                modifier = Modifier
+                modifier = modifier
                     .fillMaxWidth()
                     .padding(vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Kriter Değerlendirmeleri",
+                    text = stringResource(Res.string.stats_criteria_title),
                     fontFamily = fontFamily,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AppColors.TextPrimary
+                    color = customColors.textPrimary
                 )
 
                 criteriaList.forEach { metric ->
-                    val displayName = metric.type.displayName
+                    val displayName = metric.type.displayName()
                     val score = metric.averageScore.toFloat()
 
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -251,28 +259,28 @@ fun LazyListScope.statsTabSection(
                                     text = displayName,
                                     fontFamily = fontFamily,
                                     fontSize = 13.sp,
-                                    color = AppColors.TextPrimary
+                                    color = customColors.textPrimary
                                 )
                                 Text(
-                                    text = "(${metric.count} oy)",
+                                    text = stringResource(Res.string.stats_vote_count_format, metric.count),
                                     fontFamily = fontFamily,
                                     fontSize = 11.sp,
-                                    color = AppColors.TextTertiary
+                                    color = customColors.textTertiary
                                 )
                             }
                             Text(
-                                text = "${metric.averageScore} / 5.0",
+                                text = stringResource(Res.string.stats_score_out_of_five_format, metric.averageScore),
                                 fontFamily = fontFamily,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = AppColors.NavySoft
+                                color = customColors.navy
                             )
                         }
                         TastyProgressBar(
                             progress = (score / 5.0f),
                             height = 4.dp,
-                            activeColor = AppColors.NavySoft,
-                            trackColor = AppColors.BorderLight,
+                            activeColor = customColors.navy,
+                            trackColor = customColors.borderLight,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

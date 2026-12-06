@@ -34,16 +34,7 @@ class RestaurantDetailScreenModel(
     private var collectJob: Job? = null
 
     init {
-        viewModelScope.launch {
-            val sessionValue = userManager.userSession.value
-            val fullName = "${sessionValue?.name} ${sessionValue?.surname}".trim()
-
-            _detailsUiState.update { state ->
-                state.copy(
-                    nameAndSurname = if (!fullName.isEmpty()) fullName else "Kullanıcı"
-                )
-            }
-        }
+        initializeUser()
     }
 
     fun handleIntent(intent: RestaurantDetailIntent) {
@@ -214,6 +205,21 @@ class RestaurantDetailScreenModel(
         }
     }
 
+    private fun initializeUser() {
+        viewModelScope.launch {
+            val sessionValue = userManager.userSession.value
+            val fullName = "${sessionValue?.name} ${sessionValue?.surname}".trim()
+            val userProfile = sessionValue?.profile
+
+            _detailsUiState.update { state ->
+                state.copy(
+                    nameAndSurname = if (!fullName.isEmpty()) fullName else "Kullanıcı",
+                    userProfile = userProfile
+                )
+            }
+        }
+    }
+
     fun loadPlaceData(placeId: String, forceRefresh: Boolean = false) {
         loadPlaceDetails(placeId, forceRefresh)
         loadReviewsForPlace(placeId)
@@ -262,5 +268,6 @@ class RestaurantDetailScreenModel(
         pagingController?.reset()
         _reviewsPagingState.value = TastyPagingState()
         _detailsUiState.value = PlaceDetailsUiState()
+        initializeUser()
     }
 }

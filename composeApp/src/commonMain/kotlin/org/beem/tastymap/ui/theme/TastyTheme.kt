@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 
 // 1. ÖZEL RENK PALETİ TANIMI (Tüm modüllerle uyumlu)
 data class CustomColors(
+    val isDark: Boolean,
     val bottomBackground: Color,
     val navy: Color,
     val navyDark: Color,
@@ -35,16 +36,19 @@ data class CustomColors(
     val textTertiary: Color,
     val borderLight: Color,
     val borderStrong: Color,
+    val dividerOnVariant: Color,
     val green: Color,
     val yellow: Color,
     val red: Color,
     val success: Color,
     val warning: Color,
     val error: Color,
-    val blackWhite: Color
+    val blackWhite: Color,
+    val textBody: Color
 )
 
 val LightCustomColors = CustomColors(
+    isDark = false,
     bottomBackground = AppColors.placeHolderBack,
     navy = AppColors.NavyBlue,
     navyDark = AppColors.NavyDark,
@@ -68,16 +72,19 @@ val LightCustomColors = CustomColors(
     textTertiary = AppColors.TextTertiary,
     borderLight = AppColors.BorderLight,
     borderStrong = AppColors.BorderStrong,
+    dividerOnVariant = AppColors.BorderStrong.copy(alpha = 0.45f),
     green = AppColors.passwordGreen,
     yellow = AppColors.passwordYellow,
     red = AppColors.passwordRed,
     success = AppColors.SuccessGreen,
     warning = AppColors.WarningYellow,
     error = AppColors.ErrorRed,
-    blackWhite = Color.Black
+    blackWhite = Color.Black,
+    textBody = AppColors.TextBody,
 )
 
 val DarkCustomColors = CustomColors(
+    isDark = true,
     bottomBackground = Color(0xFF0F172A),
     navy = Color(0xFF82A0FF),
     navyDark = Color(0xFF000F45),
@@ -100,6 +107,7 @@ val DarkCustomColors = CustomColors(
     textSecondary = Color(0xFF94A3B8),
     textTertiary = Color(0xFF64748B),
     borderLight = Color(0xFF334155),
+    dividerOnVariant = Color(0xFF475569).copy(alpha = 0.70f),
     borderStrong = Color(0xFF475569),
     green = AppColors.passwordGreen,
     yellow = AppColors.passwordYellow,
@@ -107,7 +115,8 @@ val DarkCustomColors = CustomColors(
     success = AppColors.SuccessGreen,
     warning = AppColors.WarningYellow,
     error = AppColors.ErrorRed,
-    blackWhite = Color.White
+    blackWhite = Color.White,
+    textBody = Color(0xFFCBD5E1)
 )
 
 val LocalCustomColors = staticCompositionLocalOf { LightCustomColors }

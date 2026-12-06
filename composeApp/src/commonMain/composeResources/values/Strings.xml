@@ -600,4 +600,108 @@
     <string name="add_comment_placeholder">Yorum ekle...</string>
     <string name="replying_to_label">Yanıtlanıyor: %1$s</string>
     <string name="cancel_reply_content_desc">Yanıtlamayı İptal Et</string>
+
+    <!-- Map BottomSheet -->
+    <string name="status_open">Açık</string>
+    <string name="status_closed">Kapalı</string>
+    <string name="closing_time_format">Kapanış saati: %1$s</string>
+    <string name="action_directions">Yol tarifi</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_saved">Kaydedildi</string>
+    <string name="action_close">Kapat</string>
+
+    <string name="tab_overview">Genel Bakış</string>
+    <string name="tab_reviews">Yorumlar</string>
+    <string name="tab_stats">İstatistikler</string>
+    <string name="tab_hours">Çalışma Saatleri</string>
+    <string name="tab_menu">Öne Çıkanlar</string>
+
+    <string name="ai_summary_title">Misafir izlenimleri</string>
+    <string name="action_show_more">Devamı</string>
+    <string name="action_show_less">Daha az</string>
+
+    <string name="opening_hours_title">Çalışma Saatleri</string>
+    <string name="status_hours_info">Saat bilgisi</string>
+    <string name="status_hours_unspecified">Çalışma saati belirtilmemiş</string>
+    <string name="opening_time_format">Açılış saati: %1$s</string>
+    <string name="hours_hide_weekly">Haftalık programı gizle</string>
+    <string name="hours_show_all">Tüm haftalık saatleri gör</string>
+    <string name="action_collapse">Daralt</string>
+    <string name="action_expand">Genişlet</string>
+    <string name="featured_reviews_title">Öne Çıkan Yorumlar</string>
+    <string name="action_see_all">Tümünü gör</string>
+    <string name="about_title">Hakkında</string>
+    <string name="about_label_address">Adres</string>
+    <string name="about_label_category">Mutfak / Kategori</string>
+    <string name="about_label_phone">Telefon</string>
+    <string name="about_label_website">Web Sitesi</string>
+    <string name="user_info_load_failed">Kullanıcı bilgisi yüklenemedi</string>
+    <string name="action_retry">Tekrar Dene</string>
+    <string name="your_review_title">Senin değerlendirmen</string>
+
+    <string name="day_monday">Pazartesi</string>
+    <string name="day_tuesday">Salı</string>
+    <string name="day_wednesday">Çarşamba</string>
+    <string name="day_thursday">Perşembe</string>
+    <string name="day_friday">Cuma</string>
+    <string name="day_saturday">Cumartesi</string>
+    <string name="day_sunday">Pazar</string>
+
+    <string name="hours_open_24">24 Saat Açık</string>
+    <string name="hours_closed_all_day">Tüm gün kapalı</string>
+
+    <string name="score_type_overall">Genel Değerlendirme</string>
+    <string name="score_type_taste">Lezzet</string>
+    <string name="score_type_waiting_time">Hız / Bekleme Süresi</string>
+    <string name="score_type_service">Servis Kalitesi</string>
+    <string name="score_type_hospitality">Misafirperverlik</string>
+    <string name="score_type_price_performance">Fiyat / Performans</string>
+    <string name="score_type_cleanliness">Temizlik &amp; Hijyen</string>
+    <string name="score_type_location">Konum &amp; Ulaşım</string>
+    <string name="score_type_interior_design">Mekan &amp; Atmosfer</string>
+
+
+    <string name="business_status_operational">Açık</string>
+    <string name="business_status_closed_temporarily">Geçici Olarak Kapalı</string>
+    <string name="business_status_closed_permanently">Kalıcı Olarak Kapalı</string>
+    <string name="business_status_unknown">Bilinmiyor</string>
+
+    <string name="highlight_trending_suffix">Öne Çıkıyor</string>
+
+    <string name="stats_empty_title">Henüz İstatistik Oluşmadı</string>
+    <string name="stats_empty_description">Bu mekan için ilk değerlendirmeyi yaparak topluluk istatistiklerini başlatabilirsin!</string>
+    <string name="stats_review_count_format">%1$d değerlendirme</string>
+    <string name="stats_highlights_title">Öne Çıkan Özellikler</string>
+    <string name="stats_criteria_title">Kriter Değerlendirmeleri</string>
+    <string name="stats_vote_count_format">(%1$d oy)</string>
+    <string name="stats_score_out_of_five_format">%1$s / 5.0</string>
+
+    <string name="anonymous_user">Anonim Gurme</string>
+    <string name="action_edit">Düzenle</string>
+
+    <string name="current_user_fallback">Sen</string>
+    <string name="quick_review_prompt_title">Puan veya yorum ekle</string>
+
+    <string name="review_sheet_edit_title">Değerlendirmeni Düzenle</string>
+    <string name="review_sheet_edit_subtitle">%1$s için deneyimini güncelle veya sil</string>
+    <string name="review_sheet_create_subtitle">Deneyimini puanla ve değerlendir</string>
+    <string name="review_criteria_optional_title">Detaylı Kriterler (İsteğe Bağlı)</string>
+    <string name="review_criteria_show_less">Daha az kriter göster</string>
+    <string name="review_criteria_show_more">Diğer kriterleri ekle (Temizlik, Hız vb.)</string>
+    <string name="review_comment_placeholder">Mekan hakkındaki deneyimini ve gurme notlarını paylaş...</string>
+    <string name="review_delete_dialog_title">Yorumu Sil?</string>
+    <string name="review_delete_dialog_message">Bu mekana yaptığın değerlendirme ve verdiğin puanlar kalıcı olarak silinecektir.</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_cancel">Vazgeç</string>
+    <string name="action_update">Güncelle</string>
+    <string name="action_submit_review">Değerlendirmeyi Tamamla</string>
+
+    <string name="rating_desc_unforgettable">Unutulmaz bir lezzet!</string>
+    <string name="rating_desc_very_delicious">Çok lezzetli</string>
+    <string name="rating_desc_pretty_good">Gayet iyi</string>
+    <string name="rating_desc_could_be_better">Daha iyi olabilirdi</string>
+    <string name="rating_desc_below_expectation">Beklentimi karşılamadı</string>
+    <string name="rating_desc_very_bad">Çok kötü</string>
+    <string name="rating_desc_prompt">Lezzetini değerlendir (Kaydır veya Dokun)</string>
+
 </resources>

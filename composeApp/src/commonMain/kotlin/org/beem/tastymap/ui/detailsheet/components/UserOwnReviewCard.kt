@@ -1,6 +1,8 @@
-package org.beem.tastymap.ui.detailsheet
+package org.beem.tastymap.ui.detailsheet.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,114 +11,120 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.beem.tastymap.core.util.toFormatTimestamp
 import org.beem.tastymap.place.model.review.UserReviewSummaryDto
+import org.beem.tastymap.ui.components.TastyCutleryRatingBar
+import org.beem.tastymap.ui.components.TastyRatingBar
+import org.beem.tastymap.ui.components.TastyUserAvatar
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
+import org.jetbrains.compose.resources.stringResource
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.action_edit
+import tastymap.composeapp.generated.resources.anonymous_user
 
 @Composable
 fun UserOwnReviewCard(
+    userProfile: String? = null,
     review: UserReviewSummaryDto,
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val customColors = LocalCustomColors.current
     val fontFamily = getAppFontFamily()
+    val createdAt = review.createdAt.toFormatTimestamp()
+    val displayUserName = review.userName.ifBlank { stringResource(Res.string.anonymous_user) }
 
-    Card(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = customColors.surfaceVariant.copy(alpha = 0.65f)
-        ),
-        border = BorderStroke(1.dp, customColors.borderLight),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                TastyUserAvatar(
+                    name = review.userName,
+                    imageUrl = userProfile
+                )
+                Column(
+                    verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "Senin Değerlendirmen",
+                        text = displayUserName,
                         fontFamily = fontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = customColors.textPrimary
+                        fontSize = 14.sp,
+                        lineHeight = 16.sp,
+                        color = customColors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-
-                    Surface(
-                        color = customColors.surface,
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, customColors.borderLight)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Star,
-                                contentDescription = null,
-                                tint = customColors.accentAmber,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = "${review.rating}",
-                                fontFamily = fontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                color = customColors.textPrimary
-                            )
-                        }
-                    }
+                    Text(
+                        text = createdAt,
+                        fontFamily = fontFamily,
+                        fontSize = 11.sp,
+                        lineHeight = 13.sp,
+                        color = customColors.textTertiary,
+                        maxLines = 1
+                    )
                 }
-
-                Surface(
-                    onClick = onEditClick,
-                    shape = CircleShape,
-                    color = customColors.surface,
-                    border = BorderStroke(1.dp, customColors.borderLight),
-                    modifier = Modifier
-                        .size(32.dp)
-                        .pointerHoverIcon(PointerIcon.Hand)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Edit,
-                            contentDescription = "Düzenle",
-                            tint = customColors.textPrimary,
-                            modifier = Modifier.size(15.dp)
-                        )
-                    }
+            }
+            Surface(
+                onClick = onEditClick,
+                shape = CircleShape,
+                color = customColors.surface,
+                modifier = Modifier
+                    .size(32.dp)
+                    .pointerHoverIcon(PointerIcon.Hand)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = stringResource(Res.string.action_edit),
+                        tint = customColors.textPrimary,
+                        modifier = Modifier.size(15.dp)
+                    )
                 }
             }
 
-            review.text?.takeIf { it.isNotBlank() }?.let { reviewText ->
-                Text(
-                    text = reviewText,
-                    fontFamily = fontFamily,
-                    fontSize = 13.sp,
-                    color = customColors.textSecondary,
-                    lineHeight = 19.sp
-                )
-            }
         }
+
+        TastyCutleryRatingBar(
+            rating = review.rating,
+            iconSize = 18.dp,
+            iconSpacing = 4.dp,
+            filledColor = customColors.accentAmber,
+            emptyColor = customColors.borderStrong.copy(alpha = 0.5f)
+        )
+
+        review.text?.takeIf { it.isNotBlank() }?.let { reviewText ->
+            Text(
+                text = reviewText,
+                fontFamily = fontFamily,
+                fontSize = 13.sp,
+                color = customColors.textBody,
+                lineHeight = 19.sp,
+                maxLines = 4
+            )
+        }
+        ReviewRatingChips(
+            subScores = review.scores
+        )
     }
 }

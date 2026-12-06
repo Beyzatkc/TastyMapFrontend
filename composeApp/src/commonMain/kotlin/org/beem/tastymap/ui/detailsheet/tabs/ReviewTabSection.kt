@@ -2,15 +2,18 @@ package org.beem.tastymap.ui.detailsheet.tabs
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -23,49 +26,119 @@ import androidx.compose.ui.unit.sp
 import org.beem.tastymap.core.paging.TastyPagingState
 import org.beem.tastymap.place.model.review.ReviewItem
 import org.beem.tastymap.place.state.RestaurantDetailIntent
+import org.beem.tastymap.ui.detailsheet.components.QuickReviewCard
 import org.beem.tastymap.ui.detailsheet.components.ReviewItemCard
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.detailsheet.components.UserOwnReviewCard
+import org.beem.tastymap.ui.detailsheet.model.UserReviewPromptState
+import org.beem.tastymap.ui.theme.LocalCustomColors
 
 fun LazyListScope.reviewsTabSection(
+    modifier: Modifier = Modifier,
     pagingState: TastyPagingState<ReviewItem>,
+    reviewPromptState: UserReviewPromptState,
     fontFamily: FontFamily,
     onIntent: (RestaurantDetailIntent) -> Unit
 ) {
-    // 1. Değerlendirmeler Başlığı & Sayaç
+    val currentUserName = reviewPromptState.quickReviewUserName.trim()
+    val ownReviewId = reviewPromptState.userOwnReview?.reviewId
+
+    val safetyList = pagingState.items
+        .distinctBy { it.id }
+        .filterNot { review ->
+            val matchesOwnId = ownReviewId != null && review.id == ownReviewId
+            val matchesOwnName = reviewPromptState.userOwnReview != null &&
+                    currentUserName.isNotEmpty() &&
+                    review.name.equals(currentUserName, ignoreCase = true)
+            matchesOwnId || matchesOwnName
+        }
     item {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Değerlendirmeler & Yorumlar",
-                fontFamily = fontFamily,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = AppColors.TextPrimary
-            )
-            if (pagingState.items.isNotEmpty()) {
-                Surface(
-                    color = AppColors.SurfaceVariant,
-                    shape = RoundedCornerShape(12.dp)
+        val customColors = LocalCustomColors.current
+        when {
+            reviewPromptState.isLoading -> {
+                Box(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .height(90.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = customColors.gourmetOrange,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+            reviewPromptState.hasError -> {
+                Row(
+                    modifier = modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${pagingState.items.size} Yorum",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        text = "Kullanıcı bilgisi yüklenemedi",
                         fontFamily = fontFamily,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = AppColors.NavyBlue
+                        fontWeight = FontWeight.Medium,
+                        color = customColors.textSecondary,
+                        fontSize = 13.sp
+                    )
+                    Surface(
+                        onClick = { onIntent(RestaurantDetailIntent.RetryDetails) },
+                        shape = RoundedCornerShape(50),
+                        color = customColors.surfaceVariant
+                    ) {
+                        Text(
+                            text = "Tekrar Dene",
+                            fontFamily = fontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp,
+                            color = customColors.textPrimary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+            reviewPromptState.userOwnReview != null -> {
+                val myReview = reviewPromptState.userOwnReview
+                UserOwnReviewCard(
+                    modifier = Modifier.padding(14.dp),
+                    userProfile = reviewPromptState.quickReviewAvatarUrl,
+                    review = myReview,
+                    onEditClick = { onIntent(RestaurantDetailIntent.OpenAddReview(myReview.rating)) }
+                )
+                Spacer(
+                    modifier = Modifier.height(16.dp)
+                )
+                HorizontalDivider(
+                    thickness = 0.8.dp,
+                    color = customColors.borderLight.copy(alpha = 0.65f)
+                )
+            }
+            else -> {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    QuickReviewCard(
+                        modifier = Modifier.padding(14.dp),
+                        userName = reviewPromptState.quickReviewUserName,
+                        userAvatarUrl = reviewPromptState.quickReviewAvatarUrl,
+                        score = reviewPromptState.quickReviewScore,
+                        onScoreChange = { onIntent(RestaurantDetailIntent.QuickScoreChanged(it)) },
+                        onScoreSelected = { finalScore ->
+                            onIntent(RestaurantDetailIntent.OpenAddReview(finalScore))
+                        }
+                    )
+                    HorizontalDivider(
+                        thickness = 0.8.dp,
+                        color = customColors.borderLight.copy(alpha = 0.65f)
                     )
                 }
             }
         }
     }
 
-    // 2. Boş Durum
-    if (pagingState.items.isEmpty() && !pagingState.isLoading) {
+    if (safetyList.isEmpty() && !pagingState.isLoading) {
         item {
+            val customColors = LocalCustomColors.current
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -75,28 +148,42 @@ fun LazyListScope.reviewsTabSection(
                 Text(
                     text = "Henüz bir değerlendirme bulunmuyor. İlk yorumu sen yap!",
                     fontFamily = fontFamily,
-                    color = AppColors.TextTertiary,
+                    color = customColors.textTertiary,
                     fontSize = 14.sp
                 )
             }
         }
     } else {
         itemsIndexed(
-            items = pagingState.items,
-            key = { _, review -> review.id }
+            items = safetyList,
+            key = { index, review ->
+                review.id.toString().ifBlank { "fallback_$index" }
+            }
         ) { index, review ->
-            if (index >= pagingState.items.size - 2 && !pagingState.isLoading && !pagingState.isEndReached) {
-                LaunchedEffect(pagingState.items.size) {
+            val customColors = LocalCustomColors.current
+
+            if (index >= safetyList.size - 2 && !pagingState.isLoading && !pagingState.isEndReached) {
+                LaunchedEffect(safetyList.size) {
                     onIntent(RestaurantDetailIntent.LoadNextReviews)
                 }
             }
-            ReviewItemCard(review = review)
+
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                ReviewItemCard(review = review)
+
+                if (index < safetyList.lastIndex) {
+                    HorizontalDivider(
+                        thickness = 0.8.dp,
+                        color = customColors.borderLight.copy(alpha = 0.65f)
+                    )
+                }
+            }
         }
     }
 
-    // 4. Sayfalama / Yükleme Animasyonu
     if (pagingState.isLoading) {
         item {
+            val customColors = LocalCustomColors.current
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -104,7 +191,7 @@ fun LazyListScope.reviewsTabSection(
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
-                    color = AppColors.GourmetOrange,
+                    color = customColors.gourmetOrange,
                     strokeWidth = 3.dp,
                     modifier = Modifier.size(28.dp)
                 )
