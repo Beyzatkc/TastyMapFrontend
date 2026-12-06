@@ -91,6 +91,8 @@ data class OverviewReviewSnippet(
 
 fun LazyListScope.overviewTabSection(
     details: PlaceDetailsResult?,
+    aiSummary: String? = null,
+    isAiSummaryLoading: Boolean = false,
     address: String?,
     category: String?,
     phoneNumber: String? = null,
@@ -102,11 +104,28 @@ fun LazyListScope.overviewTabSection(
     onSeeAllReviewsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    item(key = "ai_summary") {
-        AiSummary(
-            summary = "Ziyaretçiler özellikle odun ateşinde pişen etli ekmeğin hamur inceliğini ve servis hızını övüyor. Hafta sonu akşam saatlerinde yoğunluk yaşanabiliyor.",
-            modifier = modifier
-        )
+    if (isAiSummaryLoading) {
+        item(key = "ai_summary_loading") {
+            Box(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .height(72.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    color = LocalCustomColors.current.gourmetOrange,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+    } else if (!aiSummary.isNullOrBlank()) {
+        item(key = "ai_summary") {
+            AiSummary(
+                summary = aiSummary,
+                modifier = modifier
+            )
+        }
     }
 
     item(key = "overview_hours") {

@@ -274,56 +274,6 @@ fun TastyDetailSheetContent(
                                     )
                                 }
 
-                                item {
-                                    when {
-                                        detailsUiState.isLoading && detailsUiState.details == null -> {
-                                            Box(
-                                                modifier = Modifier.fillMaxWidth().height(90.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                CircularProgressIndicator(
-                                                    color = customColors.gourmetOrange,
-                                                    strokeWidth = 2.dp,
-                                                    modifier = Modifier.size(24.dp)
-                                                )
-                                            }
-                                        }
-
-                                        detailsUiState.errorMessage != null && detailsUiState.details == null -> {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(
-                                                    text = "Kullanıcı bilgisi yüklenemedi",
-                                                    fontFamily = fontFamily,
-                                                    fontWeight = FontWeight.Medium,
-                                                    color = customColors.textSecondary,
-                                                    fontSize = 13.sp
-                                                )
-                                                Surface(
-                                                    onClick = { onIntent(RestaurantDetailIntent.RetryDetails) },
-                                                    shape = RoundedCornerShape(50),
-                                                    color = customColors.surfaceVariant
-                                                ) {
-                                                    Text(
-                                                        text = "Tekrar Dene",
-                                                        fontFamily = fontFamily,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        fontSize = 12.sp,
-                                                        color = customColors.textPrimary,
-                                                        modifier = Modifier.padding(
-                                                            horizontal = 12.dp,
-                                                            vertical = 6.dp
-                                                        )
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
                                 stickyHeader {
                                     TastyDetailTabBar(
                                         modifier = Modifier.background(customColors.surface),
@@ -337,6 +287,8 @@ fun TastyDetailSheetContent(
                                     DetailTabType.OVERVIEW -> {
                                         overviewTabSection(
                                             details = detailsUiState.details,
+                                            aiSummary = detailsUiState.aiSummaryText,
+                                            isAiSummaryLoading = detailsUiState.isAiSummaryLoading,
                                             address = detailsUiState.details?.formattedAddress ?: restaurant.address,
                                             category = restaurant.category,
                                             phoneNumber = detailsUiState.details?.formattedPhoneNumber,
