@@ -25,6 +25,7 @@ actual fun TastyDetailSheet(
     LaunchedEffect(restaurant.id) {
         detailScreenModel.loadPlaceData(restaurant.id)
     }
+
     LaunchedEffect(restaurant.id, detailsUiState.aiSummaryError) {
         detailsUiState.aiSummaryError?.let { errorMsg ->
             ToastManager.show( errorMsg)
@@ -36,6 +37,7 @@ actual fun TastyDetailSheet(
             when (event) {
                 RestaurantDetailEvent.StartDirections -> latestOnDirectionsClick()
                 RestaurantDetailEvent.DismissMainSheet -> latestOnDismiss()
+                is RestaurantDetailEvent.ShowToast -> ToastManager.show(event.message)
             }
         }
     }

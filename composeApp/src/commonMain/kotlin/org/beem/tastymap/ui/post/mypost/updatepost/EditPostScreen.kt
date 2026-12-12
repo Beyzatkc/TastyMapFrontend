@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -36,6 +37,7 @@ import org.beem.tastymap.data.model.post.PostResponse
 import org.beem.tastymap.data.model.post.PostUpdateRequest
 import org.beem.tastymap.ui.components.TastyButton
 import org.beem.tastymap.ui.components.TastyTextField
+import org.beem.tastymap.ui.components.VisitRatingBadges
 import org.beem.tastymap.ui.components.responsiveContentWidth
 import org.beem.tastymap.ui.theme.CustomColors
 import org.beem.tastymap.ui.theme.LocalCustomColors
@@ -344,7 +346,6 @@ fun EditPostScreen(
         }
     }
 }
-
 @Composable
 private fun ReadOnlyPlaceCard(
     post: PostResponse,
@@ -357,7 +358,9 @@ private fun ReadOnlyPlaceCard(
         border = BorderStroke(1.dp, customColors.borderLight)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -385,7 +388,8 @@ private fun ReadOnlyPlaceCard(
                     text = post.placeName.orEmpty(),
                     style = MaterialTheme.typography.titleMedium,
                     color = customColors.textPrimary,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 val locationText = listOfNotNull(post.district, post.city)
@@ -397,32 +401,17 @@ private fun ReadOnlyPlaceCard(
                         text = locationText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = customColors.textSecondary,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-            }
 
-            post.averagePoint.let { point ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(customColors.gourmetOrange.copy(alpha = 0.12f))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Star,
-                        contentDescription = null,
-                        tint = customColors.gourmetOrange,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = point.toString(),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = customColors.gourmetOrange
-                    )
-                }
+                VisitRatingBadges(
+                    tastyMapRating = post.tastyMapRating,
+                    googleRating = post.googleRating,
+                    customColors = customColors,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
         }
     }
