@@ -5,8 +5,8 @@ sealed interface ActiveRouteState {
     data object Loading : ActiveRouteState
     data class Active(
         val placeId: String,
-        val distance: String,
-        val duration: String,
+        val distanceMeters: Double,
+        val durationSeconds: Double,
         val targetLat: Double,
         val targetLng: Double
     ) : ActiveRouteState

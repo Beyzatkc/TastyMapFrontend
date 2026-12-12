@@ -7,8 +7,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material3.*
@@ -32,6 +34,7 @@ import org.beem.tastymap.ui.components.GoogleRatingBar
 import org.beem.tastymap.ui.components.TastyCutleryRatingBar
 import org.beem.tastymap.ui.components.TastyDot
 import org.beem.tastymap.ui.components.TastyRatingBar
+import org.beem.tastymap.ui.detailsheet.components.PlaceActionButtonsRow
 import org.beem.tastymap.ui.detailsheet.components.TastyAiSummaryCard
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
@@ -41,6 +44,8 @@ import tastymap.composeapp.generated.resources.action_close
 import tastymap.composeapp.generated.resources.action_directions
 import tastymap.composeapp.generated.resources.action_save
 import tastymap.composeapp.generated.resources.action_saved
+import tastymap.composeapp.generated.resources.action_went
+import tastymap.composeapp.generated.resources.action_went_active
 import tastymap.composeapp.generated.resources.closing_time_format
 import tastymap.composeapp.generated.resources.status_closed
 import tastymap.composeapp.generated.resources.status_open
@@ -53,6 +58,9 @@ fun RestaurantHeaderDetails(
     isOpen: Boolean = false,
     closingTime: String? = null,
     isSaved: Boolean = false,
+    isVisited: Boolean = false,
+    isTogglingVisited: Boolean = false,
+    onVisitedClick: () -> Unit,
     onDirectionsClick: () -> Unit = {}
 ) {
     val customColors = LocalCustomColors.current
@@ -71,6 +79,13 @@ fun RestaurantHeaderDetails(
 
     val saveIconColor by animateColorAsState(
         if (isSaved) customColors.gourmetOrange else customColors.textBody
+    )
+
+    val visitedBgColor by animateColorAsState(
+        targetValue = if (isVisited) customColors.accentEmerald.copy(alpha = 0.14f) else customColors.surfaceVariant
+    )
+    val visitedContentColor by animateColorAsState(
+        targetValue = if (isVisited) customColors.accentEmerald else customColors.textPrimary
     )
 
     Column(
@@ -184,41 +199,12 @@ fun RestaurantHeaderDetails(
                 }
             }
         }
-
-        val directionsLabel = stringResource(Res.string.action_directions)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                onClick = onDirectionsClick,
-                shape = CircleShape,
-                color = customColors.gourmetOrange,
-                modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Directions,
-                        contentDescription = directionsLabel,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = directionsLabel,
-                        fontFamily = fontFamily,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White
-                    )
-                }
-            }
-        }
+        PlaceActionButtonsRow(
+            isVisited = isVisited,
+            isTogglingVisited = isTogglingVisited,
+            onDirectionsClick = onDirectionsClick,
+            onVisitedClick = onVisitedClick,
+        )
     }
 }
 

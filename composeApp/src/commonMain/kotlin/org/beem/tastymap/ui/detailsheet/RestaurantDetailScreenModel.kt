@@ -1,22 +1,28 @@
-package org.beem.tastymap.place
+package org.beem.tastymap.ui.detailsheet
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.beem.tastymap.core.local.UserManager
 import org.beem.tastymap.core.network.ResultWrapper
 import org.beem.tastymap.core.paging.TastyPagingController
 import org.beem.tastymap.core.paging.TastyPagingState
+import org.beem.tastymap.core.util.PlaceOpenStatus
+import org.beem.tastymap.core.util.calculateTodayStatus
 import org.beem.tastymap.place.model.review.ReviewItem
 import org.beem.tastymap.place.repository.PlaceRepository
 import org.beem.tastymap.place.state.PlaceDetailsUiState
 import org.beem.tastymap.place.state.RestaurantDetailIntent
 import org.beem.tastymap.place.util.RatingCalculator
+import kotlin.time.Duration.Companion.milliseconds
 
 class RestaurantDetailScreenModel(
     private val repository: PlaceRepository,
@@ -28,6 +34,9 @@ class RestaurantDetailScreenModel(
 
     private val _detailsUiState = MutableStateFlow(PlaceDetailsUiState())
     val detailsUiState: StateFlow<PlaceDetailsUiState> = _detailsUiState.asStateFlow()
+
+    private val _event = Channel<RestaurantDetailEvent>(Channel.BUFFERED)
+    val event = _event.receiveAsFlow()
 
     private var currentPlaceId: String? = null
     private var pagingController: TastyPagingController<ReviewItem, Long>? = null
@@ -60,6 +69,7 @@ class RestaurantDetailScreenModel(
             }
             is RestaurantDetailIntent.DismissMainSheet -> {
                 resetState()
+                _event.trySend(RestaurantDetailEvent.DismissMainSheet)
             }
 
             // 1. OLUŞTURULDU
@@ -169,8 +179,11 @@ class RestaurantDetailScreenModel(
                 loadMoreReviews()
             }
             RestaurantDetailIntent.StartDirections -> {
-
+                resetState()
+                _event.trySend(RestaurantDetailEvent.StartDirections)
             }
+
+            RestaurantDetailIntent.ToggleVisited -> toggleVisitedClick()
         }
     }
 
@@ -195,13 +208,19 @@ class RestaurantDetailScreenModel(
                     }
                 }
                 is ResultWrapper.Success -> {
+                    val (resolvedIsOpen, resolvedClosingTime) = resolveOpenState(
+                        details.data.openingHours?.weekdayText
+                    )
                     _detailsUiState.update {
                         it.copy(
                             isLoading = false,
                             errorMessage = null,
-                            details = details.data
+                            details = details.data,
+                            isOpen = resolvedIsOpen,
+                            closingTime = resolvedClosingTime
                         )
                     }
+                    loadReviewsForPlace(placeId)
                 }
             }
         }
@@ -255,7 +274,6 @@ class RestaurantDetailScreenModel(
 
     fun loadPlaceData(placeId: String, forceRefresh: Boolean = false) {
         loadPlaceDetails(placeId, forceRefresh)
-        loadReviewsForPlace(placeId)
         loadAiSummary(placeId)
     }
 
@@ -276,6 +294,7 @@ class RestaurantDetailScreenModel(
                     is ResultWrapper.Success -> {
                         response.data.data?.reviewList.orEmpty()
                     }
+
                     is ResultWrapper.Error -> {
                         println("ScreenModel Paging Hatalı Yanıt: ${response.message}")
                         throw Exception(response.message)
@@ -294,6 +313,53 @@ class RestaurantDetailScreenModel(
 
     fun loadMoreReviews() {
         pagingController?.loadNextPage()
+    }
+
+    private fun resolveOpenState(weekdayText: List<String>?): Pair<Boolean, String?> {
+        val hoursList = weekdayText.orEmpty()
+        if (hoursList.isEmpty()) return false to null
+
+        val (status, todayHoursText) = hoursList.calculateTodayStatus()
+        val isOpen = status == PlaceOpenStatus.OPEN
+
+        val closingTime = if (isOpen && !todayHoursText.isNullOrBlank()) {
+            val lower = todayHoursText.lowercase()
+            val isOpen24Hours = lower.contains("24 saat açık") || lower.contains("open 24 hours")
+            if (isOpen24Hours) {
+                null // İstersen burada ayrı bir bayrak/metin de yönetebilirsin
+            } else {
+                todayHoursText
+                    .split('-', '–', '—')
+                    .map { it.trim() }
+                    .getOrNull(1)
+                    ?.takeIf { it.isNotBlank() }
+            }
+        } else {
+            null
+        }
+
+        return isOpen to closingTime
+    }
+
+    private fun toggleVisitedClick() {
+        // Test Amaçlı Yazılmıştır
+        viewModelScope.launch {
+            _detailsUiState.update { state ->
+                state.copy(
+                    isTogglingVisited = true // bu toggling sadece bir butonun yükleniyor statedir
+                )
+            }
+            //toggle clicked function and api calling
+            //buradaki delay tamamen keyfi koyulmuştur
+            delay(2000.milliseconds)
+            _detailsUiState.update { state ->
+                state.copy(
+                    isTogglingVisited = false,
+                    isVisited = !state.isVisited // api dan dönen güncel durumda buraya verilebilir ben burada
+                    // mevcut durumun değilini aldım test amaçlı
+                )
+            }
+        }
     }
 
     fun resetState() {

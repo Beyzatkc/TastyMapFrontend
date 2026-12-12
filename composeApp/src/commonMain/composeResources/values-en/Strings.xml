@@ -784,4 +784,21 @@
 
     <string name="share_profile_title">Share Profile</string>
     <string name="share_profile_message">Check out @%1$s\'s profile on TastyMap: %2$s</string>
+
+
+    <string name="action_share">Share</string>
+    <string name="action_went">Went</string>
+    <string name="action_went_active">Visited</string>
+
+    <string name="route_calculating">Calculating the best route...</string>
+    <string name="route_fastest_selected">Fastest route selected</string>
+    <string name="action_close_route">Close Route</string>
+
+
+    <string name="route_duration_min">%1$d min</string>
+    <string name="route_duration_hour">%1$d hr</string>
+    <string name="route_duration_hour_min">%1$d hr %2$d min</string>
+    <string name="route_distance_m">%1$d m</string>
+    <string name="route_distance_km">%1$s km</string>
+
 </resources>

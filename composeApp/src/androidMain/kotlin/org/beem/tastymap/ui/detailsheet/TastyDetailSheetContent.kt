@@ -41,6 +41,10 @@ import org.beem.tastymap.ui.detailsheet.model.UserReviewPromptState
 import org.beem.tastymap.ui.detailsheet.tabs.*
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
+import org.jetbrains.compose.resources.stringResource
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.action_retry
+import tastymap.composeapp.generated.resources.user_info_load_failed
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,153 +58,151 @@ fun TastyDetailSheetContent(
 ) {
     val customColors = LocalCustomColors.current
     val density = LocalDensity.current
-    val configuration = LocalConfiguration.current
     val coroutineScope = rememberCoroutineScope()
 
-    val screenHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val containerHeightPx = constraints.maxHeight.toFloat()
+        val peekHeightPx = with(density) { 124.dp.toPx() }
+        val peekOffset = (containerHeightPx - peekHeightPx).coerceAtLeast(0f)
+        val halfOffset = containerHeightPx * 0.52f
+        val expandedOffset = with(density) { 38.dp.toPx() }
 
-    // --- KADEMELER ---
-    val peekHeightPx = with(density) { 128.dp.toPx() }
-    val peekOffset = screenHeightPx - peekHeightPx
-    val halfOffset = screenHeightPx * 0.52f
-    val expandedOffset = with(density) { 38.dp.toPx() }
+        val offsetY = remember { Animatable(containerHeightPx) }
 
-    val offsetY = remember { Animatable(screenHeightPx) }
-
-    val snapAnimationSpec = spring<Float>(
-        dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = Spring.StiffnessMedium
-    )
-
-    LaunchedEffect(restaurant.id, screenHeightPx) {
-        offsetY.animateTo(halfOffset, animationSpec = tween(320))
-    }
-
-    LaunchedEffect(collapseToPeekTrigger) {
-        if (collapseToPeekTrigger > 0 && offsetY.value < peekOffset) {
-            offsetY.animateTo(peekOffset, animationSpec = tween(250))
-        }
-    }
-
-    var dragStartY by remember { mutableStateOf(halfOffset) }
-
-    fun resolveTargetSnap(currentY: Float, startY: Float): Float {
-        val delta = currentY - startY
-        val threshold = 30f
-
-        return if (delta < -threshold) {
-            if (startY > halfOffset + 30f) halfOffset else expandedOffset
-        } else if (delta > threshold) {
-            if (startY < halfOffset - 30f) halfOffset else peekOffset
-        } else {
-            val midPoint3to2 = (expandedOffset + halfOffset) / 2f
-            val midPoint2to1 = (halfOffset + peekOffset) / 2f
-            when {
-                currentY < midPoint3to2 -> expandedOffset
-                currentY < midPoint2to1 -> halfOffset
-                else -> peekOffset
-            }
-        }
-    }
-
-    val isPeekMode = offsetY.value >= (peekOffset - with(density) { 30.dp.toPx() })
-    val isExpanded = offsetY.value <= (expandedOffset + with(density) { 6.dp.toPx() })
-
-    val listState = rememberLazyListState()
-    val fontFamily = getAppFontFamily()
-    var selectedTab by remember { mutableStateOf(DetailTabType.OVERVIEW) }
-
-    val featuredReviews = remember(pagingState.items) {
-        pagingState.items
-            .filter { !it.content.isNullOrBlank() }
-            .take(3)
-            .map { review ->
-                OverviewReviewSnippet(
-                    id = review.id.toString(),
-                    authorName = review.name,
-                    text = review.content.orEmpty(),
-                    rating = review.rating
-                )
-            }
-    }
-
-    val reviewPromptState = remember(
-        detailsUiState.isLoading,
-        detailsUiState.errorMessage,
-        detailsUiState.details,
-        detailsUiState.nameAndSurname,
-        detailsUiState.userProfile,
-        detailsUiState.quickScore
-    ) {
-        UserReviewPromptState(
-            isLoading = detailsUiState.isLoading && detailsUiState.details == null,
-            hasError = detailsUiState.errorMessage != null && detailsUiState.details == null,
-            userOwnReview = detailsUiState.details?.userReview,
-            quickReviewUserName = detailsUiState.nameAndSurname,
-            quickReviewAvatarUrl = detailsUiState.userProfile,
-            quickReviewScore = detailsUiState.quickScore
+        val snapAnimationSpec = spring<Float>(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium
         )
-    }
 
-    val nestedScrollConnection = remember(screenHeightPx) {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput && available.y < 0 && offsetY.value > expandedOffset) {
-                    val newOffset = (offsetY.value + available.y).coerceAtLeast(expandedOffset)
-                    val consumed = offsetY.value - newOffset
-                    coroutineScope.launch { offsetY.snapTo(newOffset) }
-                    return Offset(0f, -consumed)
-                }
-                return Offset.Zero
-            }
+        LaunchedEffect(restaurant.id, containerHeightPx) {
+            offsetY.animateTo(halfOffset, animationSpec = tween(320))
+        }
 
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource
-            ): Offset {
-                val isListAtTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
-                if (source == NestedScrollSource.UserInput && available.y > 0 && isListAtTop) {
-                    val newOffset = (offsetY.value + available.y).coerceAtMost(peekOffset)
-                    val consumedY = newOffset - offsetY.value
-                    coroutineScope.launch { offsetY.snapTo(newOffset) }
-                    return Offset(0f, consumedY)
-                }
-                return Offset.Zero
-            }
-
-            override suspend fun onPreFling(available: Velocity): Velocity = Velocity.Zero
-
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                if (offsetY.value > expandedOffset && offsetY.value < peekOffset) {
-                    val target = resolveTargetSnap(offsetY.value, expandedOffset)
-                    offsetY.animateTo(target, animationSpec = snapAnimationSpec)
-                    return available
-                }
-                return Velocity.Zero
+        LaunchedEffect(collapseToPeekTrigger) {
+            if (collapseToPeekTrigger > 0 && offsetY.value < peekOffset) {
+                offsetY.animateTo(peekOffset, animationSpec = tween(250))
             }
         }
-    }
-    val sheetDragModifier = Modifier.pointerInput(screenHeightPx) {
-        detectVerticalDragGestures(
-            onDragStart = { dragStartY = offsetY.value },
-            onVerticalDrag = { change, dragAmount ->
-                change.consume()
-                coroutineScope.launch {
-                    val target = (offsetY.value + dragAmount).coerceIn(expandedOffset, peekOffset)
-                    offsetY.snapTo(target)
-                }
-            },
-            onDragEnd = {
-                val target = resolveTargetSnap(offsetY.value, dragStartY)
-                coroutineScope.launch {
-                    offsetY.animateTo(target, animationSpec = snapAnimationSpec)
+
+        var dragStartY by remember { mutableStateOf(halfOffset) }
+
+        fun resolveTargetSnap(currentY: Float, startY: Float): Float {
+            val delta = currentY - startY
+            val threshold = 30f
+
+            return if (delta < -threshold) {
+                if (startY > halfOffset + 30f) halfOffset else expandedOffset
+            } else if (delta > threshold) {
+                if (startY < halfOffset - 30f) halfOffset else peekOffset
+            } else {
+                val midPoint3to2 = (expandedOffset + halfOffset) / 2f
+                val midPoint2to1 = (halfOffset + peekOffset) / 2f
+                when {
+                    currentY < midPoint3to2 -> expandedOffset
+                    currentY < midPoint2to1 -> halfOffset
+                    else -> peekOffset
                 }
             }
-        )
-    }
+        }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+        val isPeekMode = offsetY.value >= (peekOffset - with(density) { 30.dp.toPx() })
+        val isExpanded = offsetY.value <= (expandedOffset + with(density) { 6.dp.toPx() })
+
+        val listState = rememberLazyListState()
+        val fontFamily = getAppFontFamily()
+        var selectedTab by remember { mutableStateOf(DetailTabType.OVERVIEW) }
+
+        val featuredReviews = remember(pagingState.items) {
+            pagingState.items
+                .filter { !it.content.isNullOrBlank() }
+                .take(3)
+                .map { review ->
+                    OverviewReviewSnippet(
+                        id = review.id.toString(),
+                        authorName = review.name,
+                        text = review.content.orEmpty(),
+                        rating = review.rating
+                    )
+                }
+        }
+
+        val reviewPromptState = remember(
+            detailsUiState.isLoading,
+            detailsUiState.errorMessage,
+            detailsUiState.details,
+            detailsUiState.nameAndSurname,
+            detailsUiState.userProfile,
+            detailsUiState.quickScore
+        ) {
+            UserReviewPromptState(
+                isLoading = detailsUiState.isLoading && detailsUiState.details == null,
+                hasError = detailsUiState.errorMessage != null && detailsUiState.details == null,
+                userOwnReview = detailsUiState.details?.userReview,
+                quickReviewUserName = detailsUiState.nameAndSurname,
+                quickReviewAvatarUrl = detailsUiState.userProfile,
+                quickReviewScore = detailsUiState.quickScore
+            )
+        }
+
+        val nestedScrollConnection = remember(containerHeightPx) {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    if (source == NestedScrollSource.UserInput && available.y < 0 && offsetY.value > expandedOffset) {
+                        val newOffset = (offsetY.value + available.y).coerceAtLeast(expandedOffset)
+                        val consumed = offsetY.value - newOffset
+                        coroutineScope.launch { offsetY.snapTo(newOffset) }
+                        return Offset(0f, -consumed)
+                    }
+                    return Offset.Zero
+                }
+
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource
+                ): Offset {
+                    val isListAtTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+                    if (source == NestedScrollSource.UserInput && available.y > 0 && isListAtTop) {
+                        val newOffset = (offsetY.value + available.y).coerceAtMost(peekOffset)
+                        val consumedY = newOffset - offsetY.value
+                        coroutineScope.launch { offsetY.snapTo(newOffset) }
+                        return Offset(0f, consumedY)
+                    }
+                    return Offset.Zero
+                }
+
+                override suspend fun onPreFling(available: Velocity): Velocity = Velocity.Zero
+
+                override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                    if (offsetY.value > expandedOffset && offsetY.value < peekOffset) {
+                        val target = resolveTargetSnap(offsetY.value, expandedOffset)
+                        offsetY.animateTo(target, animationSpec = snapAnimationSpec)
+                        return available
+                    }
+                    return Velocity.Zero
+                }
+            }
+        }
+
+        val sheetDragModifier = Modifier.pointerInput(containerHeightPx) {
+            detectVerticalDragGestures(
+                onDragStart = { dragStartY = offsetY.value },
+                onVerticalDrag = { change, dragAmount ->
+                    change.consume()
+                    coroutineScope.launch {
+                        val target = (offsetY.value + dragAmount).coerceIn(expandedOffset, peekOffset)
+                        offsetY.snapTo(target)
+                    }
+                },
+                onDragEnd = {
+                    val target = resolveTargetSnap(offsetY.value, dragStartY)
+                    coroutineScope.launch {
+                        offsetY.animateTo(target, animationSpec = snapAnimationSpec)
+                    }
+                }
+            )
+        }
+
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -211,30 +213,39 @@ fun TastyDetailSheetContent(
             shadowElevation = 6.dp,
             border = BorderStroke(0.8.dp, customColors.borderLight)
         ) {
+
             Column(modifier = Modifier.fillMaxSize()) {
                 // Drag Handle
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .then(sheetDragModifier),
+                        .then(sheetDragModifier)
+                        .padding(top = 8.dp, bottom = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    BottomSheetDefaults.DragHandle(
-                        color = customColors.borderStrong.copy(alpha = 0.45f)
+                    Box(
+                        modifier = Modifier
+                            .size(width = 36.dp, height = 4.dp)
+                            .background(
+                                color = customColors.borderStrong.copy(alpha = 0.45f),
+                                shape = RoundedCornerShape(50)
+                            )
                     )
                 }
 
                 Crossfade(targetState = isPeekMode, animationSpec = tween(180)) { inPeek ->
                     if (inPeek) {
                         PeekHeaderSection(
+                            modifier = sheetDragModifier,
                             restaurant = restaurant,
                             detailsUiState = detailsUiState,
                             isSaved = false,
+                            isVisited = detailsUiState.isVisited,
+                            isTogglingVisited = detailsUiState.isTogglingVisited,
                             onCloseClick = { onIntent(RestaurantDetailIntent.DismissMainSheet) },
                             onDirectionsClick = { onIntent(RestaurantDetailIntent.StartDirections) },
                             onSaveClick = { },
-                            onShareClick = { }
+                            onVisitedClick = { onIntent(RestaurantDetailIntent.ToggleVisited) }
                         )
                     } else {
                         Column(
@@ -267,10 +278,13 @@ fun TastyDetailSheetContent(
                                         modifier = Modifier.padding(horizontal = 20.dp),
                                         restaurant = restaurant,
                                         detailsUiState = detailsUiState,
-                                        isOpen = true,
-                                        closingTime = "23:00",
+                                        isOpen = detailsUiState.isOpen,
+                                        closingTime = detailsUiState.closingTime,
                                         isSaved = false,
-                                        onDirectionsClick = { onIntent(RestaurantDetailIntent.StartDirections) }
+                                        isVisited = detailsUiState.isVisited,
+                                        isTogglingVisited = detailsUiState.isTogglingVisited,
+                                        onDirectionsClick = { onIntent(RestaurantDetailIntent.StartDirections) },
+                                        onVisitedClick = { onIntent(RestaurantDetailIntent.ToggleVisited) }
                                     )
                                 }
 
@@ -296,7 +310,7 @@ fun TastyDetailSheetContent(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    text = "Kullanıcı bilgisi yüklenemedi",
+                                                    text = stringResource(Res.string.user_info_load_failed),
                                                     fontFamily = fontFamily,
                                                     fontWeight = FontWeight.Medium,
                                                     color = customColors.textSecondary,
@@ -308,7 +322,7 @@ fun TastyDetailSheetContent(
                                                     color = customColors.surfaceVariant
                                                 ) {
                                                     Text(
-                                                        text = "Tekrar Dene",
+                                                        text = stringResource(Res.string.action_retry),
                                                         fontFamily = fontFamily,
                                                         fontWeight = FontWeight.SemiBold,
                                                         fontSize = 12.sp,

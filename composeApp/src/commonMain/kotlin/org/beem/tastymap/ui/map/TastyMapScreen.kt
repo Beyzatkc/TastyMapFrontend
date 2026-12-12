@@ -26,12 +26,24 @@ import org.beem.tastymap.ui.map.components.ActiveRouteBottomCard
 import org.beem.tastymap.ui.map.components.SearchThisAreaChip
 import org.beem.tastymap.ui.map.states.SearchChipState
 import org.beem.tastymap.ui.search.TastySearchOverlay
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.koin.compose.viewmodel.koinViewModel
 
 
+
+private const val LIGHT_MAP_STYLE_URL =
+    "https://api.maptiler.com/maps/019dbfbf-86a2-7d38-869e-bd6ebbcee298/style.json?key=DNr5GYdtJfA7ecaMmrh1"
+private const val DARK_MAP_STYLE_URL =
+    "https://api.maptiler.com/maps/01a26aa1-01bc-70bd-9d90-e066994fedd8/style.json?key=DNr5GYdtJfA7ecaMmrh1"
+
 @Composable
 fun TastyMapScreen() {
-    val myMaps = "https://api.maptiler.com/maps/019dbfbf-86a2-7d38-869e-bd6ebbcee298/style.json?key=DNr5GYdtJfA7ecaMmrh1"
+    val customColors = LocalCustomColors.current
+    val isDarkTheme = customColors.isDark
+
+    val mapUrl = remember(isDarkTheme) {
+        if (isDarkTheme) DARK_MAP_STYLE_URL else LIGHT_MAP_STYLE_URL
+    }
 
     val mapScreenModel: MapScreenModel = koinViewModel<MapScreenModel>()
     val searchScreenModel: SearchScreenModel = koinViewModel<SearchScreenModel>()
@@ -120,7 +132,7 @@ fun TastyMapScreen() {
 
                 TastyMapComponent(
                     modifier = Modifier.fillMaxSize(),
-                    mapUrl = myMaps,
+                    mapUrl = mapUrl,
                     state = mapState,
                     userLocation = uiState.userLocation,
                     onFabClicked = {

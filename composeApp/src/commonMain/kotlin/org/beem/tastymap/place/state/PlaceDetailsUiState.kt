@@ -11,6 +11,12 @@ data class PlaceDetailsUiState(
     val quickScore: Double = 0.0,
     val isAddReviewOpen: Boolean = false,
 
+    val isVisited: Boolean = false,
+    val isTogglingVisited: Boolean = false,
+
+    val isOpen: Boolean = false,
+    val closingTime: String? = null,
+
     val isAiSummaryLoading: Boolean = false,
     val aiSummaryText: String? = null,
     val aiSummaryError: String? = null
