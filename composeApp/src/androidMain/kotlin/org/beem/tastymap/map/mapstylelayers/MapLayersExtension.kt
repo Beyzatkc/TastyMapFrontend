@@ -1,11 +1,11 @@
 package org.beem.tastymap.map.mapstylelayers
 
 import android.content.Context
-import androidx.compose.ui.graphics.toColorLong
 import org.beem.tastymap.R
 import org.beem.tastymap.map.MapLayerConstants
 import org.beem.tastymap.map.createMarkerBitmap
 import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.CustomColors
 import org.beem.tastymap.ui.utils.toAndroidColor
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -15,7 +15,9 @@ import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 
 
-fun Style.setupUserLocationLayer(context: Context) {
+fun Style.setupUserLocationLayer(
+    context: Context
+) {
     val userNavIconId = MapLayerConstants.USER_NAVIGATION_ICON_ID
     // 64dp olarak bitmap oluşturup stilde tanımlıyoruz
     createMarkerBitmap(context, R.drawable.ic_user_location_marker, 64)?.let {
@@ -49,7 +51,10 @@ fun Style.setupUserLocationLayer(context: Context) {
 }
 
 
-fun Style.setupRestaurantLayer(context: Context) {
+fun Style.setupRestaurantLayer(
+    context: Context,
+    customColors: CustomColors
+) {
     val iconSizeDp = 42
     val selectedPinSizeDp = 54
 
@@ -66,6 +71,12 @@ fun Style.setupRestaurantLayer(context: Context) {
 
     createMarkerBitmap(context, R.drawable.ic_selected_search_pin, selectedPinSizeDp)?.let {
         addImage(icSelected, it)
+    }
+
+    val labelTextColor = if (customColors.isDark) {
+        customColors.textPrimary
+    } else {
+        customColors.navy
     }
 
     val restaurantSourceId = MapLayerConstants.RESTAURANT_SOURCE_ID
@@ -97,13 +108,10 @@ fun Style.setupRestaurantLayer(context: Context) {
 
         PropertyFactory.textOffset(arrayOf(0f, 0.65f)),
         PropertyFactory.textSize(12f),
-        PropertyFactory.textColor(
-            AppColors.NavyBlue.toAndroidColor()
-        ),
-        PropertyFactory.textHaloColor(AppColors.BackBackgroundBlue.toAndroidColor()),
 
-        PropertyFactory.textHaloWidth(1.75f),
-
+        PropertyFactory.textColor(labelTextColor.toAndroidColor()),
+        PropertyFactory.textHaloColor(customColors.backgroundBlue.toAndroidColor()),
+        PropertyFactory.textHaloWidth(if (customColors.isDark) 2.0f else 1.75f),
         PropertyFactory.textHaloBlur(0.5f),
 
         PropertyFactory.textAllowOverlap(false),

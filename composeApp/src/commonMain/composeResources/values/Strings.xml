@@ -811,4 +811,14 @@
     <string name="route_distance_m">%1$d m</string>
     <string name="route_distance_km">%1$s km</string>
 
+    <string name="map_search_placeholder">Restoran, kafe veya lezzet ara...</string>
+    <string name="action_search">Ara</string>
+    <string name="action_clear">Temizle</string>
+
+    <string name="map_search_area_action">Bu Bölgede Ara</string>
+    <string name="map_search_area_loading">Mekanlar Aranıyor...</string>
+    <string name="map_search_area_success">Bölge Tarandı</string>
+    <string name="map_search_area_error">Mekanlar Alınamadı</string>
+    
+
 </resources>

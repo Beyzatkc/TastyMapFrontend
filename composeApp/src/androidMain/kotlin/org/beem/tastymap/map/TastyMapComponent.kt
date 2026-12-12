@@ -32,6 +32,7 @@ import org.beem.tastymap.map.cache.MapStyleCacheManager
 import org.beem.tastymap.map.mapstylelayers.setupRestaurantLayer
 import org.beem.tastymap.map.mapstylelayers.setupUserLocationLayer
 import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.koin.compose.koinInject
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
@@ -48,6 +49,7 @@ actual fun TastyMapComponent(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val styleCacheManager: MapStyleCacheManager = koinInject()
+    val customColors = LocalCustomColors.current
 
     var resolvedStyleJson by remember(mapUrl) { mutableStateOf<String?>(null) }
     var styleFetchFailed by remember(mapUrl) { mutableStateOf(false) }
@@ -98,7 +100,7 @@ actual fun TastyMapComponent(
                     mapView.apply {
                         getMapAsync { mapLibreMap ->
                             mapLibreMap.setStyle(Style.Builder().fromUri(mapUrl)) { style ->
-                                style.setupRestaurantLayer(context)
+                                style.setupRestaurantLayer(context, customColors)
                                 style.setupUserLocationLayer(context = context)
 
                                 val controller = MapControllerImp(mapView, style)

@@ -803,4 +803,13 @@
     <string name="route_distance_m">%1$d m</string>
     <string name="route_distance_km">%1$s km</string>
 
+    <string name="map_search_placeholder">Search restaurants, cafes, or flavors...</string>
+    <string name="action_search">Search</string>
+    <string name="action_clear">Clear</string>
+
+    <string name="map_search_area_action">Search This Area</string>
+    <string name="map_search_area_loading">Searching Places...</string>
+    <string name="map_search_area_success">Area Scanned</string>
+    <string name="map_search_area_error">Couldn\'t Load Places</string>
+
 </resources>

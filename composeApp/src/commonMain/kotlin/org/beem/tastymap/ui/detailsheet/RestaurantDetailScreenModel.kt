@@ -17,6 +17,7 @@ import org.beem.tastymap.core.paging.TastyPagingController
 import org.beem.tastymap.core.paging.TastyPagingState
 import org.beem.tastymap.core.util.PlaceOpenStatus
 import org.beem.tastymap.core.util.calculateTodayStatus
+import org.beem.tastymap.core.util.log.AppLogger
 import org.beem.tastymap.place.model.review.ReviewItem
 import org.beem.tastymap.place.repository.PlaceRepository
 import org.beem.tastymap.place.state.PlaceDetailsUiState
@@ -211,6 +212,7 @@ class RestaurantDetailScreenModel(
                     }
                 }
                 is ResultWrapper.Success -> {
+                    AppLogger.d("PLACE_ADDRESS", "${details.data.name}: ${details.data.address}")
                     val (resolvedIsOpen, resolvedClosingTime) = resolveOpenState(
                         details.data.openingHours?.weekdayText
                     )

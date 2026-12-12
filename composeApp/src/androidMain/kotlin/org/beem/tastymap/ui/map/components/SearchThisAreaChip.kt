@@ -24,12 +24,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.beem.tastymap.ui.map.states.SearchChipState
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
+import org.jetbrains.compose.resources.stringResource
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.map_search_area_action
+import tastymap.composeapp.generated.resources.map_search_area_error
+import tastymap.composeapp.generated.resources.map_search_area_loading
+import tastymap.composeapp.generated.resources.map_search_area_success
 
 @Composable
 actual fun SearchThisAreaChip(
@@ -37,26 +45,29 @@ actual fun SearchThisAreaChip(
     onClick: () -> Unit,
     modifier: Modifier
 ) {
+    val customColors = LocalCustomColors.current
     val fontFamily = getAppFontFamily()
     val isVisible = state != SearchChipState.HIDDEN
     val isInteractive = state == SearchChipState.ACTIONABLE
 
     val tintColor by animateColorAsState(
         targetValue = when (state) {
-            SearchChipState.SUCCESS -> AppColors.SuccessGreen
-            SearchChipState.ERROR -> AppColors.ErrorRed
-            else -> AppColors.GourmetOrange
+            SearchChipState.SUCCESS -> customColors.success
+            SearchChipState.ERROR -> customColors.error
+            else -> customColors.gourmetOrange
         },
-        animationSpec = tween(300)
+        animationSpec = tween(300),
+        label = "ChipTintColor"
     )
 
     val borderColor by animateColorAsState(
         targetValue = when (state) {
-            SearchChipState.SUCCESS -> AppColors.SuccessGreen.copy(alpha = 0.5f)
-            SearchChipState.ERROR -> AppColors.ErrorRed.copy(alpha = 0.5f)
-            else -> AppColors.BorderLight
+            SearchChipState.SUCCESS -> customColors.success.copy(alpha = 0.5f)
+            SearchChipState.ERROR -> customColors.error.copy(alpha = 0.5f)
+            else -> customColors.borderLight
         },
-        animationSpec = tween(300)
+        animationSpec = tween(300),
+        label = "ChipBorderColor"
     )
 
     AnimatedVisibility(
@@ -68,9 +79,14 @@ actual fun SearchThisAreaChip(
         Surface(
             onClick = { if (isInteractive) onClick() },
             enabled = isInteractive,
+            modifier = if (isInteractive) {
+                Modifier.pointerHoverIcon(PointerIcon.Hand)
+            } else {
+                Modifier
+            },
             shape = RoundedCornerShape(24.dp),
-            color = AppColors.Surface,
-            shadowElevation = 6.dp,
+            color = customColors.surface,
+            shadowElevation = if (customColors.isDark) 2.dp else 6.dp,
             border = BorderStroke(1.dp, borderColor)
         ) {
             Row(
@@ -95,7 +111,7 @@ actual fun SearchThisAreaChip(
                         SearchChipState.SUCCESS -> {
                             Icon(
                                 imageVector = Icons.Rounded.Check,
-                                contentDescription = "Başarılı",
+                                contentDescription = null,
                                 tint = tintColor,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -103,7 +119,7 @@ actual fun SearchThisAreaChip(
                         SearchChipState.ERROR -> {
                             Icon(
                                 imageVector = Icons.Rounded.Warning,
-                                contentDescription = "Hata",
+                                contentDescription = null,
                                 tint = tintColor,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -111,7 +127,7 @@ actual fun SearchThisAreaChip(
                         else -> {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
-                                contentDescription = "Alanı Yenile",
+                                contentDescription = null,
                                 tint = tintColor,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -126,16 +142,16 @@ actual fun SearchThisAreaChip(
                     label = "ChipTextAnimation"
                 ) { targetState ->
                     val text = when (targetState) {
-                        SearchChipState.LOADING -> "Mekanlar Aranıyor..."
-                        SearchChipState.SUCCESS -> "Bölge Tarandı"
-                        SearchChipState.ERROR -> "Mekanlar Alınamadı"
-                        else -> "Bu Bölgede Ara"
+                        SearchChipState.LOADING -> stringResource(Res.string.map_search_area_loading)
+                        SearchChipState.SUCCESS -> stringResource(Res.string.map_search_area_success)
+                        SearchChipState.ERROR -> stringResource(Res.string.map_search_area_error)
+                        else -> stringResource(Res.string.map_search_area_action)
                     }
 
                     val textColor = when (targetState) {
-                        SearchChipState.SUCCESS -> AppColors.SuccessGreen
-                        SearchChipState.ERROR -> AppColors.ErrorRed
-                        else -> AppColors.TextPrimary
+                        SearchChipState.SUCCESS -> customColors.success
+                        SearchChipState.ERROR -> customColors.error
+                        else -> customColors.textPrimary
                     }
 
                     Text(
