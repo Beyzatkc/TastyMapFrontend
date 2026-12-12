@@ -3,10 +3,8 @@ package org.beem.tastymap.ui.detailsheet
 import androidx.compose.runtime.*
 import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.data.model.Restaurant
-import org.beem.tastymap.place.RestaurantDetailScreenModel
 import org.beem.tastymap.place.state.RestaurantDetailIntent
 import org.beem.tastymap.ui.review.AddReviewBottomSheet
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -20,6 +18,9 @@ actual fun TastyDetailSheet(
     val pagingState by detailScreenModel.reviewsPagingState.collectAsState()
     val detailsUiState by detailScreenModel.detailsUiState.collectAsState()
 
+    val latestOnDirectionsClick by rememberUpdatedState(onDirectionsClick)
+    val latestOnDismiss by rememberUpdatedState(onDismiss)
+
     // Mekan değiştikçe yorumları yükle
     LaunchedEffect(restaurant.id) {
         detailScreenModel.loadPlaceData(restaurant.id)
@@ -30,22 +31,21 @@ actual fun TastyDetailSheet(
         }
     }
 
+    LaunchedEffect(detailScreenModel) {
+        detailScreenModel.event.collect { event ->
+            when (event) {
+                RestaurantDetailEvent.StartDirections -> latestOnDirectionsClick()
+                RestaurantDetailEvent.DismissMainSheet -> latestOnDismiss()
+            }
+        }
+    }
+
     TastyDetailSheetContent(
         restaurant = restaurant,
         detailsUiState = detailsUiState,
         pagingState = pagingState,
         collapseToPeekTrigger = collapseToPeekTrigger,
-        onIntent = { intent ->
-            if (intent is RestaurantDetailIntent.DismissMainSheet) {
-                detailScreenModel.handleIntent(intent)
-                onDismiss()
-            }
-            else if (intent is RestaurantDetailIntent.StartDirections) {
-                onDirectionsClick()
-            } else {
-                detailScreenModel.handleIntent(intent)
-            }
-        }
+        onIntent = detailScreenModel::handleIntent
     )
 
     // 2. Detaylı Yorum ve Puanlama Sheet'i

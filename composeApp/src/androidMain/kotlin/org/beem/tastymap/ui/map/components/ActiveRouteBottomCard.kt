@@ -25,11 +25,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.beem.tastymap.core.util.formatOneDecimal
 import org.beem.tastymap.map.model.ActiveRouteState
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
+import org.beem.tastymap.ui.theme.getAppFontFamily
+import org.jetbrains.compose.resources.stringResource
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.action_close_route
+import tastymap.composeapp.generated.resources.route_calculating
+import tastymap.composeapp.generated.resources.route_distance_km
+import tastymap.composeapp.generated.resources.route_distance_m
+import tastymap.composeapp.generated.resources.route_duration_hour
+import tastymap.composeapp.generated.resources.route_duration_hour_min
+import tastymap.composeapp.generated.resources.route_duration_min
+import tastymap.composeapp.generated.resources.route_fastest_selected
+import kotlin.math.roundToInt
 
 @Composable
 actual fun ActiveRouteBottomCard(
@@ -37,6 +52,9 @@ actual fun ActiveRouteBottomCard(
     onCloseRoute: () -> Unit,
     modifier: Modifier
 ) {
+    val customColors = LocalCustomColors.current
+    val fontFamily = getAppFontFamily()
+
     AnimatedVisibility(
         visible = routeState is ActiveRouteState.Active || routeState is ActiveRouteState.Loading,
         enter = slideInVertically(initialOffsetY = { it }),
@@ -48,9 +66,9 @@ actual fun ActiveRouteBottomCard(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             shape = RoundedCornerShape(20.dp),
-            color = AppColors.Surface,
+            color = customColors.surface,
             shadowElevation = 10.dp,
-            border = BorderStroke(1.dp, AppColors.BorderLight)
+            border = BorderStroke(1.dp, customColors.borderLight)
         ) {
             when (routeState) {
                 is ActiveRouteState.Loading -> {
@@ -62,15 +80,16 @@ actual fun ActiveRouteBottomCard(
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         CircularProgressIndicator(
-                            color = AppColors.GourmetOrange,
+                            color = customColors.gourmetOrange,
                             modifier = Modifier.size(24.dp),
                             strokeWidth = 2.5.dp
                         )
                         Text(
-                            text = "En uygun rota hesaplanıyor...",
+                            text = stringResource(Res.string.route_calculating),
+                            fontFamily = fontFamily,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = AppColors.TextPrimary
+                            color = customColors.textPrimary
                         )
                     }
                 }
@@ -91,13 +110,13 @@ actual fun ActiveRouteBottomCard(
                             Box(
                                 modifier = Modifier
                                     .size(44.dp)
-                                    .background(AppColors.NavyBlue.copy(alpha = 0.1f), CircleShape),
+                                    .background(customColors.navy.copy(alpha = 0.12f), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.DirectionsCar,
                                     contentDescription = null,
-                                    tint = AppColors.NavyBlue,
+                                    tint = customColors.navy,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -107,23 +126,28 @@ actual fun ActiveRouteBottomCard(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
+                                    val formattedDuration = formatRouteDuration(routeState.durationSeconds)
+                                    val formattedDistance = formatRouteDistance(routeState.distanceMeters)
                                     Text(
-                                        text = routeState.duration,
+                                        text = formattedDuration,
+                                        fontFamily = fontFamily,
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = AppColors.GourmetOrange
+                                        color = customColors.gourmetOrange
                                     )
                                     Text(
-                                        text = "(${routeState.distance})",
+                                        text = "($formattedDistance)",
+                                        fontFamily = fontFamily,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = AppColors.TextSecondary
+                                        color = customColors.textSecondary
                                     )
                                 }
                                 Text(
-                                    text = "En hızlı rota seçildi",
+                                    text = stringResource(Res.string.route_fastest_selected),
+                                    fontFamily = fontFamily,
                                     fontSize = 12.sp,
-                                    color = AppColors.TextSecondary
+                                    color = customColors.textSecondary
                                 )
                             }
                         }
@@ -133,12 +157,13 @@ actual fun ActiveRouteBottomCard(
                             onClick = onCloseRoute,
                             modifier = Modifier
                                 .size(36.dp)
-                                .background(AppColors.SurfaceVariant, CircleShape)
+                                .background(customColors.surfaceVariant, CircleShape)
+                                .pointerHoverIcon(PointerIcon.Hand)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Rotayı Kapat",
-                                tint = AppColors.TextPrimary,
+                                contentDescription = stringResource(Res.string.action_close_route),
+                                tint = customColors.textPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -148,5 +173,29 @@ actual fun ActiveRouteBottomCard(
                 else -> Unit
             }
         }
+    }
+}
+
+
+@Composable
+fun formatRouteDuration(durationSeconds: Double): String {
+    val totalMinutes = (durationSeconds / 60.0).roundToInt().coerceAtLeast(1)
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+
+    return when {
+        hours > 0 && minutes > 0 -> stringResource(Res.string.route_duration_hour_min, hours, minutes)
+        hours > 0 -> stringResource(Res.string.route_duration_hour, hours)
+        else -> stringResource(Res.string.route_duration_min, totalMinutes)
+    }
+}
+
+@Composable
+fun formatRouteDistance(distanceMeters: Double): String {
+    return if (distanceMeters < 1000.0) {
+        stringResource(Res.string.route_distance_m, distanceMeters.roundToInt())
+    } else {
+        val km = (distanceMeters / 1000.0).formatOneDecimal('.')
+        stringResource(Res.string.route_distance_km, km)
     }
 }

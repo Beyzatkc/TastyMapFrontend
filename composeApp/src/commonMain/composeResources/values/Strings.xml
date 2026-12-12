@@ -796,4 +796,19 @@
     <string name="share_profile_message">@%1$s profilini TastyMap\'te incele: %2$s</string>
 
     <string name="ai_summary_load_failed">İzlenimler şu an yüklenemedi</string>
+
+    <string name="action_share">Paylaş</string>
+    <string name="action_went">Gittim</string>
+    <string name="action_went_active">Gidildi</string>
+
+    <string name="route_calculating">En uygun rota hesaplanıyor...</string>
+    <string name="route_fastest_selected">En hızlı rota seçildi</string>
+    <string name="action_close_route">Rotayı Kapat</string>
+
+    <string name="route_duration_min">%1$d dk</string>
+    <string name="route_duration_hour">%1$d sa</string>
+    <string name="route_duration_hour_min">%1$d sa %2$d dk</string>
+    <string name="route_distance_m">%1$d m</string>
+    <string name="route_distance_km">%1$s km</string>
+
 </resources>

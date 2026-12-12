@@ -369,8 +369,8 @@ class MapScreenModel(
                             it.copy(
                                 activeRoute = ActiveRouteState.Active(
                                     placeId = placeId,
-                                    distance = routeData.formattedDistance,
-                                    duration = routeData.formattedDuration,
+                                    distanceMeters = routeData.distanceMeters,
+                                    durationSeconds = routeData.durationSeconds,
                                     targetLat = targetLat,
                                     targetLng = targetLng
                                 ),

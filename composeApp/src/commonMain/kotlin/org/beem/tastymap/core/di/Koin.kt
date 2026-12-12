@@ -34,7 +34,7 @@ import org.beem.tastymap.map.MapScreenModel
 import org.beem.tastymap.map.api.MapDataSource
 import org.beem.tastymap.map.cache.MapStyleCacheManager
 import org.beem.tastymap.map.repository.MapRepository
-import org.beem.tastymap.place.RestaurantDetailScreenModel
+import org.beem.tastymap.ui.detailsheet.RestaurantDetailScreenModel
 import org.beem.tastymap.place.api.PlaceDataSource
 import org.beem.tastymap.place.cache.InMemoryPlaceCache
 import org.beem.tastymap.place.repository.PlaceRepository
