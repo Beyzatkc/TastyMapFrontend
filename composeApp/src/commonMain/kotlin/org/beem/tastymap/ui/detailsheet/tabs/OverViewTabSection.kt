@@ -66,6 +66,7 @@ import tastymap.composeapp.generated.resources.action_collapse
 import tastymap.composeapp.generated.resources.action_expand
 import tastymap.composeapp.generated.resources.action_retry
 import tastymap.composeapp.generated.resources.action_see_all
+import tastymap.composeapp.generated.resources.ai_summary_load_failed
 import tastymap.composeapp.generated.resources.closing_time_format
 import tastymap.composeapp.generated.resources.featured_reviews_title
 import tastymap.composeapp.generated.resources.hours_closed_all_day
@@ -91,6 +92,9 @@ data class OverviewReviewSnippet(
 
 fun LazyListScope.overviewTabSection(
     details: PlaceDetailsResult?,
+    aiSummary: String? = null,
+    aiSummaryError: String? = null,
+    isAiSummaryLoading: Boolean = false,
     address: String?,
     category: String?,
     phoneNumber: String? = null,
@@ -102,11 +106,68 @@ fun LazyListScope.overviewTabSection(
     onSeeAllReviewsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    item(key = "ai_summary") {
-        AiSummary(
-            summary = "Ziyaretçiler özellikle odun ateşinde pişen etli ekmeğin hamur inceliğini ve servis hızını övüyor. Hafta sonu akşam saatlerinde yoğunluk yaşanabiliyor.",
-            modifier = modifier
-        )
+    if (isAiSummaryLoading) {
+        item(key = "ai_summary_loading") {
+            Box(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .height(72.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    color = LocalCustomColors.current.gourmetOrange,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+    } else if (aiSummaryError != null) {
+        item(key = "ai_summary_error") {
+            val customColors = LocalCustomColors.current
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = customColors.surfaceVariant,
+                modifier = modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(Res.string.ai_summary_load_failed),
+                        fontFamily = fontFamily,
+                        fontWeight = FontWeight.Medium,
+                        color = customColors.textSecondary,
+                        fontSize = 13.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Surface(
+                        onClick = { onIntent(RestaurantDetailIntent.RetryAiSummary) },
+                        shape = RoundedCornerShape(50),
+                        color = customColors.surface
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.action_retry),
+                            fontFamily = fontFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp,
+                            color = customColors.textPrimary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+        }
+    } else if (!aiSummary.isNullOrBlank()) {
+        item(key = "ai_summary") {
+            AiSummary(
+                summary = aiSummary,
+                modifier = modifier
+            )
+        }
     }
 
     item(key = "overview_hours") {

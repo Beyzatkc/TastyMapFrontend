@@ -1,6 +1,7 @@
 package org.beem.tastymap.ui.detailsheet
 
 import androidx.compose.runtime.*
+import org.beem.tastymap.core.util.ToastManager
 import org.beem.tastymap.data.model.Restaurant
 import org.beem.tastymap.place.state.RestaurantDetailIntent
 import org.beem.tastymap.ui.review.AddReviewBottomSheet
@@ -23,6 +24,11 @@ actual fun TastyDetailSheet(
     // Mekan değiştikçe yorumları yükle
     LaunchedEffect(restaurant.id) {
         detailScreenModel.loadPlaceData(restaurant.id)
+    }
+    LaunchedEffect(restaurant.id, detailsUiState.aiSummaryError) {
+        detailsUiState.aiSummaryError?.let { errorMsg ->
+            ToastManager.show( errorMsg)
+        }
     }
 
     LaunchedEffect(detailScreenModel) {

@@ -10,6 +10,7 @@ sealed interface RestaurantDetailIntent {
     data object RetryDetails : RestaurantDetailIntent
     data object LoadMoreReviews : RestaurantDetailIntent
     data object DismissMainSheet : RestaurantDetailIntent
+    data object RetryAiSummary : RestaurantDetailIntent
 
     data class ReviewCreatedLocally(
         val review: ReviewItem,

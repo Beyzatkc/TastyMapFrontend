@@ -71,6 +71,9 @@ class RestaurantDetailScreenModel(
                 resetState()
                 _event.trySend(RestaurantDetailEvent.DismissMainSheet)
             }
+            is RestaurantDetailIntent.RetryAiSummary -> {
+                currentPlaceId?.let { loadAiSummary(it) }
+            }
 
             // 1. OLUŞTURULDU
             is RestaurantDetailIntent.ReviewCreatedLocally -> {
@@ -228,11 +231,17 @@ class RestaurantDetailScreenModel(
     private fun loadAiSummary(placeId: String) {
         viewModelScope.launch {
             _detailsUiState.update {
-                it.copy(isAiSummaryLoading = true, aiSummaryError = null)
+                it.copy(
+                    isAiSummaryLoading = true,
+                    aiSummaryText = null,
+                    aiSummaryError = null
+                )
+
             }
 
             when (val result = repository.getPlaceAiSummary(placeId)) {
                 is ResultWrapper.Success -> {
+                    println("AI_SUMMARY -> SUCCESS: hasSummary=${result.data.hasSummary}, text=${result.data.summaryText}")
                     val summaryText = if (result.data.hasSummary) result.data.summaryText else null
 
                     _detailsUiState.update {
@@ -245,6 +254,7 @@ class RestaurantDetailScreenModel(
                 }
 
                 is ResultWrapper.Error -> {
+                    println("AI_SUMMARY -> ERROR: ${result.message}")
                     _detailsUiState.update {
                         it.copy(
                             isAiSummaryLoading = false,

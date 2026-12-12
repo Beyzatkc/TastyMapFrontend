@@ -351,6 +351,9 @@ fun TastyDetailSheetContent(
                                     DetailTabType.OVERVIEW -> {
                                         overviewTabSection(
                                             details = detailsUiState.details,
+                                            aiSummary = detailsUiState.aiSummaryText,
+                                            isAiSummaryLoading = detailsUiState.isAiSummaryLoading,
+                                            aiSummaryError = detailsUiState.aiSummaryError,
                                             address = detailsUiState.details?.formattedAddress ?: restaurant.address,
                                             category = restaurant.category,
                                             phoneNumber = detailsUiState.details?.formattedPhoneNumber,

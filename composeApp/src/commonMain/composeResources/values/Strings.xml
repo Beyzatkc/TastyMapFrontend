@@ -795,6 +795,8 @@
     <string name="share_profile_title">Profili Paylaş</string>
     <string name="share_profile_message">@%1$s profilini TastyMap\'te incele: %2$s</string>
 
+    <string name="ai_summary_load_failed">İzlenimler şu an yüklenemedi</string>
+
     <string name="action_share">Paylaş</string>
     <string name="action_went">Gittim</string>
     <string name="action_went_active">Gidildi</string>
