@@ -24,7 +24,9 @@ import org.beem.tastymap.core.permission.PermissionManager
 import org.beem.tastymap.core.provider.AuthValidator
 import org.beem.tastymap.core.provider.HttpClientFactory
 import org.beem.tastymap.core.util.ShareManager
+import org.beem.tastymap.core.util.log.AppLogger
 import org.beem.tastymap.database.TastyDatabase
+import org.beem.tastymap.map.SimulatedLocationTracker
 import org.beem.tastymap.map.cache.MapStyleStorage
 import org.beem.tastymap.map.cache.PlatformMapStyleStorage
 import org.koin.android.ext.koin.androidContext
@@ -48,7 +50,13 @@ val androidModule = module {
     }
 
     single<DeviceInfoProvider> { AndroidDeviceInfoProvider(get()) }
-    single<LocationTracker> { AndroidLocationTracker(get()) }
+    single<LocationTracker> {
+        if (AppLogger.isEnabled) {
+            SimulatedLocationTracker()
+        } else {
+            AndroidLocationTracker(androidContext())
+        }
+    }
     single<HttpClientFactory> { MobileHttpClientFactory(get(), get(),get()) }
     single<Settings> {
         val masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)

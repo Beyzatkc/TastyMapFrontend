@@ -51,7 +51,8 @@ class VisitLocalDataSource(
             tastyMapRating = visit.tastyMapRating,
             googleRating = visit.googleRating,
             createdAt = visit.createdAt,
-            isDelete = 0L
+            isDelete = 0L,
+            formattedAddress = ""
         )
         queries.trimOldVisits()
     }
