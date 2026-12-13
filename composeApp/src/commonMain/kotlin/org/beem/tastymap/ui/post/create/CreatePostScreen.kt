@@ -819,11 +819,14 @@ private fun VisitListItemCard(
                 }
             }
 
-            val hasAnyRating = (visit.tastyMapRating) > 0.0 || (visit.googleRating) > 0.0
+            val tastyRating = visit.tastyMapRating ?: 0.0
+            val googleRating = visit.googleRating ?: 0.0
+            val hasAnyRating = tastyRating > 0.0 || googleRating > 0.0
+
             if (hasAnyRating) {
                 VisitRatingBadges(
-                    tastyMapRating = visit.tastyMapRating,
-                    googleRating = visit.googleRating,
+                    tastyMapRating = tastyRating,
+                    googleRating = googleRating,
                     customColors = customColors,
                     modifier = Modifier.padding(top = 10.dp)
                 )

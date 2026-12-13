@@ -46,10 +46,11 @@ class VisitLocalDataSource(
             city = visit.city,
             district = visit.district,
             neighbourhood = visit.neighbourhood,
+            formattedAddress = visit.formattedAddress,
             latitude = visit.latitude,
             longitude = visit.longitude,
-            tastyMapRating = visit.tastyMapRating,
-            googleRating = visit.googleRating,
+            tastyMapRating = visit.tastyMapRating ?: 0.0,
+            googleRating = visit.googleRating ?: 0.0,
             createdAt = visit.createdAt,
             isDelete = 0L
         )
@@ -65,6 +66,7 @@ class VisitLocalDataSource(
         city = city,
         district = district,
         neighbourhood = neighbourhood,
+        formattedAddress = formattedAddress,
         latitude = latitude,
         longitude = longitude,
         tastyMapRating = tastyMapRating,

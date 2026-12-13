@@ -325,11 +325,12 @@ private fun VisitItemCard(
     val customColors = LocalCustomColors.current
     var isExpanded by remember { mutableStateOf(false) }
 
-    val locationText = listOfNotNull(
-        visit.neighbourhood?.takeIf { it.isNotBlank() },
-        visit.district?.takeIf { it.isNotBlank() },
-        visit.city?.takeIf { it.isNotBlank() }
-    ).joinToString(", ")
+    val locationText = visit.formattedAddress?.takeIf { it.isNotBlank() }
+        ?: listOfNotNull(
+            visit.neighbourhood?.takeIf { it.isNotBlank() },
+            visit.district?.takeIf { it.isNotBlank() },
+            visit.city?.takeIf { it.isNotBlank() }
+        ).joinToString(", ")
 
     Surface(
         modifier = Modifier
@@ -437,19 +438,24 @@ private fun VisitItemCard(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (locationText.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.Top) {
                             Icon(
                                 imageVector = Icons.Outlined.Place,
                                 contentDescription = null,
                                 tint = customColors.textSecondary,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = locationText,
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    color = customColors.textPrimary
-                                )
+                                    color = customColors.textPrimary,
+                                    lineHeight = 18.sp
+                                ),
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

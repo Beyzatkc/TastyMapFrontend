@@ -81,6 +81,8 @@ data class PostAndVisitRequest(
     override val city: String? = null,
     override val district: String? = null,
     override val neighbourhood: String? = null,
+    override val formattedAddress: String? = null,
+    override val latitude: Double,
     override val longitude: Double,
     override val tastyMapRating: Double? = null,
     override val googleRating: Double? = null,
