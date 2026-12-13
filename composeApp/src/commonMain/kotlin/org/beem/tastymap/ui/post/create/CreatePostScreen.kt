@@ -45,6 +45,7 @@ import org.beem.tastymap.data.model.visit.VisitResponse
 import org.beem.tastymap.ui.components.AdaptiveSheetDialog
 import org.beem.tastymap.ui.components.TastyButton
 import org.beem.tastymap.ui.components.TastyTextField
+import org.beem.tastymap.ui.components.VisitRatingBadges
 import org.beem.tastymap.ui.components.responsiveContentWidth
 import org.beem.tastymap.ui.theme.CustomColors
 import org.beem.tastymap.ui.theme.LocalCustomColors
@@ -182,7 +183,8 @@ fun CreatePostScreen(navController: NavController) {
                                         neighbourhood = visit.neighbourhood,
                                         latitude = visit.latitude,
                                         longitude = visit.longitude,
-                                        averagePoint = visit.averagePoint,
+                                        tastyMapRating = visit.tastyMapRating,
+                                        googleRating = visit.googleRating,
                                         isWantToPost = true,
                                         explanation = explanation.ifBlank { null },
                                         photoUrl = emptyList(),
@@ -726,247 +728,236 @@ private fun VisitListItemCard(
     customColors: CustomColors,
     onClick: () -> Unit
 ) {
-    val backgroundColor = if (isSelected) customColors.gourmetOrange.copy(alpha = 0.08f) else customColors.surface
-    val borderColor = if (isSelected) customColors.gourmetOrange else customColors.borderLight
+    val backgroundColor =
+        if (isSelected) customColors.gourmetOrange.copy(alpha = 0.06f) else customColors.surface
+    val borderColor =
+        if (isSelected) customColors.gourmetOrange else customColors.borderLight.copy(alpha = 0.8f)
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = backgroundColor,
         border = BorderStroke(1.dp, borderColor)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(14.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (isSelected) customColors.gourmetOrange else customColors.wave),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Place,
-                    contentDescription = null,
-                    tint = if (isSelected) Color.White else customColors.navy,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = visit.placeName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = customColors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                val locationText = listOfNotNull(visit.district, visit.city)
-                    .filter { it.isNotBlank() }
-                    .joinToString(", ")
-
-                if (locationText.isNotEmpty()) {
-                    Text(
-                        text = locationText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = customColors.textSecondary,
-                        maxLines = 1
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            visit.averagePoint.takeIf { it > 0 }?.let { point ->
-                Surface(
-                    color = if(isSelected) customColors.gourmetOrange else customColors.navy,
-                    shape = RoundedCornerShape(8.dp)
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (isSelected) customColors.gourmetOrange
+                            else customColors.gourmetOrange.copy(alpha = 0.12f)
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = point.toString(),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.Place,
+                        contentDescription = null,
+                        tint = if (isSelected) Color.White else customColors.gourmetOrange,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-            }
 
-            // Seçim İkonu
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = null,
-                    tint = customColors.gourmetOrange,
-                    modifier = Modifier.size(24.dp)
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = customColors.textTertiary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-    }
-}
-@Composable
-fun VisitSelectorCard(
-    selectedVisit: VisitResponse?,
-    customColors: CustomColors,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = customColors.surface
-        ),
-        border = BorderStroke(
-            1.dp,
-            customColors.borderLight
-        )
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(customColors.gourmetOrange),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.Place,
-                    contentDescription = null,
-                    tint = Color.White
-                )
-            }
+                Spacer(modifier = Modifier.width(12.dp))
 
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                if (selectedVisit != null) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text(
-                        text = stringResource(Res.string.selected_place),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = customColors.navy
-                        )
+                        text = visit.placeName,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = customColors.textPrimary
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = selectedVisit.placeName,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = customColors.textPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-
-                        selectedVisit.averagePoint?.takeIf { it > 0 }?.let { point ->
-                            Surface(
-                                color = customColors.gourmetOrange.copy(alpha = 0.12f),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Star,
-                                        contentDescription = null,
-                                        tint = customColors.gourmetOrange,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = point.toString(),
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            color = customColors.gourmetOrange,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    val locationText = listOfNotNull(selectedVisit.district, selectedVisit.city)
+                    val locationText = listOfNotNull(visit.district, visit.city)
                         .filter { it.isNotBlank() }
                         .joinToString(", ")
 
                     if (locationText.isNotEmpty()) {
                         Text(
                             text = locationText,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = customColors.textSecondary,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
+                }
 
-                } else {
-                    Text(
-                        text = stringResource(Res.string.select_place),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = customColors.textPrimary
+                Spacer(modifier = Modifier.width(8.dp))
+
+                if (isSelected) {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = customColors.gourmetOrange,
+                        modifier = Modifier.size(24.dp)
                     )
-
-                    Text(
-                        text = stringResource(Res.string.select_visit_to_share),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = customColors.textSecondary
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = customColors.textTertiary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            val hasAnyRating = (visit.tastyMapRating) > 0.0 || (visit.googleRating) > 0.0
+            if (hasAnyRating) {
+                VisitRatingBadges(
+                    tastyMapRating = visit.tastyMapRating,
+                    googleRating = visit.googleRating,
+                    customColors = customColors,
+                    modifier = Modifier.padding(top = 10.dp)
+                )
+            }
+        }
+    }
+}@Composable
+fun VisitSelectorCard(
+    selectedVisit: VisitResponse?,
+    customColors: CustomColors,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = customColors.surface,
+        border = BorderStroke(1.dp, customColors.borderLight.copy(alpha = 0.8f)),
+        shadowElevation = 0.5.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(customColors.gourmetOrange.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Place,
+                        contentDescription = null,
+                        tint = customColors.gourmetOrange,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
 
-            Icon(
-                imageVector = Icons.Rounded.KeyboardArrowDown,
-                contentDescription = stringResource(Res.string.change),
-                tint = customColors.textTertiary
-            )
+                Spacer(modifier = Modifier.width(14.dp))
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    if (selectedVisit != null) {
+                        Text(
+                            text = stringResource(Res.string.selected_place),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = customColors.navy,
+                                fontWeight = FontWeight.Medium
+                            )
+                        )
+
+                        Text(
+                            text = selectedVisit.placeName,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                color = customColors.textPrimary
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        val locationText = listOfNotNull(selectedVisit.district, selectedVisit.city)
+                            .filter { it.isNotBlank() }
+                            .joinToString(", ")
+
+                        if (locationText.isNotEmpty()) {
+                            Text(
+                                text = locationText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = customColors.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(Res.string.select_place),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                color = customColors.textPrimary
+                            )
+                        )
+
+                        Text(
+                            text = stringResource(Res.string.select_visit_to_share),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = customColors.textSecondary
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(customColors.background),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = stringResource(Res.string.change),
+                        tint = customColors.textSecondary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            if (selectedVisit != null) {
+                val hasAnyRating =
+                    (selectedVisit.tastyMapRating ?: 0.0) > 0.0 || (selectedVisit.googleRating ?: 0.0) > 0.0
+                if (hasAnyRating) {
+                    VisitRatingBadges(
+                        tastyMapRating = selectedVisit.tastyMapRating,
+                        googleRating = selectedVisit.googleRating,
+                        customColors = customColors,
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+            }
         }
     }
 }
-
 @Composable
 fun PhotoUploadArea(
     customColors: CustomColors,

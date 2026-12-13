@@ -61,8 +61,8 @@ data class PostResponse(
     @SerialName("longitude")
     val longitude: Double = 0.0,
 
-    @SerialName("averagePoint")
-    val averagePoint: Double = 0.0,
+    val tastyMapRating: Double = 0.0,
+    val googleRating: Double = 0.0,
 
     @SerialName("liked")
     val isLiked: Boolean = false,
@@ -81,9 +81,9 @@ data class PostAndVisitRequest(
     override val city: String? = null,
     override val district: String? = null,
     override val neighbourhood: String? = null,
-    override val latitude: Double,
     override val longitude: Double,
-    override val averagePoint: Double? = null,
+    override val tastyMapRating: Double? = null,
+    override val googleRating: Double? = null,
     @SerialName("wantToPost")
     override val isWantToPost: Boolean = false,
 

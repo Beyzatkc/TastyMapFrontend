@@ -86,7 +86,8 @@ class PostLocalDataSource(
                         neighbourhood = it.neighbourhood,
                         latitude = it.latitude ?: 0.0,
                         longitude = it.longitude ?: 0.0,
-                        averagePoint = it.averagePoint ?: 0.0
+                        tastyMapRating = it.tastyMapRating ?: 0.0,
+                        googleRating = it.googleRating ?: 0.0
                     )
                 }
             }
@@ -171,7 +172,8 @@ class PostLocalDataSource(
                     neighbourhood = post.neighbourhood,
                     latitude = post.latitude,
                     longitude = post.longitude,
-                    averagePoint = post.averagePoint,
+                    tastyMapRating = post.tastyMapRating,
+                    googleRating = post.googleRating,
                     updatedAt = now
                 )
             } else {
@@ -197,7 +199,8 @@ class PostLocalDataSource(
                     neighbourhood = post.neighbourhood,
                     latitude = post.latitude,
                     longitude = post.longitude,
-                    averagePoint = post.averagePoint,
+                    tastyMapRating = post.tastyMapRating,
+                    googleRating = post.googleRating,
                     page = 0L,
                     updatedAt = now
                 )

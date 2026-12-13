@@ -78,4 +78,7 @@ class VisitRepository(
         }
         return result
     }
+    fun observeVisitByPlaceId(placeId: String): Flow<VisitResponse?> {
+        return localDataSource.observeVisitByPlaceId(placeId)
+    }
 }

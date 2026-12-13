@@ -80,6 +80,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -99,6 +100,7 @@ import org.beem.tastymap.ui.components.DialogConfig
 import org.beem.tastymap.ui.components.LoadingOverlay
 import org.beem.tastymap.ui.components.TastyConfirmDialog
 import org.beem.tastymap.ui.components.TastyPullToRefreshBox
+import org.beem.tastymap.ui.components.VisitRatingBadges
 import org.beem.tastymap.ui.components.responsiveContentWidth
 import org.beem.tastymap.ui.post.EditPostRoute
 import org.beem.tastymap.ui.post.postcomment.CommentBottomSheet
@@ -812,69 +814,55 @@ fun PlaceInfoCard(post: PostResponse) {
             .padding(horizontal = 16.dp, vertical = 6.dp)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+            Icon(
+                imageVector = Icons.Outlined.LocationOn,
+                contentDescription = null,
+                tint = customColors.gourmetOrange,
+                modifier = Modifier.size(24.dp)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.LocationOn,
-                    contentDescription = null,
-                    tint = customColors.gourmetOrange,
-                    modifier = Modifier.size(24.dp)
+                Text(
+                    text = post.placeName ?: "",
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = customColors.textPrimary
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.width(8.dp))
 
-                Column {
+                if (!post.categories.isNullOrBlank()) {
                     Text(
-                        text = post.placeName ?: "",
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = customColors.textPrimary
-                        )
+                        text = post.categories,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = customColors.textSecondary
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    if (!post.categories.isNullOrBlank()) {
-                        Text(
-                            text = post.categories,
-                            style = MaterialTheme.typography.labelSmall.copy(color = customColors.textSecondary)
-                        )
-                    }
                 }
-            }
 
-            if (post.averagePoint > 0) {
-                Surface(
-                    color = customColors.gourmetOrange.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = null,
-                            tint = customColors.gourmetOrange,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = post.averagePoint.toString(),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                color = customColors.gourmetOrange,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
-                }
+                VisitRatingBadges(
+                    tastyMapRating = post.tastyMapRating,
+                    googleRating = post.googleRating,
+                    customColors = customColors,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
         }
     }
 }
-
 
 @Composable
 fun PostCaptionSection(post: PostResponse) {

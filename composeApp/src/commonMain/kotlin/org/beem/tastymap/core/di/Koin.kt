@@ -171,7 +171,7 @@ val appModule = module {
 
     single { InMemoryPlaceCache() }
     single { PlaceRepository(get(), get()) }
-    factory { RestaurantDetailScreenModel(get(), get()) }
+    factory { RestaurantDetailScreenModel(get(), get(),get()) }
     factory { AddReviewScreenModel(get()) }
 
     single { SearchRepository(get()) }

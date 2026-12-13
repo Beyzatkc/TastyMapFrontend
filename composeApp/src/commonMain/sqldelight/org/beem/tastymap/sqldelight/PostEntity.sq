@@ -26,7 +26,8 @@ CREATE TABLE PostEntity (
     neighbourhood TEXT,
     latitude REAL,
     longitude REAL,
-    averagePoint REAL,
+    tastyMapRating REAL,
+    googleRating REAL,
 
     -- Cache Yönetimi
     page INTEGER NOT NULL DEFAULT 0,
@@ -95,12 +96,12 @@ INSERT INTO PostEntity (
     postId, userId, photoUrls, isPinned, explanation, numberOfLikes,
     commentCount, isLiked, commentEnabled, createdAt, updateDate, username,
     profilePhotoUrl, placeId, placeName, categories, city, district,
-    neighbourhood, latitude, longitude, averagePoint, page, updatedAt
+    neighbourhood, latitude, longitude, tastyMapRating,googleRating, page, updatedAt
 ) VALUES (
     :postId, :userId, :photoUrls, :isPinned, :explanation, :numberOfLikes,
     :commentCount, :isLiked, :commentEnabled, :createdAt, :updateDate, :username,
     :profilePhotoUrl, :placeId, :placeName, :categories, :city, :district,
-    :neighbourhood, :latitude, :longitude, :averagePoint, :page, :updatedAt
+    :neighbourhood, :latitude, :longitude, :tastyMapRating,:googleRating, :page, :updatedAt
 );
 
 updatePostExplanationAndComment:
@@ -131,7 +132,8 @@ SET photoUrls = COALESCE(:photoUrls, photoUrls),
     neighbourhood = COALESCE(:neighbourhood, neighbourhood),
     latitude = COALESCE(:latitude, latitude),
     longitude = COALESCE(:longitude, longitude),
-    averagePoint = COALESCE(:averagePoint, averagePoint),
+    tastyMapRating = COALESCE(:tastyMapRating, tastyMapRating),
+    googleRating = COALESCE(:googleRating, googleRating),
     updatedAt = :updatedAt
 WHERE postId = :postId;
 

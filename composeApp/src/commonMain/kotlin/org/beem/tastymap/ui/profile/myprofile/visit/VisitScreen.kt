@@ -42,6 +42,8 @@ import tastymap.composeapp.generated.resources.visit_item_delete_desc
 import tastymap.composeapp.generated.resources.visit_item_rating_desc
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.*
@@ -55,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import org.beem.tastymap.core.util.ToastManager
+import org.beem.tastymap.ui.components.VisitRatingBadges
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -313,9 +316,7 @@ fun VisitScreen(navController: NavController) {
             )
         }
     }
-}
-
-@Composable
+}@Composable
 private fun VisitItemCard(
     visit: VisitResponse,
     onItemClick: () -> Unit,
@@ -330,10 +331,10 @@ private fun VisitItemCard(
         visit.city?.takeIf { it.isNotBlank() }
     ).joinToString(", ")
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable { isExpanded = !isExpanded }
             .animateContentSize(
                 animationSpec = spring(
@@ -341,8 +342,10 @@ private fun VisitItemCard(
                     stiffness = Spring.StiffnessMedium
                 )
             ),
-        colors = CardDefaults.cardColors(containerColor = customColors.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        shape = RoundedCornerShape(18.dp),
+        color = customColors.surface,
+        border = BorderStroke(1.dp, customColors.borderLight.copy(alpha = 0.8f)),
+        shadowElevation = 0.5.dp
     ) {
         Column(
             modifier = Modifier
@@ -357,72 +360,37 @@ private fun VisitItemCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(customColors.gourmetOrange),
+                        .background(customColors.gourmetOrange.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Place,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = customColors.gourmetOrange,
                         modifier = Modifier.size(22.dp)
                     )
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = visit.placeName,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = customColors.textPrimary
-                            ),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        if (visit.averagePoint > 0.0) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .background(
-                                        color = customColors.gourmetOrange.copy(alpha = 0.12f),
-                                        shape = RoundedCornerShape(percent = 50)
-                                    )
-                                    .padding(horizontal = 8.dp, vertical = 3.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = stringResource(Res.string.visit_item_rating_desc),
-                                    tint = customColors.gourmetOrange,
-                                    modifier = Modifier.size(11.dp)
-                                )
-                                Spacer(modifier = Modifier.width(3.dp))
-                                Text(
-                                    text = visit.averagePoint.toString(),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = customColors.gourmetOrange,
-                                    )
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(2.dp))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = visit.placeName,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = customColors.textPrimary
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
 
                     Text(
                         text = visit.categories ?: stringResource(Res.string.visit_item_category_unspecified),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            color = customColors.textSecondary.copy(alpha = 0.8f),
-                            fontWeight = FontWeight.Medium
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = customColors.textSecondary
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -431,32 +399,38 @@ private fun VisitItemCard(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onDeleteClick,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(Res.string.visit_item_delete_desc),
-                            tint = customColors.textSecondary.copy(alpha = 0.4f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(customColors.background),
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
                         imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                         contentDescription = null,
-                        tint = customColors.textSecondary.copy(alpha = 0.5f),
-                        modifier = Modifier.size(22.dp)
+                        tint = customColors.textSecondary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
+            // 2. Tam Genişlikte Puan Rozetleri
+            val hasAnyRating = (visit.tastyMapRating ?: 0.0) > 0.0 || (visit.googleRating ?: 0.0) > 0.0
+            if (hasAnyRating) {
+                VisitRatingBadges(
+                    tastyMapRating = visit.tastyMapRating,
+                    googleRating = visit.googleRating,
+                    customColors = customColors,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
+
+            // 3. Açılır Detay ve Aksiyon Alanı
             if (isExpanded) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
                 HorizontalDivider(
-                    color = customColors.textSecondary.copy(alpha = 0.12f),
+                    color = customColors.borderLight.copy(alpha = 0.7f),
                     thickness = 1.dp
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -496,25 +470,48 @@ private fun VisitItemCard(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        FilledTonalButton(
+                        TextButton(
+                            onClick = onDeleteClick,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = customColors.textSecondary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = stringResource(Res.string.visit_item_delete_desc),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Sil",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Medium
+                                )
+                            )
+                        }
+
+                        Button(
                             onClick = onItemClick,
                             shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = customColors.gourmetOrange.copy(alpha = 0.12f),
-                                contentColor = customColors.gourmetOrange
-                            )
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = customColors.navy,
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                         ) {
                             Text(
                                 text = "Mekana Git",
                                 style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.SemiBold
                                 )
                             )
                             Spacer(modifier = Modifier.width(4.dp))

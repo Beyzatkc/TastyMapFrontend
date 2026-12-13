@@ -18,6 +18,8 @@ import org.beem.tastymap.core.paging.TastyPagingState
 import org.beem.tastymap.core.util.PlaceOpenStatus
 import org.beem.tastymap.core.util.calculateTodayStatus
 import org.beem.tastymap.core.util.log.AppLogger
+import org.beem.tastymap.data.model.visit.VisitRequest
+import org.beem.tastymap.data.repository.VisitRepository
 import org.beem.tastymap.place.model.review.ReviewItem
 import org.beem.tastymap.place.repository.PlaceRepository
 import org.beem.tastymap.place.state.PlaceDetailsUiState
@@ -27,6 +29,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class RestaurantDetailScreenModel(
     private val repository: PlaceRepository,
+    private val visitRepository: VisitRepository,
     private val userManager: UserManager
 ) : ViewModel() {
 
@@ -40,6 +43,8 @@ class RestaurantDetailScreenModel(
     val event = _event.receiveAsFlow()
 
     private var currentPlaceId: String? = null
+    private var currentVisitId: Long? = null
+    private var visitObserveJob: Job? = null
     private var pagingController: TastyPagingController<ReviewItem, Long>? = null
     private var collectJob: Job? = null
 
@@ -186,12 +191,24 @@ class RestaurantDetailScreenModel(
                 resetState()
                 _event.trySend(RestaurantDetailEvent.StartDirections)
             }
-
-            RestaurantDetailIntent.ToggleVisited -> toggleVisitedClick()
+            RestaurantDetailIntent.ToggleVisited -> {
+                toggleVisitedClick()
+            }
         }
     }
 
-
+    fun loadPlaceData(placeId: String, forceRefresh: Boolean = false) {
+        if (currentPlaceId != placeId) {
+            collectJob?.cancel()
+            pagingController?.reset()
+            pagingController = null
+            _reviewsPagingState.value = TastyPagingState()
+        }
+        currentPlaceId = placeId
+        observeVisitStatus(placeId)
+        loadPlaceDetails(placeId, forceRefresh)
+        loadAiSummary(placeId)
+    }
 
     fun loadPlaceDetails(placeId: String, forceRefresh: Boolean = false) {
         viewModelScope.launch {
@@ -201,8 +218,7 @@ class RestaurantDetailScreenModel(
                     errorMessage = null
                 )
             }
-            val details = repository.fetchPlaceDetails(placeId, forceRefresh)
-            when (details) {
+            when (val details = repository.fetchPlaceDetails(placeId, forceRefresh)) {
                 is ResultWrapper.Error -> {
                     _detailsUiState.update {
                         it.copy(
@@ -230,6 +246,7 @@ class RestaurantDetailScreenModel(
             }
         }
     }
+
     private fun loadAiSummary(placeId: String) {
         viewModelScope.launch {
             _detailsUiState.update {
@@ -238,14 +255,11 @@ class RestaurantDetailScreenModel(
                     aiSummaryText = null,
                     aiSummaryError = null
                 )
-
             }
 
             when (val result = repository.getPlaceAiSummary(placeId)) {
                 is ResultWrapper.Success -> {
-                    println("AI_SUMMARY -> SUCCESS: hasSummary=${result.data.hasSummary}, text=${result.data.summaryText}")
                     val summaryText = if (result.data.hasSummary) result.data.summaryText else null
-
                     _detailsUiState.update {
                         it.copy(
                             isAiSummaryLoading = false,
@@ -254,9 +268,7 @@ class RestaurantDetailScreenModel(
                         )
                     }
                 }
-
                 is ResultWrapper.Error -> {
-                    println("AI_SUMMARY -> ERROR: ${result.message}")
                     _detailsUiState.update {
                         it.copy(
                             isAiSummaryLoading = false,
@@ -277,16 +289,23 @@ class RestaurantDetailScreenModel(
 
             _detailsUiState.update { state ->
                 state.copy(
-                    nameAndSurname = if (!fullName.isEmpty()) fullName else "Kullanıcı",
+                    nameAndSurname = if (fullName.isNotEmpty()) fullName else "Kullanıcı",
                     userProfile = userProfile
                 )
             }
         }
     }
 
-    fun loadPlaceData(placeId: String, forceRefresh: Boolean = false) {
-        loadPlaceDetails(placeId, forceRefresh)
-        loadAiSummary(placeId)
+    private fun observeVisitStatus(placeId: String) {
+        visitObserveJob?.cancel()
+        visitObserveJob = viewModelScope.launch {
+            visitRepository.observeVisitByPlaceId(placeId).collect { visit ->
+                currentVisitId = visit?.visitId
+                _detailsUiState.update { state ->
+                    state.copy(isVisited = visit != null)
+                }
+            }
+        }
     }
 
     fun loadReviewsForPlace(placeId: String) {
@@ -306,9 +325,7 @@ class RestaurantDetailScreenModel(
                     is ResultWrapper.Success -> {
                         response.data.data?.reviewList.orEmpty()
                     }
-
                     is ResultWrapper.Error -> {
-                        println("ScreenModel Paging Hatalı Yanıt: ${response.message}")
                         throw Exception(response.message)
                     }
                 }
@@ -338,7 +355,7 @@ class RestaurantDetailScreenModel(
             val lower = todayHoursText.lowercase()
             val isOpen24Hours = lower.contains("24 saat açık") || lower.contains("open 24 hours")
             if (isOpen24Hours) {
-                null // İstersen burada ayrı bir bayrak/metin de yönetebilirsin
+                null
             } else {
                 todayHoursText
                     .split('-', '–', '—')
@@ -352,6 +369,8 @@ class RestaurantDetailScreenModel(
 
         return isOpen to closingTime
     }
+
+    /*
 
     private fun toggleVisitedClick() {
         // Test Amaçlı Yazılmıştır
@@ -374,10 +393,86 @@ class RestaurantDetailScreenModel(
         }
     }
 
+     */
+
+
+    private fun toggleVisitedClick() {
+        val state = _detailsUiState.value
+
+        if (state.isTogglingVisited) return
+
+        viewModelScope.launch {
+            _detailsUiState.update { it.copy(isTogglingVisited = true) }
+
+            val visitIdToDelete = currentVisitId
+
+            if (state.isVisited && visitIdToDelete != null) {
+                when (val result = visitRepository.deleteVisit(visitIdToDelete)) {
+                    is ResultWrapper.Success -> {
+                        currentVisitId = null
+                        _detailsUiState.update {
+                            it.copy(isTogglingVisited = false, isVisited = false)
+                        }
+                    }
+                    is ResultWrapper.Error -> {
+                        _detailsUiState.update { it.copy(isTogglingVisited = false) }
+                        result.message.let { message ->
+                            _event.send(RestaurantDetailEvent.ShowToast(message))
+                        }
+                    }
+                }
+            } else {
+                val details = state.details
+                val lat = details?.geometry?.location?.lat
+                val lng = details?.geometry?.location?.lng
+
+                if (details == null || lat == null || lng == null) {
+                    _detailsUiState.update { it.copy(isTogglingVisited = false) }
+                    return@launch
+                }
+
+                val request = VisitRequest(
+                    placeId = details.placeId,
+                    placeName = details.name,
+                    categories = details.types.takeIf { it.isNotEmpty() }?.joinToString(", "),
+                    city = null,
+                    district = null,
+                    neighbourhood = null,
+                    formattedAddress = details.formattedAddress,
+                    latitude = lat,
+                    longitude = lng,
+                    tastyMapRating = details.tastyMapRating,
+                    googleRating = details.googleRating,
+                    isWantToPost = false
+                )
+
+                when (val result = visitRepository.addVisit(request)) {
+                    is ResultWrapper.Success -> {
+                        currentVisitId = result.data.visitId
+                        _detailsUiState.update {
+                            it.copy(isTogglingVisited = false, isVisited = true)
+                        }
+                    }
+                    is ResultWrapper.Error -> {
+                        _detailsUiState.update { it.copy(isTogglingVisited = false) }
+                        result.message.let { message ->
+                            _event.send(RestaurantDetailEvent.ShowToast(message))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+
     fun resetState() {
         currentPlaceId = null
+        currentVisitId = null
+        visitObserveJob?.cancel()
         collectJob?.cancel()
         pagingController?.reset()
+        pagingController = null
         _reviewsPagingState.value = TastyPagingState()
         _detailsUiState.value = PlaceDetailsUiState()
         initializeUser()
