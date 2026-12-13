@@ -27,8 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -39,8 +40,13 @@ import androidx.compose.ui.unit.sp
 import org.beem.tastymap.search.model.SearchVenue
 import org.beem.tastymap.search.state.SearchIntent
 import org.beem.tastymap.search.state.SearchUiState
-import org.beem.tastymap.ui.theme.AppColors
+import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
+import org.jetbrains.compose.resources.stringResource
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.action_clear
+import tastymap.composeapp.generated.resources.action_search
+import tastymap.composeapp.generated.resources.map_search_placeholder
 
 @Composable
 actual fun TastySearchOverlay(
@@ -48,6 +54,7 @@ actual fun TastySearchOverlay(
     onIntent: (SearchIntent) -> Unit,
     modifier: Modifier
 ) {
+    val customColors = LocalCustomColors.current
     val focusManager = LocalFocusManager.current
     val fontFamily = getAppFontFamily()
 
@@ -61,10 +68,10 @@ actual fun TastySearchOverlay(
                 animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
             ),
         shape = containerShape,
-        color = AppColors.Surface,
+        color = customColors.surface,
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
-        border = BorderStroke(0.8.dp, AppColors.BorderLight)
+        border = BorderStroke(0.8.dp, customColors.borderLight)
     ) {
         Column(
             modifier = Modifier
@@ -83,13 +90,13 @@ actual fun TastySearchOverlay(
                     CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
                         strokeWidth = 2.dp,
-                        color = AppColors.GourmetOrange
+                        color = customColors.gourmetOrange
                     )
                 } else {
                     Icon(
                         imageVector = Icons.Rounded.Search,
-                        contentDescription = "Ara",
-                        tint = AppColors.GourmetOrange,
+                        contentDescription = stringResource(Res.string.action_search),
+                        tint = customColors.gourmetOrange,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -104,11 +111,13 @@ actual fun TastySearchOverlay(
                 ) {
                     if (uiState.query.isEmpty()) {
                         Text(
-                            text = "Restoran, kafe veya lezzet ara...",
+                            text = stringResource(Res.string.map_search_placeholder),
                             fontFamily = fontFamily,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Normal,
-                            color = AppColors.TextTertiary
+                            color = customColors.textTertiary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
@@ -120,9 +129,9 @@ actual fun TastySearchOverlay(
                             fontFamily = fontFamily,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = AppColors.TextPrimary
+                            color = customColors.textPrimary
                         ),
-                        cursorBrush = SolidColor(AppColors.GourmetOrange),
+                        cursorBrush = SolidColor(customColors.gourmetOrange),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(
                             onSearch = {
@@ -141,12 +150,14 @@ actual fun TastySearchOverlay(
                 ) {
                     IconButton(
                         onClick = { onIntent(SearchIntent.ClearQuery) },
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier
+                            .size(28.dp)
+                            .pointerHoverIcon(PointerIcon.Hand)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Clear,
-                            contentDescription = "Temizle",
-                            tint = AppColors.TextSecondary,
+                            contentDescription = stringResource(Res.string.action_clear),
+                            tint = customColors.textSecondary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -157,7 +168,7 @@ actual fun TastySearchOverlay(
             if (isExpanded) {
                 HorizontalDivider(
                     thickness = 0.8.dp,
-                    color = AppColors.BorderLight
+                    color = customColors.borderLight
                 )
 
                 LazyColumn(
@@ -181,7 +192,7 @@ actual fun TastySearchOverlay(
                             HorizontalDivider(
                                 modifier = Modifier.padding(start = 54.dp, end = 16.dp),
                                 thickness = 0.5.dp,
-                                color = AppColors.BorderLight.copy(alpha = 0.6f)
+                                color = customColors.borderLight.copy(alpha = 0.6f)
                             )
                         }
                     }
@@ -196,6 +207,7 @@ private fun SearchVenueItem(
     venue: SearchVenue,
     onClick: () -> Unit
 ) {
+    val customColors = LocalCustomColors.current
     val fontFamily = getAppFontFamily()
 
     val isTastyRated = (venue.tastyMapRating ?: 0.0) > 0.0
@@ -206,6 +218,7 @@ private fun SearchVenueItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .pointerHoverIcon(PointerIcon.Hand)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -214,13 +227,13 @@ private fun SearchVenueItem(
             modifier = Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(AppColors.SurfaceVariant),
+                .background(customColors.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.LocationOn,
                 contentDescription = null,
-                tint = AppColors.GourmetOrange,
+                tint = customColors.gourmetOrange,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -236,7 +249,7 @@ private fun SearchVenueItem(
                 fontFamily = fontFamily,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = AppColors.TextPrimary,
+                color = customColors.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -248,7 +261,7 @@ private fun SearchVenueItem(
                     fontFamily = fontFamily,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Normal,
-                    color = AppColors.TextSecondary,
+                    color = customColors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -261,10 +274,10 @@ private fun SearchVenueItem(
 
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = if (isTastyRated) AppColors.WarmAmber.copy(alpha = 0.12f) else AppColors.SurfaceVariant,
+                color = if (isTastyRated) customColors.accentAmber.copy(alpha = 0.14f) else customColors.surfaceVariant,
                 border = BorderStroke(
                     width = 0.5.dp,
-                    color = if (isTastyRated) AppColors.WarmAmber.copy(alpha = 0.3f) else AppColors.BorderLight
+                    color = if (isTastyRated) customColors.accentAmber.copy(alpha = 0.35f) else customColors.dividerOnVariant
                 )
             ) {
                 Row(
@@ -275,7 +288,7 @@ private fun SearchVenueItem(
                     Icon(
                         imageVector = Icons.Rounded.Star,
                         contentDescription = null,
-                        tint = if (isTastyRated) AppColors.WarmAmber else Color(0xFFF59E0B),
+                        tint = if (isTastyRated) customColors.accentAmber else customColors.gold,
                         modifier = Modifier.size(13.dp)
                     )
 
@@ -286,7 +299,7 @@ private fun SearchVenueItem(
                         fontFamily = fontFamily,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isTastyRated) AppColors.WarmAmber else AppColors.TextPrimary,
+                        color = if (isTastyRated) customColors.accentAmber else customColors.textPrimary,
                         lineHeight = 12.sp
                     )
                 }

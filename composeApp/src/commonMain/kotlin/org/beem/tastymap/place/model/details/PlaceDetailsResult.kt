@@ -21,6 +21,7 @@ data class PlaceDetailsResult(
 
     val priceLevel: Int? = null,
     val types: List<String> = emptyList(),
+    val address: PlaceAddressDto? = null,
     val formattedAddress: String? = null,
     val formattedPhoneNumber: String? = null,
     val internationalPhoneNumber: String? = null,
