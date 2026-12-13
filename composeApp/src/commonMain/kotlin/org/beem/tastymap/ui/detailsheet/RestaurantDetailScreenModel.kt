@@ -395,7 +395,6 @@ class RestaurantDetailScreenModel(
 
      */
 
-
     private fun toggleVisitedClick() {
         val state = _detailsUiState.value
 

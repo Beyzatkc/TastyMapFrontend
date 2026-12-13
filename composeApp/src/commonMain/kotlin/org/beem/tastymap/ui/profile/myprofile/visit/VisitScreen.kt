@@ -1,6 +1,7 @@
 package org.beem.tastymap.ui.profile.myprofile.visit
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -42,6 +43,7 @@ import tastymap.composeapp.generated.resources.visit_item_delete_desc
 import tastymap.composeapp.generated.resources.visit_item_rating_desc
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -316,7 +319,8 @@ fun VisitScreen(navController: NavController) {
             )
         }
     }
-}@Composable
+}
+@Composable
 private fun VisitItemCard(
     visit: VisitResponse,
     onItemClick: () -> Unit,
@@ -325,6 +329,20 @@ private fun VisitItemCard(
     val customColors = LocalCustomColors.current
     var isExpanded by remember { mutableStateOf(false) }
 
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        label = "ChevronRotation"
+    )
+
+    val borderColor by animateColorAsState(
+        targetValue = if (isExpanded) {
+            customColors.borderStrong.copy(alpha = 0.9f)
+        } else {
+            customColors.borderLight.copy(alpha = 0.85f)
+        },
+        label = "CardBorderColor"
+    )
+
     val locationText = visit.formattedAddress?.takeIf { it.isNotBlank() }
         ?: listOfNotNull(
             visit.neighbourhood?.takeIf { it.isNotBlank() },
@@ -332,56 +350,72 @@ private fun VisitItemCard(
             visit.city?.takeIf { it.isNotBlank() }
         ).joinToString(", ")
 
+    val formattedCategories = remember(visit.categories) {
+        visit.categories
+            ?.split(",")
+            ?.map { it.trim().replace("_", " ") }
+            ?.filter { it.isNotBlank() }
+            ?.joinToString(" • ") { word ->
+                word.replaceFirstChar { it.uppercase() }
+            }
+            ?.takeIf { it.isNotBlank() }
+    }
+
+    val buttonContentColor = if (customColors.isDark) customColors.navyDark else Color.White
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(20.dp))
             .clickable { isExpanded = !isExpanded }
             .animateContentSize(
                 animationSpec = spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMedium
+                    stiffness = Spring.StiffnessMediumLow
                 )
             ),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         color = customColors.surface,
-        border = BorderStroke(1.dp, customColors.borderLight.copy(alpha = 0.8f)),
-        shadowElevation = 0.5.dp
+        border = BorderStroke(1.dp, borderColor),
+        shadowElevation = if (isExpanded) 2.dp else 0.5.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
+            // 1. Üst Başlık Satırı
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(customColors.gourmetOrange.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    modifier = Modifier.size(44.dp),
+                    shape = RoundedCornerShape(13.dp),
+                    color = customColors.surfaceVariant,
+                    border = BorderStroke(0.75.dp, customColors.borderLight.copy(alpha = 0.8f))
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Place,
-                        contentDescription = null,
-                        tint = customColors.gourmetOrange,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Place,
+                            contentDescription = null,
+                            tint = customColors.textPrimary,
+                            modifier = Modifier.size(21.dp)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
 
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text(
                         text = visit.placeName,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.SemiBold,
+                            letterSpacing = (-0.2).sp,
                             color = customColors.textPrimary
                         ),
                         maxLines = 1,
@@ -389,9 +423,11 @@ private fun VisitItemCard(
                     )
 
                     Text(
-                        text = visit.categories ?: stringResource(Res.string.visit_item_category_unspecified),
+                        text = formattedCategories
+                            ?: stringResource(Res.string.visit_item_category_unspecified),
                         style = MaterialTheme.typography.bodySmall.copy(
-                            color = customColors.textSecondary
+                            color = customColors.textSecondary,
+                            fontSize = 12.5.sp
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -400,24 +436,27 @@ private fun VisitItemCard(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(customColors.background),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    modifier = Modifier.size(30.dp),
+                    shape = CircleShape,
+                    color = customColors.surfaceVariant.copy(alpha = 0.8f)
                 ) {
-                    Icon(
-                        imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = customColors.textSecondary,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = customColors.textSecondary,
+                            modifier = Modifier
+                                .size(19.dp)
+                                .graphicsLayer { rotationZ = chevronRotation }
+                        )
+                    }
                 }
             }
 
-            // 2. Tam Genişlikte Puan Rozetleri
-            val hasAnyRating = (visit.tastyMapRating ?: 0.0) > 0.0 || (visit.googleRating ?: 0.0) > 0.0
+            // 2. Nötr Gri Puan Rozetleri
+            val hasAnyRating =
+                (visit.tastyMapRating ?: 0.0) > 0.0 || (visit.googleRating ?: 0.0) > 0.0
             if (hasAnyRating) {
                 VisitRatingBadges(
                     tastyMapRating = visit.tastyMapRating,
@@ -427,106 +466,123 @@ private fun VisitItemCard(
                 )
             }
 
-            // 3. Açılır Detay ve Aksiyon Alanı
+            // 3. Açılır Detay Paneli ve Aksiyonlar
             if (isExpanded) {
                 Spacer(modifier = Modifier.height(14.dp))
-                HorizontalDivider(
-                    color = customColors.borderLight.copy(alpha = 0.7f),
-                    thickness = 1.dp
-                )
-                Spacer(modifier = Modifier.height(12.dp))
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (locationText.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.Top) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = customColors.surfaceVariant.copy(alpha = 0.45f),
+                    border = BorderStroke(0.75.dp, customColors.borderLight.copy(alpha = 0.7f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 11.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        if (locationText.isNotEmpty()) {
+                            Row(verticalAlignment = Alignment.Top) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Place,
+                                    contentDescription = null,
+                                    tint = customColors.textSecondary,
+                                    modifier = Modifier
+                                        .padding(top = 2.dp)
+                                        .size(15.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = locationText,
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        color = customColors.textBody,
+                                        lineHeight = 18.sp
+                                    ),
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+
+                        if (locationText.isNotEmpty()) {
+                            HorizontalDivider(
+                                color = customColors.borderLight.copy(alpha = 0.7f),
+                                thickness = 0.75.dp
+                            )
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                imageVector = Icons.Outlined.Place,
+                                imageVector = Icons.Outlined.CalendarToday,
                                 contentDescription = null,
                                 tint = customColors.textSecondary,
-                                modifier = Modifier
-                                    .padding(top = 2.dp)
-                                    .size(16.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = locationText,
+                                text = formatToRelativeDateTime(visit.createdAt),
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    color = customColors.textPrimary,
-                                    lineHeight = 18.sp
-                                ),
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Outlined.CalendarToday,
-                            contentDescription = null,
-                            tint = customColors.textSecondary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = formatToRelativeDateTime(visit.createdAt),
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = customColors.textSecondary
-                            )
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        TextButton(
-                            onClick = onDeleteClick,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = customColors.textSecondary
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = stringResource(Res.string.visit_item_delete_desc),
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Sil",
-                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = customColors.textSecondary,
                                     fontWeight = FontWeight.Medium
                                 )
                             )
                         }
+                    }
+                }
 
-                        Button(
-                            onClick = onItemClick,
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = customColors.navy,
-                                contentColor = Color.White
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
-                        ) {
-                            Text(
-                                text = "Mekana Git",
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(
+                        onClick = onDeleteClick,
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = customColors.textSecondary
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = stringResource(Res.string.visit_item_delete_desc),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "Sil",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Medium
                             )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                        )
+                    }
+
+                    Button(
+                        onClick = onItemClick,
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 9.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = customColors.navy,
+                            contentColor = buttonContentColor
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                    ) {
+                        Text(
+                            text = "Mekana Git",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 0.1.sp
                             )
-                        }
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
             }
