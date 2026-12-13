@@ -819,6 +819,7 @@
     <string name="map_search_area_loading">Mekanlar Aranıyor...</string>
     <string name="map_search_area_success">Bölge Tarandı</string>
     <string name="map_search_area_error">Mekanlar Alınamadı</string>
-    
+
+    <string name="map_center_on_user">Konumuma odaklan</string>
 
 </resources>

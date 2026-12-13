@@ -166,6 +166,7 @@ fun CreatePostScreen(navController: NavController) {
                             .background(customColors.background),
                         contentAlignment = Alignment.Center
                     ) {
+
                         Box(
                             modifier = Modifier
                                 .responsiveContentWidth()
@@ -287,6 +288,7 @@ fun CreatePostScreen(navController: NavController) {
                                         )
 
                                         Spacer(modifier = Modifier.height(6.dp))
+
 
                                         Text(
                                             text = stringResource(Res.string.post_description_hint),
