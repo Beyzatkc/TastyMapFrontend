@@ -11,6 +11,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.beem.tastymap.core.network.ResultWrapper
 import org.beem.tastymap.core.util.GeoUtils
+import org.beem.tastymap.core.util.log.AppLogger
 import org.beem.tastymap.data.model.LocationData
 import org.beem.tastymap.data.model.Restaurant
 import org.beem.tastymap.map.model.ActiveRouteState
@@ -41,6 +42,8 @@ class MapScreenModel(
     // Tek seferlik kamera animasyonları için Channel (SharedFlow'dan daha güvenlidir, UI hazır olana kadar bekler)
     private val _event = Channel<MapEvent>(Channel.BUFFERED)
     val event = _event.receiveAsFlow()
+
+    private val AUTO_RESEARCH_DISTANCE_METERS = 450.0
 
     private val jsonConfig = Json {
         encodeDefaults = true
@@ -147,6 +150,7 @@ class MapScreenModel(
                     }
 
                     checkOffRoute(filteredLocation)
+                    checkAutoResearchByUserMovement(filteredLocation)
                 }
             }
         }
@@ -196,6 +200,23 @@ class MapScreenModel(
         }
     }
 
+    private fun checkAutoResearchByUserMovement(userLoc: LocationData) {
+        if (lastSearchedLat == 0.0 && lastSearchedLng == 0.0) return
+        if (searchJob?.isActive == true) return
+        if (_uiState.value.activeRoute is ActiveRouteState.Active) return
+
+        val distanceFromLastSearch = GeoUtils.distanceInMeters(
+            lastSearchedLat,
+            lastSearchedLng,
+            userLoc.latitude,
+            userLoc.longitude
+        )
+
+        if (distanceFromLastSearch >= AUTO_RESEARCH_DISTANCE_METERS) {
+            fetchNearbyRestaurants(userLoc.latitude, userLoc.longitude)
+        }
+    }
+
     private fun handleCameraIdle(lat: Double, lng: Double, zoom: Double) {
         _uiState.update {
             it.copy(cameraPosition = CameraPositionState(lat, lng, zoom.toFloat()))
@@ -232,6 +253,7 @@ class MapScreenModel(
                 keywords = listOf("restaurant", "meal_takeaway", "cafe")
             )
 
+            AppLogger.d("MapViewModel", "fetchNearbyRestaurants ${request.lat}, ${request.lng}")
             when (val response = repository.searchMap(request)) {
                 is ResultWrapper.Success -> {
                     val rebuiltJson = rebuildGeoJson(response.data.geoJson)

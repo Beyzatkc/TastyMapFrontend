@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.rounded.NearMe
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -21,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -31,12 +32,14 @@ import org.beem.tastymap.data.model.LocationData
 import org.beem.tastymap.map.cache.MapStyleCacheManager
 import org.beem.tastymap.map.mapstylelayers.setupRestaurantLayer
 import org.beem.tastymap.map.mapstylelayers.setupUserLocationLayer
-import org.beem.tastymap.ui.theme.AppColors
 import org.beem.tastymap.ui.theme.LocalCustomColors
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.map_center_on_user
 
 @Composable
 actual fun TastyMapComponent(
@@ -119,18 +122,19 @@ actual fun TastyMapComponent(
                 .align(Alignment.BottomEnd)
                 .padding(bottom = 24.dp, end = 16.dp)
                 .size(48.dp)
-                .border(1.dp, AppColors.BorderLight, RoundedCornerShape(16.dp)),
+                .pointerHoverIcon(PointerIcon.Hand)
+                .border(1.dp, customColors.borderLight, RoundedCornerShape(16.dp)),
             shape = RoundedCornerShape(16.dp),
-            containerColor = AppColors.Surface,
-            contentColor = AppColors.GourmetOrange,
+            containerColor = customColors.surface,
+            contentColor = customColors.gourmetOrange,
             elevation = FloatingActionButtonDefaults.elevation(
-                defaultElevation = 6.dp,
+                defaultElevation = if (customColors.isDark) 2.dp else 6.dp,
                 pressedElevation = 2.dp
             )
         ) {
             Icon(
                 imageVector = Icons.Rounded.NearMe,
-                contentDescription = "Merkeze Odaklan",
+                contentDescription = stringResource(Res.string.map_center_on_user),
                 modifier = Modifier.size(22.dp)
             )
         }

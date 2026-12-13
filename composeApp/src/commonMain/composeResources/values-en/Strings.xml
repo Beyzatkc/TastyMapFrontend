@@ -812,4 +812,6 @@
     <string name="map_search_area_success">Area Scanned</string>
     <string name="map_search_area_error">Couldn\'t Load Places</string>
 
+    <string name="map_center_on_user">Center on my location</string>
+
 </resources>
