@@ -289,6 +289,7 @@ fun CreatePostScreen(navController: NavController) {
 
                                         Spacer(modifier = Modifier.height(6.dp))
 
+
                                         Text(
                                             text = stringResource(Res.string.post_description_hint),
                                             style = MaterialTheme.typography.bodySmall,
