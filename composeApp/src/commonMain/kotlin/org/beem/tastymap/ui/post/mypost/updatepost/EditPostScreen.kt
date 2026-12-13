@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,7 +47,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import tastymap.composeapp.generated.resources.Res
 import tastymap.composeapp.generated.resources.*
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditPostScreen(
@@ -90,214 +91,215 @@ fun EditPostScreen(
         }
     }
 
-    Scaffold(
-        containerColor = customColors.background,
-        topBar = {
-            Column {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(Res.string.edit_post_title),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold
-                            ),
-                            color = customColors.textPrimary
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.popBackStack() }) { // YENİ: popBackStack()
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.profile_back_cd),
-                                tint = customColors.textPrimary,
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = customColors.background,
+            topBar = {
+                Column {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = stringResource(Res.string.edit_post_title),
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                color = customColors.textPrimary
                             )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = customColors.background
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = { navController.popBackStack() }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.profile_back_cd),
+                                    tint = customColors.textPrimary,
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = customColors.background
+                        )
                     )
-                )
-            }
-        },
-        bottomBar = {
-            if (uiState.post != null) {
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
+                }
+            },
+            bottomBar = {
+                AnimatedVisibility(
+                    visible = uiState.post != null && !isSuccessAnimated
                 ) {
                     Box(
                         modifier = Modifier
-                            .responsiveContentWidth()
-                            .background(customColors.background)
-                            .padding(16.dp)
+                            .fillMaxWidth()
+                            .background(customColors.background),
+                        contentAlignment = Alignment.Center
                     ) {
-                        TastyButton(
-                            text = stringResource(Res.string.edit_profile_save),
-                            onClick = {
-                                val request = PostUpdateRequest(
-                                    explanation = explanation.ifBlank { null },
-                                    commentEnabled = commentEnabled
-                                )
-                                screenModel.updatePost(postId, request)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            isLoading = uiState.isActionLoading,
-                            backcolor = customColors.navy,
-                            textcolor = Color.White
-                        )
+                        Box(
+                            modifier = Modifier
+                                .responsiveContentWidth()
+                                .padding(16.dp)
+                        ) {
+                            TastyButton(
+                                text = stringResource(Res.string.edit_profile_save),
+                                onClick = {
+                                    val request = PostUpdateRequest(
+                                        explanation = explanation.ifBlank { null },
+                                        commentEnabled = commentEnabled
+                                    )
+                                    screenModel.updatePost(postId, request)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                isLoading = uiState.isActionLoading,
+                                backcolor = customColors.navy,
+                                textcolor = Color.White
+                            )
+                        }
                     }
                 }
             }
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = Alignment.TopCenter
-        ) {
-
-            when {
-                uiState.isLoading && uiState.post == null -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = customColors.navy)
+        ) { paddingValues ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                when {
+                    uiState.isLoading && uiState.post == null -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = customColors.navy)
+                        }
                     }
-                }
 
-                uiState.post != null -> {
-                    val post = uiState.post!!
+                    uiState.post != null -> {
+                        val post = uiState.post!!
 
-                    Column(
-                        modifier = Modifier
-                            .responsiveContentWidth()
-                            .fillMaxHeight()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(20.dp)
-                    ) {
-
-                        ReadOnlyPlaceCard(
-                            post = post,
-                            customColors = customColors
-                        )
-
-                        if (post.photoUrls.isNotEmpty()) {
-                            ReadOnlyPhotosSection(
-                                photos = post.photoUrls,
+                        Column(
+                            modifier = Modifier
+                                .responsiveContentWidth()
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(20.dp)
+                        ) {
+                            ReadOnlyPlaceCard(
+                                post = post,
                                 customColors = customColors
                             )
-                        }
 
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = customColors.surface
-                            ),
-                            border = BorderStroke(1.dp, customColors.borderLight)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp)
+                            if (post.photoUrls.isNotEmpty()) {
+                                ReadOnlyPhotosSection(
+                                    photos = post.photoUrls,
+                                    customColors = customColors
+                                )
+                            }
+
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = customColors.surface
+                                ),
+                                border = BorderStroke(1.dp, customColors.borderLight)
                             ) {
-                                Text(
-                                    text = stringResource(Res.string.place_about_placeholder),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = customColors.textPrimary
-                                )
-
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                Text(
-                                    text = stringResource(Res.string.post_description_hint),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = customColors.textSecondary
-                                )
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                TastyTextField(
-                                    value = explanation,
-                                    onValueChange = {
-                                        if (it.length <= 500) {
-                                            explanation = it
-                                        }
-                                    },
-                                    label = "",
-                                    singleLine = false,
-                                    maxLines = 5,
-                                    error = uiState.explanationError?.let { stringResource(it) }
-                                )
-
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 8.dp),
-                                    horizontalArrangement = Arrangement.End
+                                Column(
+                                    modifier = Modifier.padding(16.dp)
                                 ) {
                                     Text(
-                                        text = "${explanation.length}/500",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (explanation.length >= 500) {
-                                            customColors.error
-                                        } else {
-                                            customColors.textSecondary
-                                        }
+                                        text = stringResource(Res.string.place_about_placeholder),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = customColors.textPrimary
                                     )
+
+                                    Spacer(modifier = Modifier.height(6.dp))
+
+                                    Text(
+                                        text = stringResource(Res.string.post_description_hint),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = customColors.textSecondary
+                                    )
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    TastyTextField(
+                                        value = explanation,
+                                        onValueChange = {
+                                            if (it.length <= 500) {
+                                                explanation = it
+                                            }
+                                        },
+                                        label = "",
+                                        singleLine = false,
+                                        maxLines = 5,
+                                        error = uiState.explanationError?.let { stringResource(it) }
+                                    )
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 8.dp),
+                                        horizontalArrangement = Arrangement.End
+                                    ) {
+                                        Text(
+                                            text = "${explanation.length}/500",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (explanation.length >= 500) {
+                                                customColors.error
+                                            } else {
+                                                customColors.textSecondary
+                                            }
+                                        )
+                                    }
                                 }
                             }
-                        }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(customColors.surface)
-                                .border(
-                                    1.dp,
-                                    customColors.borderLight,
-                                    RoundedCornerShape(16.dp)
-                                )
-                                .padding(horizontal = 16.dp, vertical = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(customColors.surface)
+                                    .border(
+                                        1.dp,
+                                        customColors.borderLight,
+                                        RoundedCornerShape(16.dp)
+                                    )
+                                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(
-                                    text = stringResource(Res.string.comments),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = customColors.textPrimary
-                                )
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(Res.string.comments),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = customColors.textPrimary
+                                    )
 
-                                Text(
-                                    text = stringResource(Res.string.allow_comments),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = customColors.textSecondary
+                                    Text(
+                                        text = stringResource(Res.string.allow_comments),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = customColors.textSecondary
+                                    )
+                                }
+
+                                Switch(
+                                    checked = commentEnabled,
+                                    onCheckedChange = { commentEnabled = it },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = customColors.surface,
+                                        checkedTrackColor = customColors.navy,
+                                        uncheckedThumbColor = customColors.surface,
+                                        uncheckedTrackColor = customColors.borderStrong,
+                                        uncheckedBorderColor = customColors.borderStrong
+                                    )
                                 )
                             }
 
-                            Switch(
-                                checked = commentEnabled,
-                                onCheckedChange = { commentEnabled = it },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = customColors.surface,
-                                    checkedTrackColor = customColors.navy,
-                                    uncheckedThumbColor = customColors.surface,
-                                    uncheckedTrackColor = customColors.borderStrong,
-                                    uncheckedBorderColor = customColors.borderStrong
-                                )
-                            )
+                            Spacer(modifier = Modifier.height(40.dp))
                         }
-
-                        Spacer(modifier = Modifier.height(40.dp))
                     }
                 }
             }
@@ -305,14 +307,18 @@ fun EditPostScreen(
 
         AnimatedVisibility(
             visible = isSuccessAnimated,
-            enter = fadeIn(animationSpec = tween(300)) + scaleIn(initialScale = 0.8f, animationSpec = tween(300)),
+            enter = fadeIn(animationSpec = tween(300)) + scaleIn(
+                initialScale = 0.8f,
+                animationSpec = tween(300)
+            ),
             exit = fadeOut(animationSpec = tween(200)),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxSize()
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(customColors.background.copy(alpha = 0.95f)),
+                    .background(customColors.background.copy(alpha = 0.95f))
+                    .clickable(enabled = false) {},
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -335,7 +341,8 @@ fun EditPostScreen(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = uiState.successMessageRes?.let { stringResource(it) } ?: stringResource(Res.string.edit_post_success),
+                        text = uiState.successMessageRes?.let { stringResource(it) }
+                            ?: stringResource(Res.string.edit_post_success),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             color = customColors.textPrimary
@@ -345,72 +352,96 @@ fun EditPostScreen(
             }
         }
     }
-}
-@Composable
+}@Composable
 private fun ReadOnlyPlaceCard(
     post: PostResponse,
     customColors: CustomColors
 ) {
-    Card(
+    val locationText = listOfNotNull(post.district, post.city)
+        .filter { it.isNotBlank() }
+        .joinToString(", ")
+
+    val hasAnyRating =
+        (post.tastyMapRating ?: 0.0) > 0.0 || (post.googleRating ?: 0.0) > 0.0
+
+    Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = customColors.surface),
-        border = BorderStroke(1.dp, customColors.borderLight)
+        color = customColors.surface,
+        border = BorderStroke(1.dp, customColors.borderLight.copy(alpha = 0.85f)),
+        shadowElevation = 0.5.dp
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(14.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(customColors.gourmetOrange),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Place,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+                Surface(
+                    modifier = Modifier.size(42.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = customColors.surfaceVariant,
+                    border = BorderStroke(0.75.dp, customColors.borderLight.copy(alpha = 0.8f))
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Outlined.Place,
+                            contentDescription = null,
+                            tint = customColors.textPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
 
-            Spacer(modifier = Modifier.width(14.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = post.placeName.orEmpty(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = customColors.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                val locationText = listOfNotNull(post.district, post.city)
-                    .filter { it.isNotBlank() }
-                    .joinToString(", ")
-
-                if (locationText.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text(
-                        text = locationText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = customColors.textSecondary,
+                        text = post.placeName.orEmpty(),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = (-0.2).sp,
+                            color = customColors.textPrimary
+                        ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+
+                    if (locationText.isNotEmpty()) {
+                        Text(
+                            text = locationText,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = customColors.textSecondary,
+                                fontSize = 12.5.sp
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Icon(
+                    imageVector = Icons.Default.Lock,
+                    contentDescription = stringResource(Res.string.cannot_be_changed),
+                    tint = customColors.textTertiary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
+            if (hasAnyRating) {
                 VisitRatingBadges(
                     tastyMapRating = post.tastyMapRating,
                     googleRating = post.googleRating,
                     customColors = customColors,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(top = 12.dp)
                 )
             }
         }
@@ -460,7 +491,7 @@ private fun ReadOnlyPhotosSection(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1f)
+                .aspectRatio(0.8f)
                 .clip(RoundedCornerShape(16.dp))
                 .border(1.dp, customColors.borderLight, RoundedCornerShape(16.dp))
                 .background(customColors.surface)
@@ -472,7 +503,7 @@ private fun ReadOnlyPhotosSection(
                 AsyncImage(
                     model = photos[page],
                     contentDescription = null,
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
             }
