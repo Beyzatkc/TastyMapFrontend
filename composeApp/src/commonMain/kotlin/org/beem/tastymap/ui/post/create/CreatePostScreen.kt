@@ -182,6 +182,7 @@ fun CreatePostScreen(navController: NavController) {
                                             categories = visit.categories,
                                             city = visit.city,
                                             district = visit.district,
+                                            formattedAddress = visit.formattedAddress,
                                             neighbourhood = visit.neighbourhood,
                                             latitude = visit.latitude,
                                             longitude = visit.longitude,
