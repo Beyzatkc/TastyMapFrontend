@@ -125,276 +125,279 @@ fun CreatePostScreen(navController: NavController) {
         }
     }
 
-    Scaffold(
-        containerColor = customColors.background,
-        topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.create_post_title),
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                color = customColors.textPrimary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = customColors.background
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = customColors.background,
+            topBar = {
+                Column {
+                    CenterAlignedTopAppBar(
+                        title = {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.create_post_title),
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    ),
+                                    color = customColors.textPrimary
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                            containerColor = customColors.background
+                        )
                     )
-                )
-                HorizontalDivider(
-                    color = customColors.borderLight.copy(alpha = 0.6f),
-                    thickness = 1.dp
-                )
-            }
-        },
-        bottomBar = {
-            AnimatedVisibility(
-                visible = selectedVisit != null
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(customColors.background),
-                    contentAlignment = Alignment.Center
+                    HorizontalDivider(
+                        color = customColors.borderLight.copy(alpha = 0.6f),
+                        thickness = 1.dp
+                    )
+                }
+            },
+            bottomBar = {
+                AnimatedVisibility(
+                    visible = selectedVisit != null && !isSuccessAnimated
                 ) {
                     Box(
                         modifier = Modifier
-                            .responsiveContentWidth()
-                            .padding(16.dp)
+                            .fillMaxWidth()
+                            .background(customColors.background),
+                        contentAlignment = Alignment.Center
                     ) {
-                        TastyButton(
-                            text = stringResource(Res.string.share_post),
-                            onClick = {
-                                selectedVisit?.let { visit ->
-                                    val request = PostAndVisitRequest(
-                                        placeId = visit.placeId,
-                                        placeName = visit.placeName,
-                                        categories = visit.categories,
-                                        city = visit.city,
-                                        district = visit.district,
-                                        neighbourhood = visit.neighbourhood,
-                                        latitude = visit.latitude,
-                                        longitude = visit.longitude,
-                                        tastyMapRating = visit.tastyMapRating,
-                                        googleRating = visit.googleRating,
-                                        isWantToPost = true,
-                                        explanation = explanation.ifBlank { null },
-                                        photoUrl = emptyList(),
-                                        commentEnabled = commentEnabled
-                                    )
-                                    viewModel.addPost(
-                                        request = request,
-                                        selectedImagesBytes = selectedImagesBytes
-                                    )
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            isLoading = uiState.isLoading,
-                            backcolor = customColors.navy,
-                            textcolor = Color.White
-                        )
+                        Box(
+                            modifier = Modifier
+                                .responsiveContentWidth()
+                                .padding(16.dp)
+                        ) {
+                            TastyButton(
+                                text = stringResource(Res.string.share_post),
+                                onClick = {
+                                    selectedVisit?.let { visit ->
+                                        val request = PostAndVisitRequest(
+                                            placeId = visit.placeId,
+                                            placeName = visit.placeName,
+                                            categories = visit.categories,
+                                            city = visit.city,
+                                            district = visit.district,
+                                            neighbourhood = visit.neighbourhood,
+                                            latitude = visit.latitude,
+                                            longitude = visit.longitude,
+                                            tastyMapRating = visit.tastyMapRating,
+                                            googleRating = visit.googleRating,
+                                            isWantToPost = true,
+                                            explanation = explanation.ifBlank { null },
+                                            photoUrl = emptyList(),
+                                            commentEnabled = commentEnabled
+                                        )
+                                        viewModel.addPost(
+                                            request = request,
+                                            selectedImagesBytes = selectedImagesBytes
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                isLoading = uiState.isLoading,
+                                backcolor = customColors.navy,
+                                textcolor = Color.White
+                            )
+                        }
                     }
                 }
             }
-        }
-    ) { paddingValues ->
+        ) { paddingValues ->
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
             Column(
                 modifier = Modifier
-                    .responsiveContentWidth()
-                    .padding(
-                        horizontal = 20.dp,
-                        vertical = 12.dp
-                    ),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-
-                VisitSelectorCard(
-                    selectedVisit = selectedVisit,
-                    customColors = customColors,
-                    onClick = {
-                        showVisitSheet = true
-                    }
-                )
-
-                AnimatedVisibility(
-                    visible = selectedVisit != null,
-                    enter = fadeIn() + expandVertically()
+                Column(
+                    modifier = Modifier
+                        .responsiveContentWidth()
+                        .padding(
+                            horizontal = 20.dp,
+                            vertical = 12.dp
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
 
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(24.dp)
+                    VisitSelectorCard(
+                        selectedVisit = selectedVisit,
+                        customColors = customColors,
+                        onClick = {
+                            showVisitSheet = true
+                        }
+                    )
+
+                    AnimatedVisibility(
+                        visible = selectedVisit != null,
+                        enter = fadeIn() + expandVertically()
                     ) {
 
-                        PhotoUploadArea(
-                            customColors = customColors,
-                            error = uiState.photoError?.let { stringResource(it) },
-                            selectedImagesBytes = selectedImagesBytes,
-                            onAddClick = {
-                                showImagePickerSheet = true
-                            },
-                            onRemoveClick = { index ->
-                                if (index in selectedImagesBytes.indices) {
-                                    selectedImagesBytes =
-                                        selectedImagesBytes.toMutableList().apply {
-                                            removeAt(index)
-                                        }
-                                }
-                            }
-                        )
-
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
+                            verticalArrangement = Arrangement.spacedBy(24.dp)
                         ) {
 
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = customColors.surface
-                                ),
-                                border = BorderStroke(
-                                    1.dp,
-                                    customColors.borderLight
-                                )
+                            PhotoUploadArea(
+                                customColors = customColors,
+                                error = uiState.photoError?.let { stringResource(it) },
+                                selectedImagesBytes = selectedImagesBytes,
+                                onAddClick = {
+                                    showImagePickerSheet = true
+                                },
+                                onRemoveClick = { index ->
+                                    if (index in selectedImagesBytes.indices) {
+                                        selectedImagesBytes =
+                                            selectedImagesBytes.toMutableList().apply {
+                                                removeAt(index)
+                                            }
+                                    }
+                                }
+                            )
+
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
                             ) {
 
-                                Column(
-                                    modifier = Modifier.padding(16.dp)
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = customColors.surface
+                                    ),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        customColors.borderLight
+                                    )
                                 ) {
 
-                                    Text(
-                                        text = stringResource(Res.string.place_about_placeholder),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = customColors.textPrimary
-                                    )
-
-                                    Spacer(modifier = Modifier.height(6.dp))
-
-                                    Text(
-                                        text = stringResource(Res.string.post_description_hint),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = customColors.textSecondary
-                                    )
-
-                                    Spacer(modifier = Modifier.height(16.dp))
-
-                                    TastyTextField(
-                                        value = explanation,
-                                        onValueChange = {
-                                            if (it.length <= 500) {
-                                                explanation = it
-
-                                                if (uiState.explanationError != null) {
-                                                    viewModel.clearErrors()
-                                                }
-                                            }
-                                        },
-                                        label = "",
-                                        singleLine = false,
-                                        maxLines = 5,
-                                        error = uiState.explanationError?.let {
-                                            stringResource(
-                                                it
-                                            )
-                                        }
-                                    )
-
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 8.dp),
-                                        horizontalArrangement = Arrangement.End
+                                    Column(
+                                        modifier = Modifier.padding(16.dp)
                                     ) {
+
                                         Text(
-                                            text = "${explanation.length}/500",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (explanation.length >= 500) {
-                                                customColors.error
-                                            } else {
-                                                customColors.textSecondary
+                                            text = stringResource(Res.string.place_about_placeholder),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = customColors.textPrimary
+                                        )
+
+                                        Spacer(modifier = Modifier.height(6.dp))
+
+                                        Text(
+                                            text = stringResource(Res.string.post_description_hint),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = customColors.textSecondary
+                                        )
+
+                                        Spacer(modifier = Modifier.height(16.dp))
+
+                                        TastyTextField(
+                                            value = explanation,
+                                            onValueChange = {
+                                                if (it.length <= 500) {
+                                                    explanation = it
+
+                                                    if (uiState.explanationError != null) {
+                                                        viewModel.clearErrors()
+                                                    }
+                                                }
+                                            },
+                                            label = "",
+                                            singleLine = false,
+                                            maxLines = 5,
+                                            error = uiState.explanationError?.let {
+                                                stringResource(
+                                                    it
+                                                )
                                             }
                                         )
+
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(top = 8.dp),
+                                            horizontalArrangement = Arrangement.End
+                                        ) {
+                                            Text(
+                                                text = "${explanation.length}/500",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (explanation.length >= 500) {
+                                                    customColors.error
+                                                } else {
+                                                    customColors.textSecondary
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(customColors.surface)
-                                .border(
-                                    1.dp,
-                                    customColors.borderLight,
-                                    RoundedCornerShape(16.dp)
-                                )
-                                .padding(
-                                    horizontal = 16.dp,
-                                    vertical = 16.dp
-                                ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(customColors.surface)
+                                    .border(
+                                        1.dp,
+                                        customColors.borderLight,
+                                        RoundedCornerShape(16.dp)
+                                    )
+                                    .padding(
+                                        horizontal = 16.dp,
+                                        vertical = 16.dp
+                                    ),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
 
-                                Text(
-                                    text = stringResource(Res.string.comments),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = customColors.textPrimary
-                                )
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
 
-                                Text(
-                                    text = stringResource(Res.string.allow_comments),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = customColors.textSecondary
+                                    Text(
+                                        text = stringResource(Res.string.comments),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = customColors.textPrimary
+                                    )
+
+                                    Text(
+                                        text = stringResource(Res.string.allow_comments),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = customColors.textSecondary
+                                    )
+                                }
+
+                                Switch(
+                                    checked = commentEnabled,
+                                    onCheckedChange = {
+                                        commentEnabled = it
+                                    },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = customColors.surface,
+                                        checkedTrackColor = customColors.navy,
+                                        uncheckedThumbColor = customColors.surface,
+                                        uncheckedTrackColor = customColors.borderStrong,
+                                        uncheckedBorderColor = customColors.borderStrong
+                                    )
                                 )
                             }
 
-                            Switch(
-                                checked = commentEnabled,
-                                onCheckedChange = {
-                                    commentEnabled = it
-                                },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = customColors.surface,
-                                    checkedTrackColor = customColors.navy,
-                                    uncheckedThumbColor = customColors.surface,
-                                    uncheckedTrackColor = customColors.borderStrong,
-                                    uncheckedBorderColor = customColors.borderStrong
-                                )
+                            Spacer(
+                                modifier = Modifier.height(60.dp)
                             )
                         }
-
-                        Spacer(
-                            modifier = Modifier.height(60.dp)
-                        )
                     }
                 }
             }
-        }
+        } // <-- Scaffold burada kapanıyor
 
+        // Başarı overlay'i Scaffold'ın dışında, Box'ın en üst katmanında
         AnimatedVisibility(
             visible = isSuccessAnimated,
             enter = fadeIn(animationSpec = tween(300)) + scaleIn(
@@ -402,12 +405,13 @@ fun CreatePostScreen(navController: NavController) {
                 animationSpec = tween(300)
             ),
             exit = fadeOut(animationSpec = tween(200)),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxSize()
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(customColors.background.copy(alpha = 0.95f)),
+                    .background(customColors.background.copy(alpha = 0.95f))
+                    .clickable(enabled = false) {},
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -440,7 +444,6 @@ fun CreatePostScreen(navController: NavController) {
             }
         }
     }
-
     if (showVisitSheet) {
         val isWideScreen = LocalIsWideScreen.current
         AdaptiveSheetDialog(
@@ -457,7 +460,6 @@ fun CreatePostScreen(navController: NavController) {
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
             ) {
-                // Başlık bloğu kendi Column'u içinde olmalı
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -479,7 +481,6 @@ fun CreatePostScreen(navController: NavController) {
                     )
                 }
 
-                // when bloğu dışarıdaki Column'un içinde kalmalı
                 when {
                     uiState.isVisitsLoading -> {
                         Box(
@@ -629,7 +630,7 @@ fun CreatePostScreen(navController: NavController) {
     if (showImagePickerSheet) {
         AdaptiveSheetDialog(
             onDismissRequest = { showImagePickerSheet = false },
-            containerColor = customColors.background,
+            //containerColor = customColors.background,
             maxDialogWidth = 380.dp
         ) {
             Column(
