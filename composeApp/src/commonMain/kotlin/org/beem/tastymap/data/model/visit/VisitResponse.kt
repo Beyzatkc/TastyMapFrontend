@@ -47,6 +47,6 @@ data class VisitResponse(
     val formattedAddress: String? = null,
     val latitude: Double,
     val longitude: Double,
-    val tastyMapRating: Double,
-    val googleRating: Double
+    val tastyMapRating: Double? = null,
+    val googleRating: Double? = null
 )
