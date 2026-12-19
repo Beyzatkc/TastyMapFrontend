@@ -6,16 +6,21 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Language
@@ -35,12 +40,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import org.beem.tastymap.core.util.PlaceOpenStatus
 import org.beem.tastymap.core.util.WeekdayKey
 import org.beem.tastymap.core.util.calculateTodayStatus
@@ -457,6 +468,16 @@ private fun FeaturedReviewsSection(
     modifier: Modifier = Modifier
 ) {
     val customColors = LocalCustomColors.current
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val density = LocalDensity.current
+
+    var isHovered by remember { mutableStateOf(false) }
+    val canScrollBackward by remember { derivedStateOf { listState.canScrollBackward } }
+    val canScrollForward by remember { derivedStateOf { listState.canScrollForward } }
+
+    // 230.dp kart genişliği + 10.dp kart arası boşluk
+    val scrollStepPx = remember(density) { with(density) { 240.dp.toPx() } }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -483,80 +504,166 @@ private fun FeaturedReviewsSection(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .clickable { onSeeAllClick() }
+                    .pointerHoverIcon(PointerIcon.Hand)
                     .padding(horizontal = 4.dp, vertical = 2.dp)
             )
         }
 
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            itemsIndexed(reviews, key = { _, item -> item.id }) { index, review ->
-
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = customColors.surfaceVariant,
-                    modifier = Modifier
-                        .width(230.dp)
-                        .clickable { onSeeAllClick() }
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.FormatQuote,
-                                contentDescription = null,
-                                tint = customColors.textBody,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Star,
-                                    contentDescription = null,
-                                    tint = customColors.accentAmber,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = review.rating.formatOneDecimal(','),
-                                    fontFamily = fontFamily,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = customColors.textPrimary
-                                )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            when (event.type) {
+                                PointerEventType.Enter -> isHovered = true
+                                PointerEventType.Exit -> isHovered = false
                             }
                         }
+                    }
+                }
+        ) {
+            LazyRow(
+                state = listState,
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                itemsIndexed(reviews, key = { _, item -> item.id }) { _, review ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = customColors.surfaceVariant,
+                        modifier = Modifier
+                            .width(230.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSeeAllClick() }
+                            .pointerHoverIcon(PointerIcon.Hand)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.FormatQuote,
+                                    contentDescription = null,
+                                    tint = customColors.textBody,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Star,
+                                        contentDescription = null,
+                                        tint = customColors.accentAmber,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = review.rating.formatOneDecimal(','),
+                                        fontFamily = fontFamily,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = customColors.textPrimary
+                                    )
+                                }
+                            }
 
-                        Text(
-                            text = review.text,
-                            fontFamily = fontFamily,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                            color = customColors.textPrimary,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                            Text(
+                                text = review.text,
+                                fontFamily = fontFamily,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
+                                color = customColors.textPrimary,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
 
-                        Text(
-                            text = "— ${review.authorName}",
-                            fontFamily = fontFamily,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = customColors.textBody,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                            Text(
+                                text = "— ${review.authorName}",
+                                fontFamily = fontFamily,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = customColors.textBody,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
+
+            // Sol Ok
+            this@Column.AnimatedVisibility(
+                visible = isHovered && canScrollBackward,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 8.dp)
+            ) {
+                CarouselArrowButton(
+                    icon = Icons.Rounded.ChevronLeft,
+                    onClick = {
+                        coroutineScope.launch {
+                            listState.animateScrollBy(-scrollStepPx)
+                        }
+                    }
+                )
+            }
+
+            // Sağ Ok
+            this@Column.AnimatedVisibility(
+                visible = isHovered && canScrollForward,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 8.dp)
+            ) {
+                CarouselArrowButton(
+                    icon = Icons.Rounded.ChevronRight,
+                    onClick = {
+                        coroutineScope.launch {
+                            listState.animateScrollBy(scrollStepPx)
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CarouselArrowButton(
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val customColors = LocalCustomColors.current
+
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = customColors.surface.copy(alpha = 0.94f),
+        border = BorderStroke(0.8.dp, customColors.borderLight),
+        shadowElevation = 3.dp,
+        modifier = modifier
+            .size(30.dp)
+            .pointerHoverIcon(PointerIcon.Hand)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = customColors.textPrimary,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }

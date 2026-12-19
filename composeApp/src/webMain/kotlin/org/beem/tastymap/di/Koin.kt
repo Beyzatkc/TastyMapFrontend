@@ -22,6 +22,7 @@ import org.beem.tastymap.core.util.ShareManager
 import org.beem.tastymap.database.TastyDatabase
 import org.koin.core.qualifier.named
 import org.beem.tastymap.map.LocationTracker
+import org.beem.tastymap.map.SimulatedLocationTracker
 import org.beem.tastymap.map.WebLocationTracker
 import org.beem.tastymap.map.cache.MapStyleStorage
 import org.beem.tastymap.map.cache.PlatformMapStyleStorage
@@ -95,7 +96,10 @@ val webModule = module {
         WebVerifyNavigator()
     }
 
-    single<LocationTracker> { WebLocationTracker() }
+    single<LocationTracker> {
+        SimulatedLocationTracker()
+        //WebLocationTracker()
+    }
 
     single<MapStyleStorage> { PlatformMapStyleStorage() }
     single { ShareManager() }

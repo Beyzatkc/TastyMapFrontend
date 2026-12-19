@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="user_cone_light" x1="32" y1="32" x2="32" y2="5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.42"/>
+      <stop offset="68%" stop-color="#1E3A8A" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 32 L14.5 9.8 A28.5 28.5 0 0 1 49.5 9.8 Z" fill="url(#user_cone_light)"/>
+  <circle cx="32" cy="32" r="14.5" fill="#001970" fill-opacity="0.14"/>
+  <circle cx="32" cy="33.2" r="9.8" fill="#0F172A" fill-opacity="0.16"/>
+  <circle cx="32" cy="32" r="9.6" fill="#FFFFFF"/>
+  <circle cx="32" cy="32" r="6.6" fill="#001970"/>
+</svg>

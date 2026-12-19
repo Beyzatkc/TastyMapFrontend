@@ -822,4 +822,27 @@
 
     <string name="map_center_on_user">Konumuma odaklan</string>
 
+
+
+    <!-- Web Map Empty Panel -->
+    <string name="web_empty_welcome_prefix">Hoş geldin,</string>
+    <string name="web_empty_guest_title_prefix">Bugün nereyi</string>
+    <string name="web_empty_guest_title_highlight">keşfediyoruz?</string>
+    <string name="web_empty_subtitle">Haritada gözüne kestirdiğin bir pine tıkla ya da aklındaki tadı yukarıdan ara; detaylar ve yorum özeti burada açılsın.</string>
+
+    <string name="web_empty_quick_search_label">Hızlı ara</string>
+    <string name="web_empty_chip_restaurant">Restoran</string>
+    <string name="web_empty_chip_cafe">Kafe</string>
+    <string name="web_empty_chip_bakery">Fırın</string>
+    <string name="web_empty_chip_dessert">Tatlı</string>
+    <string name="web_empty_chip_breakfast">Kahvaltı</string>
+
+    <string name="web_empty_features_title">Neler yapabilirsin?</string>
+    <string name="web_empty_step1_title">Bölgeyi canlı tara</string>
+    <string name="web_empty_step1_desc">Haritayı merak ettiğin semte kaydır, üstte beliren butonla o alandaki mekanları anında getir.</string>
+    <string name="web_empty_step2_title">AI yorum özetini oku</string>
+    <string name="web_empty_step2_desc">Uzun yorumları tek tek gezmek yerine mekanın öne çıkan lezzetlerini ve puanlarını tek bakışta gör.</string>
+    <string name="web_empty_step3_title">Haritada rota çiz</string>
+    <string name="web_empty_step3_desc">Karar verdiğin mekana tek tıkla yol tarifi oluştur ve mesafeyi anlık takip et.</string>
+
 </resources>

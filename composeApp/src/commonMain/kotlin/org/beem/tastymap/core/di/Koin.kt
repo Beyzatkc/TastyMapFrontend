@@ -167,7 +167,7 @@ val appModule = module {
     // --- HARİTA & MEKAN MODÜLÜ BİLEŞENLERİ ---
     single { MapRepository(get()) }
     single<RouteRepository> { RouteRepositoryImpl(get()) }
-    viewModel { MapScreenModel(get(), get(), get()) }
+    viewModel { MapScreenModel(get(), get(), get(), get()) }
 
     single { InMemoryPlaceCache() }
     single { PlaceRepository(get(), get()) }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.beem.tastymap.core.local.UserManager
 import org.beem.tastymap.core.network.ResultWrapper
 import org.beem.tastymap.core.util.GeoUtils
 import org.beem.tastymap.core.util.log.AppLogger
@@ -33,7 +34,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class MapScreenModel(
     private val locationTracker: LocationTracker,
     private val repository: MapRepository,
-    private val routeRepository: RouteRepository
+    private val routeRepository: RouteRepository,
+    private val userManager: UserManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
@@ -58,8 +60,11 @@ class MapScreenModel(
     private var lastValidBearing: Float = 0f
     private var lastEmittedBearing = 0f
 
-    private var lastSearchedLat: Double = 0.0
-    private var lastSearchedLng: Double = 0.0
+    private var lastUserSearchedLat: Double = 0.0
+    private var lastUserSearchedLng: Double = 0.0
+
+    private var lastCameraSearchedLat: Double = 0.0
+    private var lastCameraSearchedLng: Double = 0.0
 
     private var activeRouteCoordinates: List<List<Double>> = emptyList()
     private var offRouteCount = 0
@@ -69,7 +74,14 @@ class MapScreenModel(
 
     private var isFirstLocationFixed = false
 
+    private val CAMERA_FAR_FROM_USER_METERS = 1000.0
+    private val SEARCH_ANCHOR_MIN_DELTA_METERS = 300.0
+
+    private var lastAnchorLat: Double? = null
+    private var lastAnchorLng: Double? = null
+
     init {
+        initializeUser()
         observeUserLocation()
     }
 
@@ -151,7 +163,21 @@ class MapScreenModel(
 
                     checkOffRoute(filteredLocation)
                     checkAutoResearchByUserMovement(filteredLocation)
+                    evaluateSearchAnchor()
                 }
+            }
+        }
+    }
+
+    private fun initializeUser() {
+        viewModelScope.launch {
+            val sessionValue = userManager.userSession.value
+
+
+            _uiState.update { state ->
+                state.copy(
+                    name = sessionValue?.name?.trim()
+                )
             }
         }
     }
@@ -201,19 +227,23 @@ class MapScreenModel(
     }
 
     private fun checkAutoResearchByUserMovement(userLoc: LocationData) {
-        if (lastSearchedLat == 0.0 && lastSearchedLng == 0.0) return
+        if (lastUserSearchedLat == 0.0 && lastUserSearchedLng == 0.0) return
         if (searchJob?.isActive == true) return
         if (_uiState.value.activeRoute is ActiveRouteState.Active) return
 
         val distanceFromLastSearch = GeoUtils.distanceInMeters(
-            lastSearchedLat,
-            lastSearchedLng,
+            lastUserSearchedLat,
+            lastUserSearchedLng,
             userLoc.latitude,
             userLoc.longitude
         )
 
         if (distanceFromLastSearch >= AUTO_RESEARCH_DISTANCE_METERS) {
-            fetchNearbyRestaurants(userLoc.latitude, userLoc.longitude)
+            fetchNearbyRestaurants(
+                lat = userLoc.latitude,
+                lng = userLoc.longitude,
+                isUserAreaSearch = true
+            )
         }
     }
 
@@ -221,11 +251,15 @@ class MapScreenModel(
         _uiState.update {
             it.copy(cameraPosition = CameraPositionState(lat, lng, zoom.toFloat()))
         }
+        evaluateSearchAnchor()
 
         if (_uiState.value.activeRoute is ActiveRouteState.Active || searchJob?.isActive == true) return
 
-        if (lastSearchedLat != 0.0 && lastSearchedLng != 0.0) {
-            val distance = GeoUtils.distanceInMeters(lastSearchedLat, lastSearchedLng, lat, lng)
+        val referenceLat = if (lastCameraSearchedLat != 0.0) lastCameraSearchedLat else lastUserSearchedLat
+        val referenceLng = if (lastCameraSearchedLng != 0.0) lastCameraSearchedLng else lastUserSearchedLng
+
+        if (referenceLat != 0.0 && referenceLng != 0.0) {
+            val distance = GeoUtils.distanceInMeters(referenceLat, referenceLng, lat, lng)
             if (distance > 400.0) {
                 _uiState.update { it.copy(searchChipState = SearchChipState.ACTIONABLE) }
             }
@@ -235,16 +269,29 @@ class MapScreenModel(
     private fun handleSearchThisArea() {
         val cam = _uiState.value.cameraPosition
         if (cam.lat == 0.0 && cam.lng == 0.0) return
-        fetchNearbyRestaurants(cam.lat, cam.lng)
+        fetchNearbyRestaurants(
+            lat = cam.lat,
+            lng = cam.lng,
+            isUserAreaSearch = false
+        )
     }
 
-    private fun fetchNearbyRestaurants(lat: Double, lng: Double) {
+    private fun fetchNearbyRestaurants(
+        lat: Double,
+        lng: Double,
+        isUserAreaSearch: Boolean = true
+    ) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             _uiState.update { it.copy(searchChipState = SearchChipState.LOADING) }
 
-            lastSearchedLat = lat
-            lastSearchedLng = lng
+            if (isUserAreaSearch) {
+                lastUserSearchedLat = lat
+                lastUserSearchedLng = lng
+            } else {
+                lastCameraSearchedLat = lat
+                lastCameraSearchedLng = lng
+            }
 
             val request = MapRequest(
                 lat = lat,
@@ -273,6 +320,42 @@ class MapScreenModel(
                 }
             }
         }
+    }
+
+    private fun evaluateSearchAnchor() {
+        val userLoc = lastEmittedLocation ?: _uiState.value.userLocation
+        val hasUserLoc = userLoc.latitude != 0.0 || userLoc.longitude != 0.0
+
+        val cam = _uiState.value.cameraPosition
+        val hasCamLoc = cam.lat != 0.0 || cam.lng != 0.0
+
+        val (targetLat, targetLng) = when {
+            !hasUserLoc && !hasCamLoc -> return
+            !hasUserLoc -> cam.lat to cam.lng
+            !hasCamLoc -> userLoc.latitude to userLoc.longitude
+            else -> {
+                val camToUserDistance = GeoUtils.distanceInMeters(
+                    userLoc.latitude, userLoc.longitude,
+                    cam.lat, cam.lng
+                )
+                if (camToUserDistance > CAMERA_FAR_FROM_USER_METERS) {
+                    cam.lat to cam.lng
+                } else {
+                    userLoc.latitude to userLoc.longitude
+                }
+            }
+        }
+
+        val prevLat = lastAnchorLat
+        val prevLng = lastAnchorLng
+        if (prevLat != null && prevLng != null) {
+            val delta = GeoUtils.distanceInMeters(prevLat, prevLng, targetLat, targetLng)
+            if (delta < SEARCH_ANCHOR_MIN_DELTA_METERS) return
+        }
+
+        lastAnchorLat = targetLat
+        lastAnchorLng = targetLng
+        _event.trySend(MapEvent.SearchAnchorUpdated(targetLat, targetLng))
     }
 
     private fun handleMarkerClicked(restaurant: Restaurant) {

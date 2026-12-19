@@ -47,6 +47,7 @@ actual fun TastyMapComponent(
     mapUrl: String,
     userLocation: LocationData,
     state: TastyMapState,
+    isVisible: Boolean,
     onFabClicked: () -> Unit
 ) {
     val context = LocalContext.current

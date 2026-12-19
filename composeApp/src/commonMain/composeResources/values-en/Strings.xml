@@ -814,4 +814,25 @@
 
     <string name="map_center_on_user">Center on my location</string>
 
+    <!-- Web Map Empty Panel -->
+    <string name="web_empty_welcome_prefix">Welcome back,</string>
+    <string name="web_empty_guest_title_prefix">Where are we</string>
+    <string name="web_empty_guest_title_highlight">exploring today?</string>
+    <string name="web_empty_subtitle">Click any pin on the map or search for a craving above to see details and AI review summaries here.</string>
+
+    <string name="web_empty_quick_search_label">Quick search</string>
+    <string name="web_empty_chip_restaurant">Restaurant</string>
+    <string name="web_empty_chip_cafe">Cafe</string>
+    <string name="web_empty_chip_bakery">Bakery</string>
+    <string name="web_empty_chip_dessert">Dessert</string>
+    <string name="web_empty_chip_breakfast">Breakfast</string>
+
+    <string name="web_empty_features_title">What can you do?</string>
+    <string name="web_empty_step1_title">Scan any area live</string>
+    <string name="web_empty_step1_desc">Pan the map to a neighborhood you’re curious about and tap the button above to load places instantly.</string>
+    <string name="web_empty_step2_title">Read AI review summaries</string>
+    <string name="web_empty_step2_desc">Skip scrolling through long reviews—see standout dishes and ratings at a single glance.</string>
+    <string name="web_empty_step3_title">Plot a route on the map</string>
+    <string name="web_empty_step3_desc">Get directions to your chosen spot in one click and track the distance live.</string>
+
 </resources>

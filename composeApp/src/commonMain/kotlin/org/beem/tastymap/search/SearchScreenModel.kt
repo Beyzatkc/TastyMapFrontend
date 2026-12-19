@@ -25,6 +25,7 @@ class SearchScreenModel(
     private val searchRepository: SearchRepository
 ) : ViewModel() {
 
+
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -32,6 +33,9 @@ class SearchScreenModel(
     val event = _event.asSharedFlow()
 
     private val searchQueryFlow = MutableStateFlow("")
+
+    private var anchorLat: Double? = null
+    private var anchorLng: Double? = null
 
     init {
         viewModelScope.launch {
@@ -45,7 +49,7 @@ class SearchScreenModel(
                     }
 
                     _uiState.update { it.copy(isLoading = true) }
-                    when (val result = searchRepository.searchVenues(query)) {
+                    when (val result = searchRepository.searchVenues(query, anchorLat, anchorLng)) {
                         is ResultWrapper.Success -> {
                             _uiState.update {
                                 it.copy(
@@ -60,6 +64,13 @@ class SearchScreenModel(
                         }
                     }
                 }
+        }
+    }
+
+    fun updateSearchAnchor(lat: Double?, lng: Double?) {
+        if (lat != null && lng != null && (lat != 0.0 || lng != 0.0)) {
+            anchorLat = lat
+            anchorLng = lng
         }
     }
 
@@ -79,6 +90,7 @@ class SearchScreenModel(
                     _event.emit(SearchEvent.HideKeyboard)
                 }
             }
+            is SearchIntent.UpdateSearchAnchor -> updateSearchAnchor(intent.lat, intent.lng)
         }
     }
 
@@ -88,6 +100,7 @@ class SearchScreenModel(
     }
 
     fun onVenueClicked(venue: SearchVenue) {
+        searchQueryFlow.value = ""
         viewModelScope.launch {
             _uiState.update { it.copy(query = "", results = emptyList(), isDropdownVisible = false) }
             _event.emit(SearchEvent.HideKeyboard)
