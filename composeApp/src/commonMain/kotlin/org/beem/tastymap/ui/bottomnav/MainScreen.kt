@@ -427,6 +427,14 @@ fun navigateToBottomTab(
     isWideScreen: Boolean
 ) {
     navController.navigate(graphRoute) {
+        popUpTo(navController.graph.findStartDestination().id) {
+            saveState = true
+        }
+        launchSingleTop = true
+        restoreState = true
+    }
+    /*
+    navController.navigate(graphRoute) {
         if (isWideScreen) {
             launchSingleTop = true
             restoreState = true
@@ -438,6 +446,8 @@ fun navigateToBottomTab(
             restoreState = true
         }
     }
+
+     */
 }
 
 @Composable

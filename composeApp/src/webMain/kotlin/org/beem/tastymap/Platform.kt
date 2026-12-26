@@ -41,7 +41,12 @@ import org.beem.tastymap.core.network.JsFetchCredentials
                 }
                 
                 // Eğer istek firebase veya googleapis adreslerine GİTMİYORSA 'include' ekle
-                if (!requestUrl.includes('firebase') && !requestUrl.includes('googleapis.com')) {
+                if (
+                    init.credentials === undefined &&
+                    !requestUrl.includes('firebase') &&
+                    !requestUrl.includes('googleapis.com') &&
+                    !requestUrl.includes('maptiler.com')
+                ) {
                     init.credentials = 'include';
                 }
                 

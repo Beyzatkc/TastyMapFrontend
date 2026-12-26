@@ -14,7 +14,7 @@ data class PlaceDetailsUiState(
     val isVisited: Boolean = false,
     val isTogglingVisited: Boolean = false,
 
-    val isOpen: Boolean = false,
+    val isOpen: Boolean? = null,
     val closingTime: String? = null,
 
     val isAiSummaryLoading: Boolean = false,

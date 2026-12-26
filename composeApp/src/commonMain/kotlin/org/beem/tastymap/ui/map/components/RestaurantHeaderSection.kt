@@ -1,27 +1,18 @@
-package org.beem.tastymap.ui.detailsheet
+package org.beem.tastymap.ui.map.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,29 +24,25 @@ import org.beem.tastymap.place.state.PlaceDetailsUiState
 import org.beem.tastymap.ui.components.GoogleRatingBar
 import org.beem.tastymap.ui.components.TastyCutleryRatingBar
 import org.beem.tastymap.ui.components.TastyDot
-import org.beem.tastymap.ui.components.TastyRatingBar
 import org.beem.tastymap.ui.detailsheet.components.PlaceActionButtonsRow
-import org.beem.tastymap.ui.detailsheet.components.TastyAiSummaryCard
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
 import org.jetbrains.compose.resources.stringResource
 import tastymap.composeapp.generated.resources.Res
 import tastymap.composeapp.generated.resources.action_close
-import tastymap.composeapp.generated.resources.action_directions
 import tastymap.composeapp.generated.resources.action_save
 import tastymap.composeapp.generated.resources.action_saved
-import tastymap.composeapp.generated.resources.action_went
-import tastymap.composeapp.generated.resources.action_went_active
 import tastymap.composeapp.generated.resources.closing_time_format
 import tastymap.composeapp.generated.resources.status_closed
 import tastymap.composeapp.generated.resources.status_open
+import tastymap.composeapp.generated.resources.status_unknown
 
 @Composable
 fun RestaurantHeaderDetails(
     modifier: Modifier = Modifier,
     restaurant: Restaurant,
     detailsUiState: PlaceDetailsUiState,
-    isOpen: Boolean = false,
+    isOpen: Boolean? = null,
     closingTime: String? = null,
     isSaved: Boolean = false,
     isVisited: Boolean = false,
@@ -76,17 +63,6 @@ fun RestaurantHeaderDetails(
         ?.replace("_", " ")
         ?.replaceFirstChar { it.uppercase() }
         ?: restaurant.category.replaceFirstChar { it.uppercase() }
-
-    val saveIconColor by animateColorAsState(
-        if (isSaved) customColors.gourmetOrange else customColors.textBody
-    )
-
-    val visitedBgColor by animateColorAsState(
-        targetValue = if (isVisited) customColors.accentEmerald.copy(alpha = 0.14f) else customColors.surfaceVariant
-    )
-    val visitedContentColor by animateColorAsState(
-        targetValue = if (isVisited) customColors.accentEmerald else customColors.textPrimary
-    )
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -180,22 +156,30 @@ fun RestaurantHeaderDetails(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                val (statusText, statusColor) = when (isOpen) {
+                    true -> stringResource(Res.string.status_open) to customColors.accentEmerald
+                    false -> stringResource(Res.string.status_closed) to customColors.error
+                    null -> stringResource(Res.string.status_unknown) to customColors.textSecondary
+                }
+
                 Text(
-                    text = stringResource(if (isOpen) Res.string.status_open else Res.string.status_closed),
+                    text = statusText,
                     fontFamily = fontFamily,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isOpen) customColors.accentEmerald else customColors.error
+                    color = statusColor
                 )
 
-                closingTime?.takeIf { it.isNotBlank() }?.let { closeTime ->
-                    TastyDot(color = customColors.textBody)
-                    Text(
-                        text = stringResource(Res.string.closing_time_format, closeTime),
-                        fontFamily = fontFamily,
-                        fontSize = 13.sp,
-                        color = customColors.textBody
-                    )
+                if (isOpen != null) {
+                    closingTime?.takeIf { it.isNotBlank() }?.let { closeTime ->
+                        TastyDot(color = customColors.textBody)
+                        Text(
+                            text = stringResource(Res.string.closing_time_format, closeTime),
+                            fontFamily = fontFamily,
+                            fontSize = 13.sp,
+                            color = customColors.textBody
+                        )
+                    }
                 }
             }
         }

@@ -64,6 +64,7 @@ class MapStyleCacheManager(
      * Splash ekranında çağrılarak harita açılmadan önce stili hazır eder.
      */
     fun prefetch(mapUrl: String) {
+        if (!storage.isPrefetchSupported) return
         backgroundScope.launch {
             getStyleJson(mapUrl)
         }

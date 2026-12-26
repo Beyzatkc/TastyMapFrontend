@@ -53,6 +53,7 @@ import org.beem.tastymap.ui.auth.logReg.LogRegViewModel
 import org.beem.tastymap.ui.auth.verification.email.EmailViewModel
 import org.beem.tastymap.ui.auth.verification.loginPending.PendingViewModel
 import org.beem.tastymap.ui.bottomnav.MainViewModel
+import org.beem.tastymap.ui.common.MapFocusManager
 import org.beem.tastymap.ui.common.NotificationBadgeManager
 import org.beem.tastymap.ui.post.create.CreatePostViewModel
 import org.beem.tastymap.ui.post.detail.PostDetailViewModel
@@ -163,11 +164,12 @@ val appModule = module {
     single { ReportDataSource(get()) }
 
     single { NotificationBadgeManager() }
+    single { MapFocusManager() }
 
     // --- HARİTA & MEKAN MODÜLÜ BİLEŞENLERİ ---
     single { MapRepository(get()) }
     single<RouteRepository> { RouteRepositoryImpl(get()) }
-    viewModel { MapScreenModel(get(), get(), get()) }
+    viewModel { MapScreenModel(get(), get(), get(), get(), get()) }
 
     single { InMemoryPlaceCache() }
     single { PlaceRepository(get(), get()) }

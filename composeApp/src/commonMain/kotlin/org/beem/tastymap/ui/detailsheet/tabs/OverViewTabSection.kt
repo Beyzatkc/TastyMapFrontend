@@ -1,21 +1,30 @@
 package org.beem.tastymap.ui.detailsheet.tabs
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Language
@@ -35,23 +44,35 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.beem.tastymap.core.util.PlaceOpenStatus
 import org.beem.tastymap.core.util.WeekdayKey
 import org.beem.tastymap.core.util.calculateTodayStatus
 import org.beem.tastymap.core.util.formatOneDecimal
 import org.beem.tastymap.core.util.getCurrentTurkishDay
+import org.beem.tastymap.core.util.toPlainTextClipEntry
 import org.beem.tastymap.place.model.details.PlaceDetailsResult
 import org.beem.tastymap.place.state.RestaurantDetailIntent
 import org.beem.tastymap.ui.components.TastyDot
 import org.beem.tastymap.ui.detailsheet.components.QuickReviewCard
 import org.beem.tastymap.ui.detailsheet.components.TastyAiSummaryCard
 import org.beem.tastymap.ui.detailsheet.components.UserOwnReviewCard
+import org.beem.tastymap.ui.detailsheet.model.AboutRowItem
 import org.beem.tastymap.ui.detailsheet.model.UserReviewPromptState
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
@@ -82,6 +103,7 @@ import tastymap.composeapp.generated.resources.status_open
 import tastymap.composeapp.generated.resources.user_info_load_failed
 import tastymap.composeapp.generated.resources.your_review_title
 import kotlin.String
+import kotlin.time.Duration.Companion.milliseconds
 
 data class OverviewReviewSnippet(
     val id: String,
@@ -223,7 +245,7 @@ private fun ExpandableOpeningHoursCard(
 
     val hasHours = weekdayText.isNotEmpty()
     val (currentStatus, todayHoursText) = remember(weekdayText) {
-        if (hasHours) weekdayText.calculateTodayStatus() else PlaceOpenStatus.OPEN to null
+        if (hasHours) weekdayText.calculateTodayStatus() else PlaceOpenStatus.UNKNOWN to null
     }
 
     val todayTurkishName = remember { getCurrentTurkishDay() }
@@ -457,6 +479,16 @@ private fun FeaturedReviewsSection(
     modifier: Modifier = Modifier
 ) {
     val customColors = LocalCustomColors.current
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val density = LocalDensity.current
+
+    var isHovered by remember { mutableStateOf(false) }
+    val canScrollBackward by remember { derivedStateOf { listState.canScrollBackward } }
+    val canScrollForward by remember { derivedStateOf { listState.canScrollForward } }
+
+    // 230.dp kart genişliği + 10.dp kart arası boşluk
+    val scrollStepPx = remember(density) { with(density) { 240.dp.toPx() } }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -483,80 +515,166 @@ private fun FeaturedReviewsSection(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .clickable { onSeeAllClick() }
+                    .pointerHoverIcon(PointerIcon.Hand)
                     .padding(horizontal = 4.dp, vertical = 2.dp)
             )
         }
 
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            itemsIndexed(reviews, key = { _, item -> item.id }) { index, review ->
-
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = customColors.surfaceVariant,
-                    modifier = Modifier
-                        .width(230.dp)
-                        .clickable { onSeeAllClick() }
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.FormatQuote,
-                                contentDescription = null,
-                                tint = customColors.textBody,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Star,
-                                    contentDescription = null,
-                                    tint = customColors.accentAmber,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = review.rating.formatOneDecimal(','),
-                                    fontFamily = fontFamily,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = customColors.textPrimary
-                                )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            when (event.type) {
+                                PointerEventType.Enter -> isHovered = true
+                                PointerEventType.Exit -> isHovered = false
                             }
                         }
+                    }
+                }
+        ) {
+            LazyRow(
+                state = listState,
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                itemsIndexed(reviews, key = { _, item -> item.id }) { _, review ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = customColors.surfaceVariant,
+                        modifier = Modifier
+                            .width(230.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onSeeAllClick() }
+                            .pointerHoverIcon(PointerIcon.Hand)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.FormatQuote,
+                                    contentDescription = null,
+                                    tint = customColors.textBody,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Star,
+                                        contentDescription = null,
+                                        tint = customColors.accentAmber,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = review.rating.formatOneDecimal(','),
+                                        fontFamily = fontFamily,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = customColors.textPrimary
+                                    )
+                                }
+                            }
 
-                        Text(
-                            text = review.text,
-                            fontFamily = fontFamily,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                            color = customColors.textPrimary,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                            Text(
+                                text = review.text,
+                                fontFamily = fontFamily,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
+                                color = customColors.textPrimary,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
 
-                        Text(
-                            text = "— ${review.authorName}",
-                            fontFamily = fontFamily,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = customColors.textBody,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                            Text(
+                                text = "— ${review.authorName}",
+                                fontFamily = fontFamily,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = customColors.textBody,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
+
+            // Sol Ok
+            this@Column.AnimatedVisibility(
+                visible = isHovered && canScrollBackward,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 8.dp)
+            ) {
+                CarouselArrowButton(
+                    icon = Icons.Rounded.ChevronLeft,
+                    onClick = {
+                        coroutineScope.launch {
+                            listState.animateScrollBy(-scrollStepPx)
+                        }
+                    }
+                )
+            }
+
+            // Sağ Ok
+            this@Column.AnimatedVisibility(
+                visible = isHovered && canScrollForward,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 8.dp)
+            ) {
+                CarouselArrowButton(
+                    icon = Icons.Rounded.ChevronRight,
+                    onClick = {
+                        coroutineScope.launch {
+                            listState.animateScrollBy(scrollStepPx)
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CarouselArrowButton(
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val customColors = LocalCustomColors.current
+
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = customColors.surface.copy(alpha = 0.94f),
+        border = BorderStroke(0.8.dp, customColors.borderLight),
+        shadowElevation = 3.dp,
+        modifier = modifier
+            .size(30.dp)
+            .pointerHoverIcon(PointerIcon.Hand)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = customColors.textPrimary,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
@@ -579,16 +697,16 @@ private fun AboutPlaceSection(
     val rows = remember(address, category, phoneNumber, website, addressLabel, categoryLabel, phoneLabel, websiteLabel) {
         buildList {
             if (!address.isNullOrBlank()) {
-                add(Triple(Icons.Rounded.LocationOn, addressLabel, address))
+                add(AboutRowItem(Icons.Rounded.LocationOn, addressLabel, address, copyable = true))
             }
             if (!category.isNullOrBlank()) {
-                add(Triple(Icons.Rounded.Restaurant, categoryLabel, category))
+                add(AboutRowItem(Icons.Rounded.Restaurant, categoryLabel, category, copyable = false))
             }
             if (!phoneNumber.isNullOrBlank()) {
-                add(Triple(Icons.Rounded.Phone, phoneLabel, phoneNumber))
+                add(AboutRowItem(Icons.Rounded.Phone, phoneLabel, phoneNumber, copyable = true))
             }
             if (!website.isNullOrBlank()) {
-                add(Triple(Icons.Rounded.Language, websiteLabel, website))
+                add(AboutRowItem(Icons.Rounded.Language, websiteLabel, website, copyable = true))
             }
         }
     }
@@ -611,14 +729,15 @@ private fun AboutPlaceSection(
             modifier = Modifier.padding(horizontal = 0.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            rows.forEachIndexed { index, (icon, label, value) ->
+            rows.forEachIndexed { index, item ->
                 AboutInfoRow(
                     index = index,
                     lastIndex = rows.lastIndex,
-                    icon = icon,
-                    label = label,
-                    value = value,
-                    fontFamily = fontFamily
+                    icon = item.icon,
+                    label = item.label,
+                    value = item.value,
+                    fontFamily = fontFamily,
+                    copyable = item.copyable
                 )
             }
         }
@@ -633,9 +752,20 @@ private fun AboutInfoRow(
     label: String,
     value: String,
     fontFamily: FontFamily,
+    copyable: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val customColors = LocalCustomColors.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var copied by remember(value) { mutableStateOf(false) }
+
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(1500.milliseconds)
+            copied = false
+        }
+    }
 
     val topRadius = if (index == 0) 12.dp else 4.dp
     val bottomRadius = if (index == lastIndex) 12.dp else 4.dp
@@ -666,7 +796,10 @@ private fun AboutInfoRow(
                     .padding(top = 2.dp)
                     .size(18.dp)
             )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 Text(
                     text = label,
                     fontFamily = fontFamily,
@@ -674,13 +807,40 @@ private fun AboutInfoRow(
                     fontWeight = FontWeight.Medium,
                     color = customColors.textTertiary
                 )
-                Text(
-                    text = value,
-                    fontFamily = fontFamily,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                    color = customColors.textPrimary
-                )
+                SelectionContainer {
+                    Text(
+                        text = value,
+                        fontFamily = fontFamily,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        color = customColors.textPrimary
+                    )
+                }
+            }
+
+            if (copyable) {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            scope.launch {
+                                clipboard.setClipEntry(value.toPlainTextClipEntry())
+                                copied = true
+                            }
+                        }
+                        .pointerHoverIcon(PointerIcon.Hand),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Crossfade(targetState = copied, label = "CopyIconFade") { isCopied ->
+                        Icon(
+                            imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                            contentDescription = null,
+                            tint = if (isCopied) customColors.accentEmerald else customColors.textTertiary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
             }
         }
     }

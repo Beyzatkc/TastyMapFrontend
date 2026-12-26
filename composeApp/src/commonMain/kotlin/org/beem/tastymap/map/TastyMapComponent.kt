@@ -12,6 +12,7 @@ expect fun TastyMapComponent(
     mapUrl: String,
     userLocation: LocationData,
     state: TastyMapState,
+    isVisible: Boolean = true,
     onFabClicked: () -> Unit
 )
 

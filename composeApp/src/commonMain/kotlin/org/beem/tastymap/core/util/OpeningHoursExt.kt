@@ -1,10 +1,10 @@
 package org.beem.tastymap.core.util
 
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 enum class PlaceOpenStatus {
     OPEN,
@@ -40,14 +40,15 @@ fun DayOfWeek.toTurkishName(): String {
  * Cihazın bugünkü gün adını döner.
  */
 fun getCurrentTurkishDay(): String {
-    return try {
-        // kotlin.time.Clock.System.now() -> epoch ms -> kotlinx Instant -> LocalDateTime
-        val epochMillis = Clock.System.now().toEpochMilliseconds()
-        val instant = Instant.fromEpochMilliseconds(epochMillis)
-        val now = instant.toLocalDateTime(TimeZone.currentSystemDefault())
-        now.dayOfWeek.toTurkishName()
-    } catch (_: Exception) {
-        ""
+    return when (getCurrentLocalTime().dayOfWeekIso) {
+        1 -> "Pazartesi"
+        2 -> "Salı"
+        3 -> "Çarşamba"
+        4 -> "Perşembe"
+        5 -> "Cuma"
+        6 -> "Cumartesi"
+        7 -> "Pazar"
+        else -> ""
     }
 }
 
@@ -71,9 +72,7 @@ fun List<String>.calculateTodayStatus(): Pair<PlaceOpenStatus, String?> {
     }
 
     return try {
-        val epochMillis = Clock.System.now().toEpochMilliseconds()
-        val instant = Instant.fromEpochMilliseconds(epochMillis)
-        val now = instant.toLocalDateTime(TimeZone.currentSystemDefault())
+        val now = getCurrentLocalTime()
         val currentMinutes = now.hour * 60 + now.minute
 
         val cleanHours = hoursPart.replace("–", "-").replace("—", "-")

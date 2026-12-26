@@ -5,6 +5,7 @@ import org.beem.tastymap.data.model.Restaurant
 import org.beem.tastymap.map.model.ActiveRouteState
 
 data class MapUiState(
+    val name: String? = null,
     val userLocation: LocationData = LocationData(0.0, 0.0),
     val userBearing: Float = 0f,
     val cameraPosition: CameraPositionState = CameraPositionState(),

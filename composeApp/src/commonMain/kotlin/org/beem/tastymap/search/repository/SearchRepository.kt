@@ -17,4 +17,22 @@ class SearchRepository(
             response.data.venues
         }
     }
+
+    suspend fun searchVenues(
+        query: String,
+        lat: Double? = null,
+        lng: Double? = null
+    ): ResultWrapper<List<SearchVenue>> {
+        if (query.isBlank() || query.length < 2) {
+            return ResultWrapper.Success(emptyList())
+        }
+        return safeApiCall {
+            val response = dataSource.searchVenues(
+                searchText = query,
+                lat = lat,
+                lng = lng
+            )
+            response.data.venues
+        }
+    }
 }

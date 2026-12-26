@@ -2,6 +2,7 @@ package org.beem.tastymap.data.model.ai
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.beem.tastymap.data.model.Restaurant
 
 @Serializable
 data class HydratedPlaceCardDto(

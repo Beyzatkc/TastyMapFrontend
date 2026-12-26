@@ -7,4 +7,5 @@ sealed interface SearchIntent {
     data object ClearQuery : SearchIntent
     data class VenueClicked(val venue: SearchVenue) : SearchIntent
     data object SearchTriggered : SearchIntent
+    data class UpdateSearchAnchor(val lat: Double, val lng: Double) : SearchIntent
 }

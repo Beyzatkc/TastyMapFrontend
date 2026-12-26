@@ -11,7 +11,7 @@ data class Properties(
     val name: String,
     val rating: Double?,
     val id: String,
-    val category: String,
+    val category: String = "default",
     val priority: Double,
     val status: String,
     @SerialName("icon_to_use")

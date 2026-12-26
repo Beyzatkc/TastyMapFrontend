@@ -23,4 +23,21 @@ class SearchDataSource(
             parameter("size", size)
         }.body()
     }
+    suspend fun searchVenues(
+        searchText: String,
+        lat: Double? = null,
+        lng: Double? = null,
+        page: Int = 0,
+        size: Int = 20
+    ): SearchResponse {
+        return client.get("search") {
+            parameter("searchText", searchText)
+            if (lat != null && lng != null) {
+                parameter("lat", lat)
+                parameter("lng", lng)
+            }
+            parameter("page", page)
+            parameter("size", size)
+        }.body()
+    }
 }

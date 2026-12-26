@@ -21,7 +21,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -39,6 +38,8 @@ import org.beem.tastymap.ui.detailsheet.components.TastyDetailTabBar
 import org.beem.tastymap.ui.detailsheet.model.DetailTabType
 import org.beem.tastymap.ui.detailsheet.model.UserReviewPromptState
 import org.beem.tastymap.ui.detailsheet.tabs.*
+import org.beem.tastymap.ui.map.components.RestaurantHeaderDetails
+import org.beem.tastymap.ui.map.components.RestaurantStickyTopBar
 import org.beem.tastymap.ui.theme.LocalCustomColors
 import org.beem.tastymap.ui.theme.getAppFontFamily
 import org.jetbrains.compose.resources.stringResource
