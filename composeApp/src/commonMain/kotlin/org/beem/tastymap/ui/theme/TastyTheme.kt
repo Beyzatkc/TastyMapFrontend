@@ -2,6 +2,8 @@ package org.beem.tastymap.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -176,6 +178,15 @@ fun TastyTheme(
         )
     }
 
+    val textSelectionColors = remember(useDarkTheme, customColors) {
+        TextSelectionColors(
+            handleColor = customColors.navy,
+            backgroundColor = customColors.navy.copy(
+                alpha = if (useDarkTheme) 0.38f else 0.22f
+            )
+        )
+    }
+
     CompositionLocalProvider(
         LocalCustomColors provides customColors,
         LocalAppPointers provides appPointers
@@ -184,7 +195,11 @@ fun TastyTheme(
             colorScheme = colors,
             typography = getAppTypography(),
             shapes = TastyShapes,
-            content = content
-        )
+        ) {
+            CompositionLocalProvider(
+                LocalTextSelectionColors provides textSelectionColors,
+                content = content
+            )
+        }
     }
 }

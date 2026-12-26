@@ -14,8 +14,12 @@ data class ReviewItem(
     val content: String? = null,
     val source: MapReviewSource = MapReviewSource.GOOGLE,
     val likeCount: Int = 0,
+    val time: Long? = null,
     val createdAt: Long,
     val updateAt: Long? = null,
     val parentId: Long? = null,
     val scores: List<ScoreDto> = emptyList()
-)
+) {
+    val displayTimeMillis: Long
+        get() = time?.times(1000L) ?: createdAt
+}

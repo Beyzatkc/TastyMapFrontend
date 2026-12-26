@@ -1,5 +1,7 @@
 package org.beem.tastymap.ui.ai.model
 
+import org.beem.tastymap.data.model.Restaurant
+import org.beem.tastymap.data.model.ai.HydratedPlaceCardDto
 import org.beem.tastymap.data.model.ai.QuotaFeedbackPayloadDto
 import org.beem.tastymap.data.model.ai.UserQuotaStatusDto
 
@@ -23,5 +25,22 @@ fun AiQuotaState.updateFromStream(payload: QuotaFeedbackPayloadDto): AiQuotaStat
         remainingTokens = newRemaining,
         remainingPercentage = payload.remainingPercentage.coerceIn(0.0, 100.0),
         hasQuota = newRemaining > 0
+    )
+}
+
+fun HydratedPlaceCardDto.toRestaurantOrNull(): Restaurant? {
+    val validPlaceId = placeId?.takeIf { it.isNotBlank() } ?: return null
+    val lat = latitude ?: return null
+    val lng = longitude ?: return null
+
+    return Restaurant(
+        id = validPlaceId,
+        name = name,
+        address = vicinity.orEmpty(),
+        latitude = lat,
+        longitude = lng,
+        rating = tastyMapRating ?: googleRating,
+        status = businessStatus.orEmpty(),
+        category = "restaurant"
     )
 }

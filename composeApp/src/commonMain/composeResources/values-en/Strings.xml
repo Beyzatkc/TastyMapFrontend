@@ -835,4 +835,6 @@
     <string name="web_empty_step3_title">Plot a route on the map</string>
     <string name="web_empty_step3_desc">Get directions to your chosen spot in one click and track the distance live.</string>
 
+    <string name="status_unknown">Hours unavailable</string>
+
 </resources>

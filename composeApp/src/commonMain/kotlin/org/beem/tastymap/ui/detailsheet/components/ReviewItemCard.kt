@@ -60,7 +60,7 @@ fun ReviewItemCard(
                 userName = review.name,
                 userProfile = review.userProfile,
                 isInternal = isInternal,
-                createdAt = review.createdAt.toFormatTimestamp(),
+                createdAt = review.displayTimeMillis.toFormatTimestamp(),
                 modifier = Modifier.weight(1f)
             )
 

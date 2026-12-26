@@ -35,13 +35,14 @@ import tastymap.composeapp.generated.resources.action_saved
 import tastymap.composeapp.generated.resources.closing_time_format
 import tastymap.composeapp.generated.resources.status_closed
 import tastymap.composeapp.generated.resources.status_open
+import tastymap.composeapp.generated.resources.status_unknown
 
 @Composable
 fun RestaurantHeaderDetails(
     modifier: Modifier = Modifier,
     restaurant: Restaurant,
     detailsUiState: PlaceDetailsUiState,
-    isOpen: Boolean = false,
+    isOpen: Boolean? = null,
     closingTime: String? = null,
     isSaved: Boolean = false,
     isVisited: Boolean = false,
@@ -62,17 +63,6 @@ fun RestaurantHeaderDetails(
         ?.replace("_", " ")
         ?.replaceFirstChar { it.uppercase() }
         ?: restaurant.category.replaceFirstChar { it.uppercase() }
-
-    val saveIconColor by animateColorAsState(
-        if (isSaved) customColors.gourmetOrange else customColors.textBody
-    )
-
-    val visitedBgColor by animateColorAsState(
-        targetValue = if (isVisited) customColors.accentEmerald.copy(alpha = 0.14f) else customColors.surfaceVariant
-    )
-    val visitedContentColor by animateColorAsState(
-        targetValue = if (isVisited) customColors.accentEmerald else customColors.textPrimary
-    )
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -166,22 +156,30 @@ fun RestaurantHeaderDetails(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
+                val (statusText, statusColor) = when (isOpen) {
+                    true -> stringResource(Res.string.status_open) to customColors.accentEmerald
+                    false -> stringResource(Res.string.status_closed) to customColors.error
+                    null -> stringResource(Res.string.status_unknown) to customColors.textSecondary
+                }
+
                 Text(
-                    text = stringResource(if (isOpen) Res.string.status_open else Res.string.status_closed),
+                    text = statusText,
                     fontFamily = fontFamily,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isOpen) customColors.accentEmerald else customColors.error
+                    color = statusColor
                 )
 
-                closingTime?.takeIf { it.isNotBlank() }?.let { closeTime ->
-                    TastyDot(color = customColors.textBody)
-                    Text(
-                        text = stringResource(Res.string.closing_time_format, closeTime),
-                        fontFamily = fontFamily,
-                        fontSize = 13.sp,
-                        color = customColors.textBody
-                    )
+                if (isOpen != null) {
+                    closingTime?.takeIf { it.isNotBlank() }?.let { closeTime ->
+                        TastyDot(color = customColors.textBody)
+                        Text(
+                            text = stringResource(Res.string.closing_time_format, closeTime),
+                            fontFamily = fontFamily,
+                            fontSize = 13.sp,
+                            color = customColors.textBody
+                        )
+                    }
                 }
             }
         }

@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import org.beem.tastymap.core.util.log.AppLogger
 //import org.beem.tastymap.map.TastyMapComponent
 import org.beem.tastymap.permission.LocationPermissionWrapper
 import org.beem.tastymap.data.model.Restaurant
@@ -22,12 +23,14 @@ import org.beem.tastymap.search.state.SearchEvent
 import org.beem.tastymap.search.SearchScreenModel
 import org.beem.tastymap.search.model.toRestaurant
 import org.beem.tastymap.search.state.SearchIntent
+import org.beem.tastymap.ui.common.MapFocusManager
 import org.beem.tastymap.ui.detailsheet.TastyDetailSheet
 import org.beem.tastymap.ui.map.components.ActiveRouteBottomCard
 import org.beem.tastymap.ui.map.components.SearchThisAreaChip
 import org.beem.tastymap.ui.map.states.SearchChipState
 import org.beem.tastymap.ui.search.TastySearchOverlay
 import org.beem.tastymap.ui.theme.LocalCustomColors
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 
@@ -48,6 +51,7 @@ fun TastyMapScreen() {
 
     val mapScreenModel: MapScreenModel = koinViewModel<MapScreenModel>()
     val searchScreenModel: SearchScreenModel = koinViewModel<SearchScreenModel>()
+
 
     val uiState by mapScreenModel.uiState.collectAsState()
     val mapState = rememberTastyMapState(uiState = uiState)
@@ -106,7 +110,9 @@ fun TastyMapScreen() {
         }
 
         LaunchedEffect(Unit){
+            AppLogger.d("MapFocusDebug", "3-INIT) TastyMapScreen event collector başladı")
             mapScreenModel.event.collect{ event ->
+                AppLogger.d("MapFocusDebug", "3) UI Event geldi -> $event")
                 when(event){
                     is MapEvent.AnimateCamera -> mapState.centerOn(event.lat, event.lng, event.zoom)
                     is MapEvent.JumpCamera -> mapState.jumpTo(event.lat, event.lng, event.zoom)

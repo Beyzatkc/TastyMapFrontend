@@ -5,6 +5,7 @@ import kotlinx.coroutines.sync.withLock
 import org.beem.tastymap.core.network.ResultWrapper
 import org.beem.tastymap.core.network.safeApiCall
 import org.beem.tastymap.core.util.GridUtils
+import org.beem.tastymap.core.util.log.AppLogger
 import org.beem.tastymap.map.api.MapDataSource
 import org.beem.tastymap.map.model.Feature
 import org.beem.tastymap.map.model.GeoJson
@@ -28,14 +29,16 @@ class MapRepository(
 
     private val scannedGridCacheKeys = mutableSetOf<String>()
 
-    private val MAX_VISIBLE_PINS = 50
+    private val MAX_VISIBLE_PINS = 200
 
     suspend fun searchMap(request: MapRequest, forceRefresh: Boolean = false): ResultWrapper<MapResponse> {
         val centerGridKey = GridUtils.getGridKey(request.lat, request.lng)
         val surroundingKeys = GridUtils.getSurroundingGridKeys(request.lat, request.lng, request.radius)
 
-        println("TastyMap Repo -> [İSTEK] Hedef Lat: ${request.lat}, Lng: ${request.lng}")
-        println("TastyMap Repo -> Merkez Grid: $centerGridKey | Komşu Grid Sayısı: ${surroundingKeys.size}")
+        AppLogger.d(
+            "MapRepository",
+            "[İSTEK] Hedef Lat: ${request.lat}, Lng: ${request.lng} | Merkez Grid: $centerGridKey | Komşu Grid: ${surroundingKeys.size}"
+        )
 
         val currentScanCacheKey = GridUtils.buildGridCacheKey(centerGridKey, request.keywords)
 
@@ -43,15 +46,17 @@ class MapRepository(
 
         if (isCached) {
             val cachedResponse = buildResponseFromGridKeys(surroundingKeys)
-            println("TastyMap Repo -> Grid RAM cache'ten okundu. Dönen Mekan: ${cachedResponse.results.size}")
+            AppLogger.d("MapRepository", "Grid RAM cache'ten okundu. Dönen Mekan: ${cachedResponse.results.size}")
             return ResultWrapper.Success(cachedResponse)
         }
 
         // 2. NETWORK ÇAĞRISI
         return safeApiCall {
             val response = dataSource.searchMap(request)
-            println("TastyMap Repo -> [BACKEND CEVAP] Gelen Mekan Sayısı: ${response.results.size}, Feature Sayısı: ${response.geoJson.features.size}")
-
+            AppLogger.d(
+                "MapRepository",
+                "[BACKEND CEVAP] Gelen Mekan: ${response.results.size}, Feature: ${response.geoJson.features.size}"
+            )
             mutex.withLock {
 
                 // 1. Adım: Feature'ları properties.id üzerinden güvenle kaydet

@@ -344,14 +344,21 @@ class RestaurantDetailScreenModel(
         pagingController?.loadNextPage()
     }
 
-    private fun resolveOpenState(weekdayText: List<String>?): Pair<Boolean, String?> {
+    private fun resolveOpenState(
+        weekdayText: List<String>?,
+        fallbackOpenNow: Boolean? = null
+    ): Pair<Boolean?, String?> {
         val hoursList = weekdayText.orEmpty()
-        if (hoursList.isEmpty()) return false to null
+        if (hoursList.isEmpty()) return fallbackOpenNow to null
 
         val (status, todayHoursText) = hoursList.calculateTodayStatus()
-        val isOpen = status == PlaceOpenStatus.OPEN
+        val isOpen: Boolean? = when (status) {
+            PlaceOpenStatus.OPEN -> true
+            PlaceOpenStatus.CLOSED -> false
+            else -> fallbackOpenNow
+        }
 
-        val closingTime = if (isOpen && !todayHoursText.isNullOrBlank()) {
+        val closingTime = if (isOpen == true && !todayHoursText.isNullOrBlank()) {
             val lower = todayHoursText.lowercase()
             val isOpen24Hours = lower.contains("24 saat açık") || lower.contains("open 24 hours")
             if (isOpen24Hours) {
@@ -370,30 +377,6 @@ class RestaurantDetailScreenModel(
         return isOpen to closingTime
     }
 
-    /*
-
-    private fun toggleVisitedClick() {
-        // Test Amaçlı Yazılmıştır
-        viewModelScope.launch {
-            _detailsUiState.update { state ->
-                state.copy(
-                    isTogglingVisited = true // bu toggling sadece bir butonun yükleniyor statedir
-                )
-            }
-            //toggle clicked function and api calling
-            //buradaki delay tamamen keyfi koyulmuştur
-            delay(2000.milliseconds)
-            _detailsUiState.update { state ->
-                state.copy(
-                    isTogglingVisited = false,
-                    isVisited = !state.isVisited // api dan dönen güncel durumda buraya verilebilir ben burada
-                    // mevcut durumun değilini aldım test amaçlı
-                )
-            }
-        }
-    }
-
-     */
 
 
     private fun toggleVisitedClick() {

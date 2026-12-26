@@ -845,4 +845,6 @@
     <string name="web_empty_step3_title">Haritada rota çiz</string>
     <string name="web_empty_step3_desc">Karar verdiğin mekana tek tıkla yol tarifi oluştur ve mesafeyi anlık takip et.</string>
 
+    <string name="status_unknown">Saat bilgisi yok</string>
+
 </resources>

@@ -20,6 +20,7 @@ import org.beem.tastymap.map.model.GeoJson
 import org.beem.tastymap.map.model.MapRequest
 import org.beem.tastymap.map.repository.MapRepository
 import org.beem.tastymap.route.repository.RouteRepository
+import org.beem.tastymap.ui.common.MapFocusManager
 import org.beem.tastymap.ui.components.TastyMapIcon
 import org.beem.tastymap.ui.map.MapIntent
 import org.beem.tastymap.ui.map.states.CameraPositionState
@@ -35,7 +36,8 @@ class MapScreenModel(
     private val locationTracker: LocationTracker,
     private val repository: MapRepository,
     private val routeRepository: RouteRepository,
-    private val userManager: UserManager
+    private val userManager: UserManager,
+    private val mapFocusManager: MapFocusManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
@@ -83,6 +85,7 @@ class MapScreenModel(
     init {
         initializeUser()
         observeUserLocation()
+        observePendingMapFocus()
     }
 
     // VIEW'DEN GELEN TÜM INTENT'LERİN TEK MERKEZİ
@@ -179,6 +182,21 @@ class MapScreenModel(
                     name = sessionValue?.name?.trim()
                 )
             }
+        }
+    }
+    private fun observePendingMapFocus() {
+        AppLogger.d("MapFocusDebug", "2-INIT) MapScreenModel observePendingMapFocus başladı (hash=${this.hashCode()})")
+        viewModelScope.launch {
+            mapFocusManager.pendingRestaurant
+                .filterNotNull()
+                .collect { restaurant ->
+                    AppLogger.d(
+                        "MapFocusDebug",
+                        "2) Collected -> id=${restaurant.id}, name=${restaurant.name}, lat=${restaurant.latitude}, lng=${restaurant.longitude}"
+                    )
+                    handleVenueSelectedFromSearch(restaurant)
+                    mapFocusManager.clear()
+                }
         }
     }
 
@@ -297,7 +315,7 @@ class MapScreenModel(
                 lat = lat,
                 lng = lng,
                 radius = 500,
-                keywords = listOf("restaurant", "meal_takeaway", "cafe")
+                keywords = listOf("restaurant", "meal_takeaway", "cafe", "bakery")
             )
 
             AppLogger.d("MapViewModel", "fetchNearbyRestaurants ${request.lat}, ${request.lng}")
@@ -396,6 +414,11 @@ class MapScreenModel(
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
+                    cameraPosition = CameraPositionState(
+                        lat = restaurant.latitude,
+                        lng = restaurant.longitude,
+                        zoom = 16f
+                    ),
                     selectedPin = SelectedPinData(
                         placeId = restaurant.id,
                         lat = restaurant.latitude,
@@ -404,6 +427,11 @@ class MapScreenModel(
                     activeRestaurant = restaurant
                 )
             }
+
+            AppLogger.d(
+                "MapFocusDebug",
+                "2-SEND) Sending AnimateCamera -> lat=${restaurant.latitude}, lng=${restaurant.longitude}, zoom=16f"
+            )
 
             _event.send(
                 MapEvent.AnimateCamera(

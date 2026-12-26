@@ -1,5 +1,6 @@
 package org.beem.tastymap.ui.ai
 
+import MapGraphRoute
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -22,8 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import org.beem.tastymap.LocalIsWideScreen
+import org.beem.tastymap.core.util.log.AppLogger
 import org.beem.tastymap.ui.ai.components.*
+import org.beem.tastymap.ui.ai.model.toRestaurantOrNull
+import org.beem.tastymap.ui.bottomnav.navigateToBottomTab
+import org.beem.tastymap.ui.common.MapFocusManager
 import org.beem.tastymap.ui.theme.LocalCustomColors
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -34,6 +40,7 @@ fun AiChatScreen(
     AdjustResizeEffect()
 
     val viewModel = koinViewModel<AiViewModel>()
+    val mapFocusManager = koinInject<MapFocusManager>()
     val state by viewModel.state.collectAsState()
     val customColors = LocalCustomColors.current
     val isWideScreen = LocalIsWideScreen.current
@@ -78,6 +85,25 @@ fun AiChatScreen(
             is AiChatIntent.NavigateBack -> {
                 navController.popBackStack()
             }
+            is AiChatIntent.ShowOnMapClicked -> {
+                AppLogger.d(
+                    "MapFocusDebug",
+                    "1) AI click -> placeId=${intent.place.placeId}, name=${intent.place.name}, lat=${intent.place.latitude}, lng=${intent.place.longitude}"
+                )
+                viewModel.onIntent(AiChatIntent.DismissPlacePreview)
+                val restaurant = intent.place.toRestaurantOrNull()
+                if (restaurant == null) {
+                    AppLogger.d("MapFocusDebug", "1-ERR) toRestaurantOrNull() NULL döndü!")
+                } else {
+                    AppLogger.d("MapFocusDebug", "1-OK) requestFocus -> id=${restaurant.id}, lat=${restaurant.latitude}, lng=${restaurant.longitude}")
+                    mapFocusManager.requestFocus(restaurant)
+                    navigateToBottomTab(
+                        navController = navController,
+                        graphRoute = MapGraphRoute,
+                        isWideScreen = isWideScreen
+                    )
+                }
+            }
             is AiChatIntent.PlaceClicked -> {
                 // İleride mekan sayfasına geçiş: navController.navigate("place/${intent.placeDbId}")
                 viewModel.onIntent(intent)
@@ -108,7 +134,7 @@ fun AiChatScreen(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .background(customColors.surface)
+                .background(customColors.background)
         ) {
             // Geniş ekranda sol panel kalıcı durur
             if (isWideScreen) {

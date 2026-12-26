@@ -6,13 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import org.beem.tastymap.core.util.log.AppLogger
 import org.beem.tastymap.data.model.Restaurant
 import org.beem.tastymap.ui.map.states.MapUiState
 
 class TastyMapState {
     private val _controller = mutableStateOf<MapController?>(null)
     private var lastSyncedState: MapUiState? = null
-    private var pendingJump: Triple<Double, Double, Float>? = null
+    private var pendingCameraAction: PendingCameraAction? = null
 
 
     var controller: MapController?
@@ -25,12 +26,19 @@ class TastyMapState {
                 setupZoomListener()
                 setupMapClickListener()
 
-                val pending = pendingJump
-                if (pending != null) {
-                    value.jumpTo(pending.first, pending.second, pending.third)
-                } else {
-                    lastSyncedState?.cameraPosition?.let { cam ->
-                        value.jumpTo(cam.lat, cam.lng, cam.zoom)
+                when (val pending = pendingCameraAction) {
+                    is PendingCameraAction.Jump -> {
+                        value.jumpTo(pending.lat, pending.lng, pending.zoom)
+                        pendingCameraAction = null
+                    }
+                    is PendingCameraAction.Animate -> {
+                        value.animateTo(pending.lat, pending.lng, pending.zoom)
+                        pendingCameraAction = null
+                    }
+                    null -> {
+                        lastSyncedState?.cameraPosition?.let { cam ->
+                            value.jumpTo(cam.lat, cam.lng, cam.zoom)
+                        }
                     }
                 }
 
@@ -131,7 +139,13 @@ class TastyMapState {
 
 
     fun centerOn(lat: Double, lng: Double, zoom: Float?){
-        controller?.animateTo(lat, lng, zoom)
+        val currentController = controller
+        AppLogger.d("MapFocusDebug", "4) centerOn -> lat=$lat, lng=$lng, zoom=$zoom, mapReady=${currentController != null}")
+        if (currentController != null) {
+            currentController.animateTo(lat, lng, zoom)
+        } else {
+            pendingCameraAction = PendingCameraAction.Animate(lat, lng, zoom)
+        }
     }
     fun userMarker(lat: Double, lng: Double, title: String, bearing: Float){
         controller?.userMarker(lat, lng, title, bearing)
@@ -203,14 +217,7 @@ class TastyMapState {
         if (currentController != null) {
             currentController.jumpTo(lat, lng, zoom)
         } else {
-            pendingJump = Triple(lat, lng, zoom)
-        }
-    }
-
-    private fun startPendingJump() {
-        pendingJump?.let { (lat, lng, zoom) ->
-            jumpTo(lat, lng, zoom)
-            pendingJump = null
+            pendingCameraAction = PendingCameraAction.Jump(lat, lng, zoom)
         }
     }
 }
