@@ -1,5 +1,6 @@
 package org.beem.tastymap.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,10 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.beem.tastymap.ui.theme.CustomColors
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VisitRatingBadges(
@@ -39,45 +41,43 @@ fun VisitRatingBadges(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         validTastyMap?.let { rating ->
-            RatingBadgeItem(
+            NeutralRatingChip(
                 label = "TastyMap",
                 rating = rating,
-                containerColor = customColors.gourmetOrange.copy(alpha = 0.12f),
-                contentColor = customColors.gourmetOrange
+                customColors = customColors
             )
         }
 
         validGoogle?.let { rating ->
-            RatingBadgeItem(
+            NeutralRatingChip(
                 label = "Google",
                 rating = rating,
-                containerColor = customColors.navy.copy(alpha = 0.10f),
-                contentColor = customColors.navy
+                customColors = customColors
             )
         }
     }
 }
 
 @Composable
-private fun RatingBadgeItem(
+private fun NeutralRatingChip(
     label: String,
     rating: Double,
-    containerColor: Color,
-    contentColor: Color
+    customColors: CustomColors
 ) {
     Surface(
-        color = containerColor,
-        shape = RoundedCornerShape(8.dp)
+        color = customColors.surfaceVariant.copy(alpha = 0.7f),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(0.75.dp, customColors.borderLight.copy(alpha = 0.9f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Icon(
                 imageVector = Icons.Default.Star,
                 contentDescription = null,
-                tint = contentColor,
+                tint = customColors.gourmetOrange,
                 modifier = Modifier.size(13.dp)
             )
             Text(
@@ -85,7 +85,16 @@ private fun RatingBadgeItem(
                 maxLines = 1,
                 softWrap = false,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    color = contentColor,
+                    color = customColors.textPrimary,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp
+                )
+            )
+            Text(
+                text = "·",
+                maxLines = 1,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    color = customColors.textTertiary,
                     fontWeight = FontWeight.Bold
                 )
             )
@@ -94,8 +103,9 @@ private fun RatingBadgeItem(
                 maxLines = 1,
                 softWrap = false,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    color = contentColor.copy(alpha = 0.85f),
-                    fontWeight = FontWeight.Medium
+                    color = customColors.textSecondary,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 11.5.sp
                 )
             )
         }

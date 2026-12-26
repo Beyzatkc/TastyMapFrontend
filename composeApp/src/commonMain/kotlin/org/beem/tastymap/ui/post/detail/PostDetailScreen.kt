@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -49,6 +51,8 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -419,7 +423,7 @@ fun PostDetailScreen(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .clickable {
-                                                    // navController.navigate(CommentRoute(post.postId))
+                                                    showCommentSheet = true
                                                 }
                                                 .padding(
                                                     horizontal = 16.dp,
@@ -651,7 +655,6 @@ fun PostHeader(
         }
     }
 }
-
 @Composable
 fun PostMediaPager(
     photoUrls: List<String>,
@@ -662,16 +665,11 @@ fun PostMediaPager(
     var showBigHeart by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
-    val scale by animateFloatAsState(
-        targetValue = if (showBigHeart) 1.2f else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-        label = "HeartScale"
-    )
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(1f)
+            .aspectRatio(0.8f)
             .background(customColors.surfaceVariant)
             .pointerInput(Unit) {
                 detectTapGestures(
@@ -695,10 +693,8 @@ fun PostMediaPager(
                 AsyncImage(
                     model = photoUrls[page],
                     contentDescription = null,
-                    modifier = Modifier
-                        .background(customColors.background)
-                        .fillMaxSize(),
-                    contentScale = ContentScale.Fit
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
                 )
             }
 
@@ -735,13 +731,11 @@ fun PostMediaPager(
                 imageVector = Icons.Default.Favorite,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.9f),
-                // HATA DÜZELTİLDİ: Hatalı "(100 scale).dp" ifadesi düzeltildi
                 modifier = Modifier.size(100.dp)
             )
         }
     }
 }
-
 @Composable
 fun PostActionBar(
     post: PostResponse,
@@ -754,7 +748,7 @@ fun PostActionBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 0.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onLikeClick) {
@@ -800,34 +794,29 @@ fun PostActionBar(
         }
     }
 }
-
 @Composable
-fun PlaceInfoCard(post: PostResponse) {
+fun PlaceInfoCard(
+    post: PostResponse,
+    //onPlaceClick: () -> Unit
+) {
     val customColors = LocalCustomColors.current
 
     Surface(
         color = customColors.surface,
-        shape = RoundedCornerShape(12.dp),
-        shadowElevation = 1.dp,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(0.75.dp, customColors.borderLight.copy(alpha = 0.85f)),
+        shadowElevation = 0.5.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 6.dp)
+            .clip(RoundedCornerShape(14.dp))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Outlined.LocationOn,
-                contentDescription = null,
-                tint = customColors.gourmetOrange,
-                modifier = Modifier.size(24.dp)
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -835,7 +824,7 @@ fun PlaceInfoCard(post: PostResponse) {
                 Text(
                     text = post.placeName ?: "",
                     style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = customColors.textPrimary
                     ),
                     maxLines = 1,
@@ -857,13 +846,31 @@ fun PlaceInfoCard(post: PostResponse) {
                     tastyMapRating = post.tastyMapRating,
                     googleRating = post.googleRating,
                     customColors = customColors,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(top = 6.dp)
                 )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Surface(
+                //onClick = onPlaceClick,
+                modifier = Modifier.size(38.dp),
+                shape = RoundedCornerShape(11.dp),
+                color = customColors.surfaceVariant.copy(alpha = 0.75f),
+                border = BorderStroke(0.75.dp, customColors.borderLight.copy(alpha = 0.8f))
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.Map,
+                        contentDescription = "Haritada gör",
+                        tint = customColors.navy,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
             }
         }
     }
 }
-
 @Composable
 fun PostCaptionSection(post: PostResponse) {
     val customColors = LocalCustomColors.current
