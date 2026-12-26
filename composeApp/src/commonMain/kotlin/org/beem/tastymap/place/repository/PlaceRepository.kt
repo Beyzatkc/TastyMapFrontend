@@ -24,7 +24,6 @@ class PlaceRepository(
 ) {
 
     suspend fun getPlaceAiSummary(placeId: String): ResultWrapper<AiSummaryResponse> {
-        //println("TastyMap Repo -> [$placeId] AI Özeti isteniyor...")
         return safeApiCall {
             placeDataSource.getPlaceAiSummary(placeId)
         }

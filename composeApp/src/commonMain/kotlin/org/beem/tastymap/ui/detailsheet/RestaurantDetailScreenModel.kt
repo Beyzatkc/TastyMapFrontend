@@ -18,6 +18,7 @@ import org.beem.tastymap.core.paging.TastyPagingState
 import org.beem.tastymap.core.util.PlaceOpenStatus
 import org.beem.tastymap.core.util.calculateTodayStatus
 import org.beem.tastymap.core.util.log.AppLogger
+import org.beem.tastymap.data.model.ai.summary.AiSummaryStatus
 import org.beem.tastymap.data.model.visit.VisitRequest
 import org.beem.tastymap.data.repository.VisitRepository
 import org.beem.tastymap.place.model.review.ReviewItem
@@ -25,6 +26,10 @@ import org.beem.tastymap.place.repository.PlaceRepository
 import org.beem.tastymap.place.state.PlaceDetailsUiState
 import org.beem.tastymap.place.state.RestaurantDetailIntent
 import org.beem.tastymap.place.util.RatingCalculator
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+import tastymap.composeapp.generated.resources.Res
+import tastymap.composeapp.generated.resources.ai_summary_timeout_error
 import kotlin.time.Duration.Companion.milliseconds
 
 class RestaurantDetailScreenModel(
@@ -47,6 +52,7 @@ class RestaurantDetailScreenModel(
     private var visitObserveJob: Job? = null
     private var pagingController: TastyPagingController<ReviewItem, Long>? = null
     private var collectJob: Job? = null
+    private var aiSummaryJob: Job? = null
 
     init {
         initializeUser()
@@ -200,6 +206,7 @@ class RestaurantDetailScreenModel(
     fun loadPlaceData(placeId: String, forceRefresh: Boolean = false) {
         if (currentPlaceId != placeId) {
             collectJob?.cancel()
+            aiSummaryJob?.cancel()
             pagingController?.reset()
             pagingController = null
             _reviewsPagingState.value = TastyPagingState()
@@ -209,6 +216,7 @@ class RestaurantDetailScreenModel(
         loadPlaceDetails(placeId, forceRefresh)
         loadAiSummary(placeId)
     }
+
 
     fun loadPlaceDetails(placeId: String, forceRefresh: Boolean = false) {
         viewModelScope.launch {
@@ -248,7 +256,8 @@ class RestaurantDetailScreenModel(
     }
 
     private fun loadAiSummary(placeId: String) {
-        viewModelScope.launch {
+        aiSummaryJob?.cancel()
+        aiSummaryJob = viewModelScope.launch {
             _detailsUiState.update {
                 it.copy(
                     isAiSummaryLoading = true,
@@ -257,24 +266,57 @@ class RestaurantDetailScreenModel(
                 )
             }
 
-            when (val result = repository.getPlaceAiSummary(placeId)) {
-                is ResultWrapper.Success -> {
-                    val summaryText = if (result.data.hasSummary) result.data.summaryText else null
-                    _detailsUiState.update {
-                        it.copy(
-                            isAiSummaryLoading = false,
-                            aiSummaryText = summaryText,
-                            aiSummaryError = null
-                        )
+            val maxAttempts = 24
+            val pollDelayMs = 2500L
+
+            repeat(maxAttempts) { attempt ->
+                when (val result = repository.getPlaceAiSummary(placeId)) {
+                    is ResultWrapper.Success -> {
+                        when (result.data.status) {
+                            AiSummaryStatus.READY -> {
+                                _detailsUiState.update {
+                                    it.copy(
+                                        isAiSummaryLoading = false,
+                                        aiSummaryText = result.data.summaryText,
+                                        aiSummaryError = null
+                                    )
+                                }
+                                return@launch
+                            }
+                            AiSummaryStatus.INSUFFICIENT_DATA -> {
+                                _detailsUiState.update {
+                                    it.copy(
+                                        isAiSummaryLoading = false,
+                                        aiSummaryText = null,
+                                        aiSummaryError = null
+                                    )
+                                }
+                                return@launch
+                            }
+                            AiSummaryStatus.PROCESSING -> {
+                                val timeoutMsg = getString(Res.string.ai_summary_timeout_error)
+                                if (attempt < maxAttempts - 1) {
+                                    delay(pollDelayMs)
+                                } else {
+                                    _detailsUiState.update {
+                                        it.copy(
+                                            isAiSummaryLoading = false,
+                                            aiSummaryError = timeoutMsg
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
-                }
-                is ResultWrapper.Error -> {
-                    _detailsUiState.update {
-                        it.copy(
-                            isAiSummaryLoading = false,
-                            aiSummaryText = null,
-                            aiSummaryError = result.message
-                        )
+                    is ResultWrapper.Error -> {
+                        _detailsUiState.update {
+                            it.copy(
+                                isAiSummaryLoading = false,
+                                aiSummaryText = null,
+                                aiSummaryError = result.message
+                            )
+                        }
+                        return@launch
                     }
                 }
             }
@@ -446,13 +488,16 @@ class RestaurantDetailScreenModel(
         }
     }
 
-
+    fun cancelAiSummaryPolling(){
+        aiSummaryJob?.cancel()
+    }
 
     fun resetState() {
         currentPlaceId = null
         currentVisitId = null
         visitObserveJob?.cancel()
         collectJob?.cancel()
+        aiSummaryJob?.cancel()
         pagingController?.reset()
         pagingController = null
         _reviewsPagingState.value = TastyPagingState()

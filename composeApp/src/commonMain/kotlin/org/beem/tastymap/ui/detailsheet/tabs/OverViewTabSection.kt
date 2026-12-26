@@ -2,7 +2,14 @@ package org.beem.tastymap.ui.detailsheet.tabs
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -21,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -42,6 +50,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -88,6 +98,7 @@ import tastymap.composeapp.generated.resources.action_expand
 import tastymap.composeapp.generated.resources.action_retry
 import tastymap.composeapp.generated.resources.action_see_all
 import tastymap.composeapp.generated.resources.ai_summary_load_failed
+import tastymap.composeapp.generated.resources.ai_summary_preparing
 import tastymap.composeapp.generated.resources.closing_time_format
 import tastymap.composeapp.generated.resources.featured_reviews_title
 import tastymap.composeapp.generated.resources.hours_closed_all_day
@@ -111,7 +122,100 @@ data class OverviewReviewSnippet(
     val text: String,
     val rating: Double
 )
+@Composable
+fun AiSummaryLoadingCard(
+    fontFamily: FontFamily,
+    modifier: Modifier = Modifier
+) {
+    val customColors = LocalCustomColors.current
+    val infiniteTransition = rememberInfiniteTransition(label = "ai_loading")
 
+    val shimmerTranslate by infiniteTransition.animateFloat(
+        initialValue = -300f,
+        targetValue = 900f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1300, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_translate"
+    )
+
+    val iconAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 850, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "icon_pulse"
+    )
+
+    val shimmerBrush = Brush.linearGradient(
+        colors = listOf(
+            customColors.gourmetOrange.copy(alpha = 0.08f),
+            customColors.gourmetOrange.copy(alpha = 0.24f),
+            customColors.gourmetOrange.copy(alpha = 0.08f)
+        ),
+        start = Offset(shimmerTranslate, 0f),
+        end = Offset(shimmerTranslate + 260f, 120f)
+    )
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = customColors.surfaceVariant,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    tint = customColors.gourmetOrange.copy(alpha = iconAlpha),
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = stringResource(Res.string.ai_summary_preparing),
+                    fontFamily = fontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    color = customColors.textPrimary.copy(alpha = 0.85f)
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(shimmerBrush)
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.88f)
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(shimmerBrush)
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.55f)
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(shimmerBrush)
+                )
+            }
+        }
+    }
+}
 fun LazyListScope.overviewTabSection(
     details: PlaceDetailsResult?,
     aiSummary: String? = null,
@@ -130,20 +234,12 @@ fun LazyListScope.overviewTabSection(
 ) {
     if (isAiSummaryLoading) {
         item(key = "ai_summary_loading") {
-            Box(
+            AiSummaryLoadingCard(
+                fontFamily = fontFamily,
                 modifier = modifier
-                    .fillMaxWidth()
-                    .height(72.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    color = LocalCustomColors.current.gourmetOrange,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
+            )
         }
-    } else if (aiSummaryError != null) {
+    }else if (aiSummaryError != null) {
         item(key = "ai_summary_error") {
             val customColors = LocalCustomColors.current
             Surface(
@@ -159,7 +255,7 @@ fun LazyListScope.overviewTabSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(Res.string.ai_summary_load_failed),
+                        text = aiSummaryError,
                         fontFamily = fontFamily,
                         fontWeight = FontWeight.Medium,
                         color = customColors.textSecondary,

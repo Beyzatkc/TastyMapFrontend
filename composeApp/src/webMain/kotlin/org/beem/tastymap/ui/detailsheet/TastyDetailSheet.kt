@@ -44,6 +44,11 @@ actual fun TastyDetailSheet(
             }
         }
     }
+    DisposableEffect(restaurant.id) {
+        onDispose {
+            detailScreenModel.cancelAiSummaryPolling()
+        }
+    }
     AnimatedContent(
         targetState = detailsUiState.isAddReviewOpen,
         label = "web_detail_review_transition"

@@ -846,5 +846,7 @@
     <string name="web_empty_step3_desc">Karar verdiğin mekana tek tıkla yol tarifi oluştur ve mesafeyi anlık takip et.</string>
 
     <string name="status_unknown">Saat bilgisi yok</string>
+    <string name="ai_summary_timeout_error">Özet hazırlanması beklenenden uzun sürdü. Tekrar deneyebilirsiniz.</string>
+    <string name="ai_summary_preparing">AI özeti hazırlanıyor...</string>
 
 </resources>

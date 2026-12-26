@@ -454,7 +454,6 @@ private fun VisitItemCard(
                 }
             }
 
-            // 2. Nötr Gri Puan Rozetleri
             val hasAnyRating =
                 (visit.tastyMapRating ?: 0.0) > 0.0 || (visit.googleRating ?: 0.0) > 0.0
             if (hasAnyRating) {
@@ -466,7 +465,6 @@ private fun VisitItemCard(
                 )
             }
 
-            // 3. Açılır Detay Paneli ve Aksiyonlar
             if (isExpanded) {
                 Spacer(modifier = Modifier.height(14.dp))
 
